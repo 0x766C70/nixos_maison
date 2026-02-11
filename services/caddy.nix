@@ -4,11 +4,16 @@
   ...
 }:
 {
+
+  age.secrets.dl = {
+    file = ../secrets/dl_caddy.age;
+  };
+
 services.caddy = {                                                                                                                                                                                                                                                          
     enable = true;                                                                                                                                                                                                                                                            
     virtualHosts."new-dl.vlp.fdn.fr".extraConfig = ''                                                                                                                                                                                                                         
       basic_auth {                                                                                                                                                                                                                                                            
-        mlc REDACTED                                                                                                                                                                                                      
+        mlc config.age.secrets.dl_caddy.path                                                                                                                                                                                                      
       }                                                                                                                                                                                                                                                                       
       reverse_proxy http://localhost:9091                                                                                                                                                                                                                                     
     '';                                                                                                                                                                                                                                                                       
