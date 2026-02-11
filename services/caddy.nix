@@ -3,40 +3,38 @@
   pkgs,
   ...
 }:
-let 
-  dlCaddyPassword = config.age.secrets.dl.text;
-in {
-  services.caddy = {                                                                                                                                                                                                                                                          
-    enable = true;                                                                                                                                                                                                                                                            
-    virtualHosts."dl.vlp.fdn.fr".extraConfig = ''                                                                                                                                                                                                                         
-      basic_auth {                                                                                                                                                                                                                                                            
-      		mlc REDACTED
-	}                                                                                                                                                                                                                                                                       
-      reverse_proxy http://localhost:9091                                                                                                                                                                                                                                     
-    '';                                                                                                                                                                                                                                                                       
-    virtualHosts."nuage.vlp.fdn.fr".extraConfig = ''                                                                                                                                                                                                                          
-      reverse_proxy http://localhost:8080                                                                                                                                                                                                                                     
-    '';                                                                                                                                                                                                                                                                       
-    virtualHosts."laptop.vlp.fdn.fr".extraConfig = ''                                                                                                                                                                                                                         
-      basic_auth / {                                                                                                                                                                                                                                                          
-                vlp REDACTED                                                                                                                                                                                              
-        }                                                                                                                                                                                                                                                                     
-      reverse_proxy http://192.168.101.13:7681                                                                                                                                                                                                                                
-    '';                                                                                                                                                                                                                                                                       
-    virtualHosts."pihole.vlp.fdn.fr".extraConfig = ''                                                                                                                                                                                                                         
-      reverse_proxy 192.168.101.14:80                                                                                                                                                                                                                                         
-    '';                                                                                                                                                                                                                                                                       
-    virtualHosts."web.vlp.fdn.fr".extraConfig = ''                                                                                                                                                                                                                            
-      reverse_proxy 192.168.101.11:80                                                                                                                                                                                                                                         
-    '';                                                                                                                                                                                                                                                                       
-    virtualHosts."farfadet.web.vlp.fdn.fr".extraConfig = ''                                                                                                                                                                                                                   
-      reverse_proxy 192.168.101.11:80                                                                                                                                                                                                                                         
-    '';                                                                                                                                                                                                                                                                       
-    virtualHosts."cv.web.vlp.fdn.fr".extraConfig = ''                                                                                                                                                                                                                         
-      reverse_proxy 192.168.101.11:80                                                                                                                                                                                                                                         
-    '';                                                                                                                                                                                                                                                                       
-    virtualHosts."ai.web.vlp.fdn.fr".extraConfig = ''                                                                                                                                                                                                                         
-      reverse_proxy 192.168.101.11:80                                                                                                                                                                                                                                         
-    '';                                                                                                                                                                                                                                                                       
-  };                              
+{
+  services.caddy = {
+    enable = true;
+    virtualHosts."dl.vlp.fdn.fr".extraConfig = ''
+      basic_auth {
+        mlc {file.${config.age.secrets.caddy_mlc.path}}
+      }
+      reverse_proxy http://localhost:9091
+    '';
+    virtualHosts."nuage.vlp.fdn.fr".extraConfig = ''
+      reverse_proxy http://localhost:8080
+    '';
+    virtualHosts."laptop.vlp.fdn.fr".extraConfig = ''
+      basic_auth / {
+        vlp {file.${config.age.secrets.caddy_vlp.path}}
+      }
+      reverse_proxy http://192.168.101.13:7681
+    '';
+    virtualHosts."pihole.vlp.fdn.fr".extraConfig = ''
+      reverse_proxy 192.168.101.14:80
+    '';
+    virtualHosts."web.vlp.fdn.fr".extraConfig = ''
+      reverse_proxy 192.168.101.11:80
+    '';
+    virtualHosts."farfadet.web.vlp.fdn.fr".extraConfig = ''
+      reverse_proxy 192.168.101.11:80
+    '';
+    virtualHosts."cv.web.vlp.fdn.fr".extraConfig = ''
+      reverse_proxy 192.168.101.11:80
+    '';
+    virtualHosts."ai.web.vlp.fdn.fr".extraConfig = ''
+      reverse_proxy 192.168.101.11:80
+    '';
+  };
 }
