@@ -13,13 +13,13 @@
   systemd.services."backup-failure-notification@" = {
     description = "Send email notification on backup failure for %i";
     script = ''
-            MONITORING_EMAIL="monitoring@vlp.fdn.fr"
+            MONITORING_EMAIL="vlp@fdn.fr"
       
             echo "Sending backup failure notification for $FAILED_SERVICE at $(date)"
       
             # Send email notification - don't use set -e to ensure we always attempt to send
             if echo "Subject: Backup Failed on Maison - $FAILED_SERVICE
-      From: maison@vlp.fdn.fr
+      From: monitoring@fdn.fr
       To: $MONITORING_EMAIL
 
       Backup Failure Alert
@@ -178,7 +178,7 @@
           
                 # Send email notification
                 echo "Subject: Maison IP Changed
-      From: maison@vlp.fdn.fr
+      From: monitoring@766c70.com
       To: vlp@fdn.fr
 
       Maison IP Address Changed
