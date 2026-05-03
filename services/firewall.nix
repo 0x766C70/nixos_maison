@@ -7,11 +7,11 @@
   networking.nftables.enable = true;
   networking.firewall = {
     enable = true;
-    allowedTCPPorts = [ 80 443 1337 51413 ];
+    allowedTCPPorts = [ 80 443 1337 1883 51413 ];
     allowedUDPPorts = [ 51413 ];
     interfaces."tailscale0".allowedTCPPorts = [ 8096 9091 ];
   };
- 
+
 
   # 80 - 443 Caddy/nextcloud
   # 1337 - ssh avec fail2ban
@@ -20,10 +20,10 @@
 
   networking.nat = {
     enable = true;
-    internalInterfaces = [ "incusbr1" "ve-+"];
+    internalInterfaces = [ "incusbr1" "ve-+" ];
     externalInterface = "eno1";
     forwardPorts = [
-    # webserver ssh access
+      # webserver ssh access
       {
         sourcePort = 8022;
         proto = "tcp";

@@ -5,7 +5,7 @@
 {
   services.jellyfin = {
     enable = true;
- #   openFirewall = true;
+    #   openFirewall = true;
     user = "vlp";
   };
   environment.systemPackages = [
