@@ -19,6 +19,7 @@
       ./services/luks-sda1.nix
       ./services/fail2ban.nix
       ./services/jellyfin.nix
+      ./services/mqtt.nix
     ];
 
   # Bootloader.
