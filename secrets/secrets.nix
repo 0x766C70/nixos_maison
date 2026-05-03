@@ -6,7 +6,7 @@ in
 {
   "nextcloud.age".publicKeys = [ user1 ];
   "prom.age".publicKeys = [ user1 ];
-  "mail_infomaniak.age".publicKeys = [ user1 user2 user3];
+  "mail_infomaniak.age".publicKeys = [ user1 user2 user3 ];
   "luks_sdb1.age".publicKeys = [ user1 ];
   "luks_sda1.age".publicKeys = [ user1 ];
 }
