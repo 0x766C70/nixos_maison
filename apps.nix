@@ -84,7 +84,6 @@
     caddy
     ttyd
     minidlna
-    hugo
-    github-runner
+    mosquitto
   ];
 }
