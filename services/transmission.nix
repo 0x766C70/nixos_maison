@@ -1,5 +1,6 @@
 { config
 , pkgs
+, lib
 , ...
 }:
 {
@@ -19,6 +20,16 @@
       dht-enabled = true; # Distributed Hash Table — finds peers without a tracker
       pex-enabled = true; # Peer Exchange — peers share their peer lists with you
       lpd-enabled = true; # Local Peer Discovery — useful on LAN
+    };
+  };
+
+  # The NixOS transmission module locks the daemon inside a hardened systemd
+  # sandbox with ReadWritePaths set only to download-dir and incomplete-dir.
+  # Any path outside that list gets an EACCES at the kernel level regardless
+  # of filesystem ACLs.  Add every NFS share Transmission may write to here.
+  systemd.services.transmission = {
+    serviceConfig = {
+      ReadWritePaths = lib.mkAfter [ "/mnt/tvshows" ];
     };
   };
 }
