@@ -62,6 +62,7 @@
 
   # Group definitions
   users.groups.mlc = { };
+  users.groups.transmission.gid = lib.mkForce 98; # Match NFS server's transmission GID
   # User definition
   users.users.vlp = {
     isNormalUser = true;
