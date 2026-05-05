@@ -86,6 +86,10 @@
     linger = true;
   };
   users.users.transmission.extraGroups = [ "users" ];
+  users.groups.transmission = {
+    gid = lib.mkForce 101;
+  };
+
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
