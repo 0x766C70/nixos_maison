@@ -1,5 +1,6 @@
 { config
 , pkgs
+, lib
 , ...
 }:
 {
@@ -19,6 +20,9 @@
       dht-enabled = true; # Distributed Hash Table — finds peers without a tracker
       pex-enabled = true; # Peer Exchange — peers share their peer lists with you
       lpd-enabled = true; # Local Peer Discovery — useful on LAN
+    };
+    serviceConfig = {
+      ReadWritePaths = lib.mkAfter [ "/mnt/tvshows" ];
     };
   };
 }
