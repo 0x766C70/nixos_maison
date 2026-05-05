@@ -25,4 +25,14 @@
       ReadWritePaths = lib.mkAfter [ "/mnt/tvshows" ];
     };
   };
+
+  # The NixOS transmission module locks the daemon inside a hardened systemd
+  # sandbox with ReadWritePaths set only to download-dir and incomplete-dir.
+  # Any path outside that list gets an EACCES at the kernel level regardless
+  # of filesystem ACLs.  Add every NFS share Transmission may write to here.
+  systemd.services.transmission = {
+    serviceConfig = {
+      ReadWritePaths = lib.mkAfter [ "/mnt/tvshows" ];
+    };
+  };
 }
