@@ -7,7 +7,8 @@ A declarative NixOS configuration for a home server providing cloud storage, med
 - **Cloud Storage**: Nextcloud 32 with PostgreSQL backend and Redis caching
 - **Reverse Proxy**: Caddy server managing HTTPS for Nextcloud
 - **Media Server**: Jellyfin with Intel VA-API hardware transcoding (Tailscale-only); MiniDLNA for local DLNA streaming
-- **Torrent Client**: Transmission (Tailscale-only)
+- **Torrent Client**: Transmission (Tailscale-only) with bind-mounted NFS shares
+- **MQTT Broker**: Mosquitto with Meshtastic mesh network bridge to public MQTT servers
 - **Monitoring**: Prometheus with node exporter and Grafana Cloud integration
 - **Email Notifications**: backup failures and public IP changes sent to `contact@766c70.com`
 - **Security**: fail2ban intrusion prevention for SSH, Caddy basic auth, and Nextcloud brute force protection
@@ -38,7 +39,9 @@ A declarative NixOS configuration for a home server providing cloud storage, med
 │   ├── timers.nix            # Backup, IP monitor, and maintenance timers
 │   ├── luks-sdb1.nix         # Backup disk LUKS unlock → /home/vlp/backup
 │   ├── luks-sda1.nix         # Downloads disk LUKS unlock → /mnt/downloads
-│   └── nfs-mounts.nix        # NFS mounts
+│   ├── nfs-mounts.nix        # NFS mounts
+│   ├── mqtt.nix              # Mosquitto MQTT broker (Meshtastic bridge)
+│   └── vim.nix               # Vim editor configuration
 └── secrets/                   # Age-encrypted secrets
 
 ```
