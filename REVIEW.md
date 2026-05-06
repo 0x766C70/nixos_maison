@@ -1,6 +1,6 @@
 # 🔍 NixOS Configuration Global Review
 
-*Comprehensive Re-Analysis - February 14, 2026*
+*Comprehensive Re-Analysis - May 6, 2026*
 
 ---
 
@@ -33,6 +33,13 @@ Outstanding work! All previously flagged critical issues have been successfully 
 10. **✅ Timer Improvements**: `my_ip` service with state management
 11. **✅ README Documentation**: Comprehensive deployment and maintenance guide
 12. **✅ LUKS Disk Management**: Proper error handling with `nofail` options
+
+### ✅ **Latest Improvements**
+
+13. **✅ Transmission Sandbox**: Switched from `ReadWritePaths` to `BindPaths` for NFS share access — cleaner systemd sandbox integration
+14. **✅ MQTT Broker Added**: Mosquitto with Meshtastic bridge to public MQTT servers (`mqtt.nix`)
+15. **✅ Vim Configuration Modularised**: Dedicated `vim.nix` module with nix syntax highlighting
+16. **✅ Caddy Cleaned Up**: Removed unused virtual hosts; configuration now focuses solely on Nextcloud
 
 ---
 
@@ -80,26 +87,12 @@ services.openvpn.servers = {
 
 ---
 
-### 3. **Caddy Configuration Optimization** 🔄
-**File:** `services/caddy.nix` (lines 23-34)
+### 3. **Caddy Configuration** 🔄
+**File:** `services/caddy.nix`
 
-Four virtual hosts point to the same backend (`192.168.101.11:80`):
-```nix
-virtualHosts."web.vlp.fdn.fr".extraConfig = ''reverse_proxy 192.168.101.11:80'';
-virtualHosts."farfadet.web.vlp.fdn.fr".extraConfig = ''reverse_proxy 192.168.101.11:80'';
-virtualHosts."cv.web.vlp.fdn.fr".extraConfig = ''reverse_proxy 192.168.101.11:80'';
-virtualHosts."ai.web.vlp.fdn.fr".extraConfig = ''reverse_proxy 192.168.101.11:80'';
-```
+The Caddy configuration now only serves Nextcloud (`nuage.vlp.fdn.fr`), cleanly proxying to the local nginx backend with proper header forwarding (X-Real-IP, X-Forwarded-For, X-Forwarded-Proto). The previous additional virtual hosts have been removed.
 
-**Optimization (Optional):**
-```nix
-virtualHosts = builtins.listToAttrs (map (host: {
-  name = host;
-  value.extraConfig = ''reverse_proxy 192.168.101.11:80'';
-}) [ "web.vlp.fdn.fr" "farfadet.web.vlp.fdn.fr" "cv.web.vlp.fdn.fr" "ai.web.vlp.fdn.fr" ]);
-```
-
-**Priority:** Very Low - Current approach is clear and maintainable.
+**Priority:** No action needed - current configuration is clean.
 
 ---
 
@@ -213,17 +206,16 @@ Your configuration exemplifies NixOS best practices:
 26. ✅ **Email Notifications**: Automated alerts for failures and changes
 
 ### Services & Features
-27. ✅ **Nextcloud 31**: Latest version with comprehensive app ecosystem
+27. ✅ **Nextcloud 32**: Latest version with comprehensive app ecosystem
 28. ✅ **PostgreSQL Backend**: Better performance than SQLite
 29. ✅ **Redis Caching**: Nextcloud performance optimization
 30. ✅ **Preview Generation**: Automated weekly preview generation
 31. ✅ **Comprehensive Preview Providers**: PDF, Movie, HEIC, and 10 more formats
 32. ✅ **Transmission 4**: Latest version with Flood web UI
 33. ✅ **MiniDLNA**: Media streaming to local devices
-34. ✅ **Incus/LXD**: Container management enabled
+34. ✅ **Mosquitto MQTT Broker**: Local broker bridging Meshtastic mesh network data to public MQTT servers
+35. ✅ **Incus/LXD**: Container management enabled
 35. ✅ **Multiple Reverse Proxies**: Clean Caddy configuration
-
-### Best Practices
 36. ✅ **Static IP Configuration**: Network properly configured
 37. ✅ **GPG Agent for SSH**: Proper YubiKey integration
 38. ✅ **NAT Configuration**: Port forwarding for container access
@@ -245,9 +237,8 @@ Your configuration exemplifies NixOS best practices:
 
 2. ☐ Remove commented package from home.nix (line 9: `#weechat`)
 3. ☐ Add `.gitignore` file for build artifacts
-4. ☐ Consider Caddy config DRY optimization (purely optional)
-5. ☐ Consider dynamic DNS service (current email approach works fine)
-6. ☐ Run `nixpkgs-fmt` for code formatting (optional)
+4. ☐ Consider dynamic DNS service (current email approach works fine)
+5. ☐ Run `nixpkgs-fmt` for code formatting (optional)
 
 **Bottom Line:** Only 1 low-priority issue remains (OpenVPN config path). Everything else is optional polish!
 
@@ -274,19 +265,19 @@ Your configuration exemplifies NixOS best practices:
 
 ### Major Achievements Since Last Review 🏆
 
-- **Security Hardened**: SSH password authentication disabled, all services properly secured
-- **Fully Automated**: Backup failure notifications, preview generation, IP monitoring
-- **Battle-Tested Resilience**: Comprehensive error handling prevents boot failures
-- **Excellent Documentation**: README provides everything needed for deployment and maintenance
-- **Clean Codebase**: Modular, well-organized, and following best practices
+- **New Services**: MQTT broker (Mosquitto) with Meshtastic bridge; modular vim configuration
+- **Transmission Improved**: `BindPaths` replaces `ReadWritePaths` for cleaner NFS sandbox integration
+- **Caddy Simplified**: Removed unused virtual hosts — lean, single-purpose configuration
+- **NixOS 25.11**: Upgraded to the latest stable channel
+- **Clean Codebase**: Continued modular, well-organized structure following best practices
 
 ### Current Status 📊
 
-- **0 Critical Issues** ❌ → ✅ ALL FIXED
-- **0 High Priority Issues** ❌ → ✅ ALL FIXED  
-- **0 Medium Priority Issues** ❌ → ✅ ALL FIXED
+- **0 Critical Issues** ✅ ALL FIXED
+- **0 High Priority Issues** ✅ ALL FIXED
+- **0 Medium Priority Issues** ✅ ALL FIXED
 - **1 Low Priority Issue** (OpenVPN config path - affects reproducibility only)
-- **5 Optional Improvements** (purely cosmetic or alternative approaches)
+- **4 Optional Improvements** (purely cosmetic or alternative approaches)
 
 ### What Makes This Configuration Excellent 💎
 
@@ -328,9 +319,9 @@ The configuration demonstrates a strong, security-first posture: SSH password au
 
 ---
 
-**Review Date:** 2026-02-14  
+**Review Date:** 2026-05-06  
 **Reviewer:** botbot (NixOS Configuration Analyst)  
-**Config Version:** NixOS 24.11  
+**Config Version:** NixOS 25.11  
 **Status:** ✅ **Production Ready - Excellence Achieved**
 
 *"Like a finely-tuned starship, your configuration is ready to boldly go where no home server has gone before. Well done, Captain!"* 🖖
