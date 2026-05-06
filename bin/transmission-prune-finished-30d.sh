@@ -18,7 +18,7 @@ set -euo pipefail
 
 TR_HOST="${TR_HOST:-127.0.0.1}"
 TR_PORT="${TR_PORT:-9091}"
-THRESHOLD_DAYS="${THRESHOLD_DAYS:-30}"
+THRESHOLD_DAYS="${THRESHOLD_DAYS:-180}"
 DRY_RUN="${DRY_RUN:-0}"
 
 TR_CMD=(transmission-remote "${TR_HOST}:${TR_PORT}")
