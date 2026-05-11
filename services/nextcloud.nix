@@ -20,7 +20,7 @@
     settings = {
       overwriteProtocol = "https";
       default_phone_region = "FR";
-      trusted_domains = [ "nuage.vlp.fdn.fr" ];
+      trusted_domains = [ "nuage.vlp.fdn.fr" "maison.vlpnet.hs.766c70.com" ];
       trusted_proxies = [ "192.168.1.42" ];
       forwarded_for_headers = [ "X-Forwarded-For" "X-Real-IP" ];
       log_type = "file";
