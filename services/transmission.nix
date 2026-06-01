@@ -18,9 +18,25 @@
     };
   };
 
+  services.prowlarr = {
+    enable = true;
+    openFirewall = true;
+  };
+
+  services.radarr = {
+    enable = true;
+    openFirewall = true;
+  };
+
   systemd.services.transmission = {
     serviceConfig = {
-      BindPaths = lib.mkAfter [ "/mnt/animations" "/mnt/audio" "/mnt/docu" "/mnt/ebooks" "/mnt/games" "/mnt/movies" "/mnt/tvshows" ];
+      BindPaths = lib.mkAfter [ "/mnt/animations" "/mnt/animations/Dessins_animes" "/mnt/animations/Disney/" "/mnt/animations" "/mnt/audio" "/mnt/docu" "/mnt/ebooks" "/mnt/games" "/mnt/movies" "/mnt/tvshows" ];
+    };
+  };
+
+  systemd.services.radarr = {
+    serviceConfig = {
+      BindPaths = lib.mkAfter [ "/mnt/animations" "/mnt/animations/Dessins_animes" "/mnt/animations/Disney/" "/mnt/animations" "/mnt/audio" "/mnt/docu" "/mnt/ebooks" "/mnt/games" "/mnt/movies" "/mnt/tvshows" ];
     };
   };
 }
