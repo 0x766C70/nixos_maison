@@ -83,6 +83,7 @@
 
   # User definition transmission
   users.users.transmission.extraGroups = [ "users" ];
+  users.users.radarr.extraGroups = [ "transmission" "users"];
   users.groups.transmission = {
     gid = lib.mkForce 101;
   };
