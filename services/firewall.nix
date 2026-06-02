@@ -9,7 +9,7 @@
     enable = true;
     allowedTCPPorts = [ 80 443 1337 1883 51413 ];
     allowedUDPPorts = [ 51413 ];
-    interfaces."tailscale0".allowedTCPPorts = [ 8096 9091 ];
+    interfaces."tailscale0".allowedTCPPorts = [ 8096 9091 9696 7878 8989 5055 ];
   };
 
 
