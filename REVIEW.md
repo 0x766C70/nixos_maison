@@ -32,11 +32,11 @@ If the committed credentials are rotated and moved to agenix, and the firewall e
 
 ### 1. Plaintext credentials committed to the repository 🚨
 
-**Severity:** Critical  
-**Files:**  
-- `/tmp/workspace/0x766C70/nixos_maison/services/transmission.nix:58-63`  
-- `/tmp/workspace/0x766C70/nixos_maison/services/mqtt.nix:10-15`  
-- `/tmp/workspace/0x766C70/nixos_maison/services/mqtt.nix:27-29`  
+**Severity:** Critical
+**Files:**
+- `/tmp/workspace/0x766C70/nixos_maison/services/transmission.nix:58-63`
+- `/tmp/workspace/0x766C70/nixos_maison/services/mqtt.nix:10-15`
+- `/tmp/workspace/0x766C70/nixos_maison/services/mqtt.nix:27-29`
 - `/tmp/workspace/0x766C70/nixos_maison/services/mqtt.nix:49-51`
 
 ### What is exposed
@@ -61,10 +61,10 @@ If this repository is shared, mirrored, or ever becomes public, those credential
 
 ### 2. Admin services are likely exposed more broadly than intended 🌐
 
-**Severity:** High  
-**Files:**  
-- `/tmp/workspace/0x766C70/nixos_maison/services/transmission.nix:7-49`  
-- `/tmp/workspace/0x766C70/nixos_maison/services/firewall.nix:8-24`  
+**Severity:** High
+**Files:**
+- `/tmp/workspace/0x766C70/nixos_maison/services/transmission.nix:7-49`
+- `/tmp/workspace/0x766C70/nixos_maison/services/firewall.nix:8-24`
 - `/tmp/workspace/0x766C70/nixos_maison/README.md:48`
 
 ### What is happening
@@ -101,7 +101,7 @@ That combination can open ports beyond the Tailscale interface, depending on how
 
 ### 3. OpenVPN configuration is still outside the declarative secret flow 📁
 
-**Severity:** Medium  
+**Severity:** Medium
 **File:** `/tmp/workspace/0x766C70/nixos_maison/configuration.nix:123-126`
 
 ```nix
@@ -123,9 +123,9 @@ This is still the odd one out: not reproducible, not versioned, and not clearly 
 
 ### 4. Fail2ban assumptions no longer match the current Caddy config 🧱
 
-**Severity:** Medium  
-**Files:**  
-- `/tmp/workspace/0x766C70/nixos_maison/services/fail2ban.nix:39-88`  
+**Severity:** Medium
+**Files:**
+- `/tmp/workspace/0x766C70/nixos_maison/services/fail2ban.nix:39-88`
 - `/tmp/workspace/0x766C70/nixos_maison/services/caddy.nix:7-16`
 
 ### What changed
@@ -152,29 +152,29 @@ This is not catastrophic, but it creates a false sense of coverage. The previous
 
 These parts are good and worth keeping:
 
-1. **SSH hardening**  
-   - `PasswordAuthentication = false`  
-   - `PermitRootLogin = "prohibit-password"`  
+1. **SSH hardening**
+   - `PasswordAuthentication = false`
+   - `PermitRootLogin = "prohibit-password"`
    - `AllowUsers = [ "vlp" ]`
 
-2. **Secrets already using agenix**  
-   - Nextcloud admin password  
-   - Prometheus remote write password  
-   - Mail password  
+2. **Secrets already using agenix**
+   - Nextcloud admin password
+   - Prometheus remote write password
+   - Mail password
    - LUKS unlock material
 
-3. **Network controls**  
-   - `networking.nftables.enable = true`  
-   - firewall is explicitly enabled  
+3. **Network controls**
+   - `networking.nftables.enable = true`
+   - firewall is explicitly enabled
    - public TCP allow-list is relatively small
 
-4. **Nextcloud placement**  
-   - Nginx listens on `127.0.0.1:8080`  
+4. **Nextcloud placement**
+   - Nginx listens on `127.0.0.1:8080`
    - Caddy fronts it instead of exposing the app stack directly
 
-5. **Encrypted backup disk**  
-   - dedicated LUKS service  
-   - secret file mode set to `0400`  
+5. **Encrypted backup disk**
+   - dedicated LUKS service
+   - secret file mode set to `0400`
    - `nofail` avoids boot deadlocks
 
 ---
@@ -210,9 +210,9 @@ Fix those two areas first, and the rest becomes ordinary hardening work instead 
 
 ---
 
-**Review Date:** 2026-06-04  
-**Reviewer:** botbot  
-**Config Baseline:** `flake.nix` tracks `nixos-26.05`  
+**Review Date:** 2026-06-04
+**Reviewer:** botbot
+**Config Baseline:** `flake.nix` tracks `nixos-26.05`
 **Status:** ⚠️ **Needs remediation before an A-grade security claim**
 
 *“Right now this config is more Rogue One than Return of the Jedi: brave, competent, and one bad secret away from a bad ending.”*
