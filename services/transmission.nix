@@ -7,6 +7,7 @@
   services.transmission = {
     enable = true;
     openRPCPort = true;
+    openPeerPorts = true;
     package = pkgs.transmission_4;
     webHome = pkgs.flood-for-transmission;
     settings = {
@@ -16,6 +17,15 @@
       rpc-host-whitelist = "maison.vlpnet.hs.766c70.com";
       rpc-whitelist = "127.0.0.1,100.64.0.4,100.64.0.7,100.64.0.1,100.64.0.10,100.64.0.3";
     };
+  };
+
+  services.sabnzbd = {
+    enable = true;
+    openFirewall = true;
+    user = "sabnzbd";
+    group = "users";
+    settings.misc.host = "0.0.0.0";
+    allowConfigWrite = true;
   };
 
   services.prowlarr = {
@@ -43,9 +53,14 @@
     useGenConfigDefaults = true;
     settings = {
       linkDirs = [ "/mnt/media/downloads/torrents" ];
-      torrentClients = [ "transmission:http://localhost:9091/transmission/rpc "];
-      torznab = [ "http://maison.vlpnet.hs.766c70.com:9696/3/api?apikey=342c7ffe75714d80abbd6d1132931631" "http://maison.vlpnet.hs.766c70.com:9696/5/api?apikey=342c7ffe75714d80abbd6d1132931631"];
+      torrentClients = [ "transmission:http://localhost:9091/transmission/rpc"];
+      torznab = [
+        "http://maison.vlpnet.hs.766c70.com:9696/3/api?apikey=574de5b24a63bffea617e6f32a30c59cf04d37623f34b1e032637cc025616b7f"
+        "http://maison.vlpnet.hs.766c70.com:9696/5/api?apikey=94b7a2efcf01b7d90788bdea9caef7a1"
+        "http://maison.vlpnet.hs.766c70.com:9696/7/api?apikey=tr4k_e50c2eedac21f9193ccc8a447c1d7c0dc72de5fe9eedaa7a76639fa274e9b719"
+      ];
       radarr = [ "http://maison.vlpnet.hs.766c70.com:7878?apikey=a190080beecd41078b306dabd32f6e95" ];
+      sonarr = [ "http://maison.vlpnet.hs.766c70.com:8989?apikey=ac2fa9c6aa3a444a852555c562c0243f" ];
     };
   };
   

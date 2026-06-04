@@ -82,8 +82,6 @@
 
     # apps
     caddy
-    ttyd
-    minidlna
     mosquitto
   ];
 }

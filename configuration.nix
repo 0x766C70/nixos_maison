@@ -8,7 +8,8 @@
       ./services/firewall.nix
       ./services/vim.nix
       ./services/msmtp.nix
-      ./services/dlna.nix
+      # old dlna services
+      #./services/dlna.nix
       ./services/transmission.nix
       ./services/caddy.nix
       ./services/nextcloud.nix
@@ -16,7 +17,8 @@
       ./services/timers.nix
       ./services/nfs-mounts.nix
       ./services/luks-sdb1.nix
-      ./services/luks-sda1.nix
+      # Internal nuc ssd
+      #./services/luks-sda1.nix
       ./services/fail2ban.nix
       ./services/jellyfin.nix
       ./services/mqtt.nix
@@ -152,12 +154,13 @@
     group = "root";
     mode = "0400";
   };
-  age.secrets.luks_sda1 = {
-    file = ./secrets/luks_sda1.age;
-    owner = "root";
-    group = "root";
-    mode = "0400";
-  };
+  # Password for internal nuc ssd
+  #age.secrets.luks_sda1 = {
+  #  file = ./secrets/luks_sda1.age;
+  #  owner = "root";
+  #  group = "root";
+  #  mode = "0400";
+  #};
 
   # gpg
   programs.gnupg.agent = {
