@@ -44,21 +44,10 @@ This repository defines a flake-based NixOS system with modular services for:
 ## Hosts and entry points
 
 - Hostname: `maison`
-- LAN IP: `192.168.1.42`
-- Nextcloud: `https://nuage.vlp.fdn.fr`
-- SSH: port `1337`
 
 Most media/admin services are intentionally exposed on Tailscale only.
 
 ## Build and deploy
-
-```bash
-# from this repository root
-sudo nixos-rebuild dry-activate --flake .#maison
-sudo nixos-rebuild switch --flake .#maison
-```
-
-If you use the configured shell aliases from `home.nix`:
 
 ```bash
 frd   # dry-activate
@@ -93,19 +82,6 @@ echo -n "value" | agenix -e secrets/<name>.age
 - SSH key-based auth only
 - nftables firewall + explicit allow-list
 - fail2ban jails for SSH, Caddy auth failures, and Nextcloud login abuse
-
-## Typical maintenance
-
-```bash
-# update flake inputs
-nix flake update
-
-# review evaluated config quickly
-nix flake show
-
-# apply
-sudo nixos-rebuild switch --flake .#maison
-```
 
 ## License
 
