@@ -1,30 +1,36 @@
 # 🔒 NixOS Security Review
 
-*Updated review - 2026-06-04*
+*Updated review - 2026-06-04 (rev 2)*
 
 ---
 
 ## Executive Summary
 
-**Overall status:** ⚠️ **Good foundations, but not yet security-clean**
+**Overall status:** ⚠️ **Improving — service exposure fixed, credentials still open**
 
-This repository has several strong controls in place: SSH is key-only, nftables is enabled, some secrets are already handled through agenix, Nextcloud stays behind a local reverse-proxy chain, and the backup disk uses LUKS.
+This review reflects a round of security hardening that has been applied since the previous pass. The service-exposure finding (previously High) has been fully addressed: media and admin services are now bound to Tailscale addresses and their firewall allowances are scoped to the `tailscale0` interface only. That is real progress and worth acknowledging.
 
-That said, the previous review was too optimistic. The current tree still contains **committed credentials** and **service exposure mismatches** that materially change the security picture. In other words: this setup has a solid skeleton, but a couple of loose thermal exhaust ports. Very Death Star.
+What remains: **committed credentials** in tracked Nix files are still the top risk. Until those are rotated and moved to agenix, the skeleton is solid but the doors are unlocked.
 
 ---
 
 ## Current Security Grade
 
-**Grade: C+**
+**Grade: B-**
+
+Previous grade was C+. The upgrade reflects:
+
+- ✅ Service bind addresses tightened to Tailscale IP range (`100.64.x.x`)
+- ✅ `openFirewall` / `openRPCPort` removed from media services
+- ✅ Admin port allowances explicitly scoped to `tailscale0` in `firewall.nix`
 
 Why not higher:
 
-1. **Secrets are committed in plaintext** in tracked Nix files.
-2. **Several admin/media services are more exposed than the repository documentation claims.**
-3. **One VPN config still lives outside the Nix store / agenix flow.**
+1. **Secrets are still committed in plaintext** in tracked Nix files.
+2. **One VPN config still lives outside the Nix store / agenix flow.**
+3. **Fail2ban jails reference vhosts that no longer exist in the Caddy config.**
 
-If the committed credentials are rotated and moved to agenix, and the firewall exposure is tightened to match the intended Tailscale-only model, this can climb back into **A-/A** territory pretty quickly.
+Rotate the credentials and move them to agenix, and this reaches **A-** territory.
 
 ---
 
@@ -32,22 +38,22 @@ If the committed credentials are rotated and moved to agenix, and the firewall e
 
 ### 1. Plaintext credentials committed to the repository 🚨
 
-**Severity:** Critical
+**Severity:** Critical — **not yet resolved**
 **Files:**
-- `/tmp/workspace/0x766C70/nixos_maison/services/transmission.nix:58-63`
-- `/tmp/workspace/0x766C70/nixos_maison/services/mqtt.nix:10-15`
-- `/tmp/workspace/0x766C70/nixos_maison/services/mqtt.nix:27-29`
-- `/tmp/workspace/0x766C70/nixos_maison/services/mqtt.nix:49-51`
+- `services/transmission.nix:51-56` — cross-seed API keys for Prowlarr, Radarr, Sonarr
+- `services/mqtt.nix:15` — local Mosquitto listener password
+- `services/mqtt.nix:29` — remote MQTT bridge credentials (`mqtt.meshtastic.org`)
+- `services/mqtt.nix:50-51` — remote MQTT bridge credentials (`mqtt.meshtastic.liamcottle.net`)
 
 ### What is exposed
 
-- Multiple API keys are embedded directly in `cross-seed` URLs for Prowlarr, Radarr, and Sonarr.
-- The local Mosquitto listener password is hardcoded.
-- Remote MQTT bridge credentials are hardcoded as well.
+- Multiple API keys embedded directly in `cross-seed` URLs for Prowlarr, Radarr, and Sonarr.
+- The local Mosquitto listener password (`vlp123`) is hardcoded.
+- Remote MQTT bridge credentials (`large4cats`, `uplink`/`uplink`) are hardcoded.
 
 ### Why this matters
 
-If this repository is shared, mirrored, or ever becomes public, those credentials should be treated as compromised already. Hardcoding secrets in Nix files is the infrastructure equivalent of leaving your house key under a doormat labeled “house key”.
+If this repository is shared, mirrored, or ever becomes public, those credentials are compromised. Hardcoding secrets in Nix files is the infrastructure equivalent of leaving your house key under a doormat labeled "house key".
 
 ### Required fix
 
@@ -57,43 +63,29 @@ If this repository is shared, mirrored, or ever becomes public, those credential
 
 ---
 
-## High Priority Findings
+## Resolved Findings
 
-### 2. Admin services are likely exposed more broadly than intended 🌐
+### ✅ 2. Admin services were exposed more broadly than intended — FIXED
 
-**Severity:** High
-**Files:**
-- `/tmp/workspace/0x766C70/nixos_maison/services/transmission.nix:7-49`
-- `/tmp/workspace/0x766C70/nixos_maison/services/firewall.nix:8-24`
-- `/tmp/workspace/0x766C70/nixos_maison/README.md:48`
+**Previous severity:** High
+**Files addressed:**
+- `services/transmission.nix`
+- `services/firewall.nix`
 
-### What is happening
+### What was fixed
 
-The README says most media/admin services are exposed on **Tailscale only**, and `firewall.nix` also defines interface-specific rules for `tailscale0`.
+The following changes were applied and the exposure is now properly scoped to Tailscale:
 
-But several services still use:
+| Setting | Before | After |
+|---|---|---|
+| `rpc-bind-address` (Transmission) | `"0.0.0.0"` | `"100.64.0.*"` |
+| `settings.misc.host` (SABnzbd) | `"0.0.0.0"` | `"100.64.*.*"` |
+| `openFirewall` / `openRPCPort` | present | removed |
+| Admin port allowances | global | `interfaces."tailscale0"` only |
 
-- `openFirewall = true`
-- `openRPCPort = true`
-- `rpc-bind-address = "0.0.0.0"`
-- `settings.misc.host = "0.0.0.0"`
+Media and admin services (Transmission, SABnzbd, Prowlarr, Radarr, Sonarr, Seerr) are now only reachable over Tailscale. This matches the intended topology described in the README.
 
-That combination can open ports beyond the Tailscale interface, depending on how the generated firewall rules land. The review should not pretend these services are neatly Tailscale-scoped when the modules themselves are asking NixOS to punch holes automatically.
-
-### Likely affected services
-
-- Transmission RPC
-- SABnzbd
-- Prowlarr
-- Radarr
-- Sonarr
-- Seerr
-
-### Required fix
-
-1. Disable `openFirewall` / `openRPCPort` for services that are meant to stay private.
-2. Keep exposure explicit in `networking.firewall`, ideally limited to `tailscale0`.
-3. Where possible, bind services to localhost or a Tailscale address instead of `0.0.0.0`.
+One minor note: the firewall comment block has a typo — it says `# 8086 Jellyfin` but the Jellyfin port in the allow-list is `8096`, and `# 5054 Seerr` should be `5055`. Cosmetic, but worth a quick fix to avoid future confusion.
 
 ---
 
@@ -101,8 +93,8 @@ That combination can open ports beyond the Tailscale interface, depending on how
 
 ### 3. OpenVPN configuration is still outside the declarative secret flow 📁
 
-**Severity:** Medium
-**File:** `/tmp/workspace/0x766C70/nixos_maison/configuration.nix:123-126`
+**Severity:** Medium — **not yet resolved**
+**File:** `configuration.nix:124-126`
 
 ```nix
 services.openvpn.servers = {
@@ -112,7 +104,7 @@ services.openvpn.servers = {
 
 ### Why this matters
 
-This is still the odd one out: not reproducible, not versioned, and not clearly protected through the same secret-management path as the rest of the system. Maybe it is handled carefully on the machine. Maybe. But “trust me, bro” is not a security control.
+Still the odd one out: not reproducible, not versioned, not protected through the same secret-management path as the rest of the system. "Trust me, bro" is not a security control.
 
 ### Recommended fix
 
@@ -121,36 +113,30 @@ This is still the odd one out: not reproducible, not versioned, and not clearly 
 
 ---
 
-### 4. Fail2ban assumptions no longer match the current Caddy config 🧱
+### 4. Fail2ban jails still reference Caddy vhosts that no longer exist 🧱
 
-**Severity:** Medium
+**Severity:** Medium — **not yet resolved**
 **Files:**
-- `/tmp/workspace/0x766C70/nixos_maison/services/fail2ban.nix:39-88`
-- `/tmp/workspace/0x766C70/nixos_maison/services/caddy.nix:7-16`
+- `services/fail2ban.nix:39-88`
+- `services/caddy.nix:7-16`
 
-### What changed
+### What is wrong
 
-The fail2ban config still references Caddy auth logs for:
+The fail2ban config defines jails pointing to:
 
-- `access-dl.vlp.fdn.fr.log`
-- `access-laptop.vlp.fdn.fr.log`
+- `/var/log/caddy/access-dl.vlp.fdn.fr.log`
+- `/var/log/caddy/access-laptop.vlp.fdn.fr.log`
 
-But the active Caddy config now only defines `nuage.vlp.fdn.fr`.
-
-### Why this matters
-
-This is not catastrophic, but it creates a false sense of coverage. The previous review praised Caddy basic-auth protections that do not exist in the current config. That’s the sort of sloppiness that gets people pwned while feeling smug about it.
+The active Caddy config only defines `nuage.vlp.fdn.fr`. Those log files do not exist, so those jails are monitoring nothing.
 
 ### Recommended fix
 
-- Remove stale jails if those vhosts are gone.
-- Or reintroduce matching logging / auth rules if those protections are still intended.
+- Remove stale jails if those vhosts are gone for good.
+- Or reintroduce matching Caddy vhosts with logging and basic auth if the protection is still intended.
 
 ---
 
 ## Security Strengths That Are Still Real
-
-These parts are good and worth keeping:
 
 1. **SSH hardening**
    - `PasswordAuthentication = false`
@@ -165,16 +151,17 @@ These parts are good and worth keeping:
 
 3. **Network controls**
    - `networking.nftables.enable = true`
-   - firewall is explicitly enabled
-   - public TCP allow-list is relatively small
+   - Firewall is explicitly enabled
+   - Media/admin ports are now correctly scoped to `tailscale0`
+   - Public TCP allow-list is small (80, 443, 1337, 1883)
 
 4. **Nextcloud placement**
    - Nginx listens on `127.0.0.1:8080`
    - Caddy fronts it instead of exposing the app stack directly
 
 5. **Encrypted backup disk**
-   - dedicated LUKS service
-   - secret file mode set to `0400`
+   - Dedicated LUKS service
+   - Secret file mode set to `0400`
    - `nofail` avoids boot deadlocks
 
 ---
@@ -184,35 +171,35 @@ These parts are good and worth keeping:
 ### Do now
 
 1. Rotate all credentials currently committed in:
-   - `services/transmission.nix`
-   - `services/mqtt.nix`
+   - `services/transmission.nix` (cross-seed API keys)
+   - `services/mqtt.nix` (Mosquitto password, bridge credentials)
 2. Move those credentials to agenix-managed secrets.
-3. Remove `openFirewall` / `openRPCPort` from services that should be private.
 
 ### Do next
 
-4. Move `/root/fdn.conf` into agenix or the repository.
-5. Reconcile fail2ban with the actual Caddy topology.
+3. Move `/root/fdn.conf` into agenix or the repository.
+4. Reconcile fail2ban jails with the actual active Caddy vhosts.
 
 ### Nice to have
 
-6. Re-run a security review after the secret rotation and firewall cleanup so the document reflects reality instead of wishful thinking.
+5. Fix firewall comment typos (`8086` → `8096` for Jellyfin, `5054` → `5055` for Seerr).
+6. Re-run a security review after the secret rotation so the document reflects reality.
 
 ---
 
 ## Bottom Line
 
-This repository is **not** in the “all critical issues resolved, production-ready excellence” state claimed by the previous review.
+The service-exposure cleanup is meaningful and should be acknowledged — the Tailscale-only model is now actually enforced, not just aspirational. That moves the needle.
 
-The good news: the problems are fixable, and the underlying structure is decent. The bad news: committed credentials and overexposed admin services are not “optional polish”. They are the kind of thing that turns a neat homelab into an incident report.
+But committed credentials are not optional polish. Until those are rotated and moved to agenix, the exposure risk from a potential repo leak remains real. That's the one remaining item that genuinely matters.
 
-Fix those two areas first, and the rest becomes ordinary hardening work instead of damage control.
+Fix the secrets, and this config earns its A-.
 
 ---
 
-**Review Date:** 2026-06-04
+**Review Date:** 2026-06-04 (rev 2)
 **Reviewer:** botbot
 **Config Baseline:** `flake.nix` tracks `nixos-26.05`
-**Status:** ⚠️ **Needs remediation before an A-grade security claim**
+**Status:** ⚠️ **Service exposure resolved — credential rotation still required**
 
-*“Right now this config is more Rogue One than Return of the Jedi: brave, competent, and one bad secret away from a bad ending.”*
+*"You've sealed the exhaust port. Now stop leaving the reactor plans in the break room."*
