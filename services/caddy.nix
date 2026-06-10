@@ -1,21 +1,22 @@
-{ config
-, lib
-, pkgs
-, ...
-}:
-{
+{ ... }:
+let
+  fqdn = "nuage.vlp.fdn.fr";
+in {
   services.caddy = {
     enable = true;
-    virtualHosts."nuage.vlp.fdn.fr".extraConfig = ''
+    virtualHosts.${fqdn}.extraConfig = ''
       reverse_proxy http://localhost:8080 {
         header_up X-Real-IP {remote_host}
         header_up X-Forwarded-For {remote_host}
         header_up X-Forwarded-Proto {scheme}
       }
+
+      header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+      }
     '';
   };
-
-  systemd.tmpfiles.rules = [
-    "d /var/log/caddy 0770 caddy caddy -"
-  ];
 }
