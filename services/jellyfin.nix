@@ -6,7 +6,6 @@
 {
   services.jellyfin = {
     enable = true;
-    # Firewall rules are managed in firewall.nix (tailscale0 port 8096)
     openFirewall = false;
   };
 
@@ -32,12 +31,11 @@
   ];
 
   # Intel Iris Plus 655 (CoffeeLake, Gen 9.5) — use iHD driver (intel-media-driver).
-  # The older i965 driver (vaapiIntel) does NOT support CoffeeLake properly.
   hardware.graphics = {
     enable = true;
     extraPackages = with pkgs; [
       intel-media-driver # iHD — VA-API / QSV for CoffeeLake+
-      vaapiVdpau         # VDPAU-over-VA-API bridge (covers VDPAU consumers)
+      libva-vdpau-driver # VDPAU-over-VA-API bridge (covers VDPAU consumers)
       libvdpau-va-gl     # VDPAU backend that delegates to VA-API
     ];
   };
