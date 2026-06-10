@@ -47,14 +47,10 @@
     settings = {
       linkDirs = [ "/mnt/media/downloads/torrents" ];
       torrentClients = [ "transmission:http://localhost:9091/transmission/rpc"];
-      torznab = [
-        "http://maison.vlpnet.hs.766c70.com:9696/3/api?apikey=574de5b24a63bffea617e6f32a30c59cf04d37623f34b1e032637cc025616b7f"
-        "http://maison.vlpnet.hs.766c70.com:9696/5/api?apikey=94b7a2efcf01b7d90788bdea9caef7a1"
-        "http://maison.vlpnet.hs.766c70.com:9696/7/api?apikey=tr4k_e50c2eedac21f9193ccc8a447c1d7c0dc72de5fe9eedaa7a76639fa274e9b719"
-      ];
-      radarr = [ "http://maison.vlpnet.hs.766c70.com:7878?apikey=a190080beecd41078b306dabd32f6e95" ];
-      sonarr = [ "http://maison.vlpnet.hs.766c70.com:8989?apikey=ac2fa9c6aa3a444a852555c562c0243f" ];
     };
+    # API keys for torznab indexers, radarr, and sonarr are stored in the
+    # agenix-managed secret to keep them off the Nix store.
+    settingsFile = config.age.secrets.cross_seed.path;
   };
   
   systemd.services.transmission = {
@@ -64,6 +60,12 @@
   };
 
   systemd.services.radarr = {
+    serviceConfig = {
+      BindPaths = lib.mkAfter [ "/mnt/media/" ];
+    };
+  };
+
+  systemd.services.sonarr = {
     serviceConfig = {
       BindPaths = lib.mkAfter [ "/mnt/media/" ];
     };

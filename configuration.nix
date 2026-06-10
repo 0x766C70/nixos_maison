@@ -150,6 +150,12 @@
     group = "root";
     mode = "0400";
   };
+  age.secrets.cross_seed = {
+    file = ./secrets/cross_seed.age;
+    owner = "root";
+    group = "root";
+    mode = "0400";
+  };
   # Password for internal nuc ssd
   #age.secrets.luks_sda1 = {
   #  file = ./secrets/luks_sda1.age;
