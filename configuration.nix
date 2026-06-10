@@ -8,17 +8,13 @@
       ./services/firewall.nix
       ./services/vim.nix
       ./services/msmtp.nix
-      # old dlna services
-      #./services/dlna.nix
-      ./services/transmission.nix
+      ./services/servarr.nix
       ./services/caddy.nix
       ./services/nextcloud.nix
       ./services/prom.nix
       ./services/timers.nix
       ./services/nfs-mounts.nix
       ./services/luks-sdb1.nix
-      # Internal nuc ssd
-      #./services/luks-sda1.nix
       ./services/fail2ban.nix
       ./services/jellyfin.nix
       ./services/mqtt.nix
@@ -111,7 +107,7 @@
       PermitRootLogin = "prohibit-password";
       # Required so azul can maintain a reverse SSH tunnel to expose its port 22
       # on maison's localhost:2222 for the remote backup job.
-      AllowTcpForwarding = "yes";
+      # AllowTcpForwarding = "yes";
     };
   };
 

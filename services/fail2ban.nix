@@ -35,59 +35,6 @@
           findtime = "10m";
         };
       };
-
-      # Caddy basic auth jail for dl.vlp.fdn.fr
-      dl-caddy-auth = {
-        settings = {
-          # Enable the jail
-          enabled = true;
-
-          # HTTP and HTTPS ports
-          port = "http,https";
-
-          # Custom filter for Caddy basic auth failures
-          filter = "dl-caddy-auth";
-
-          # Path to Caddy access log for dl.vlp.fdn.fr
-          logpath = "/var/log/caddy/access-dl.vlp.fdn.fr.log";
-
-          # Time window to count failures (10 minutes)
-          findtime = "10m";
-
-          # Maximum retries before ban (stricter than SSH: 3 vs 5 attempts)
-          maxretry = 3;
-
-          # Ban time for auth failures (2 hours)
-          bantime = "2h";
-        };
-      };
-
-      # Caddy basic auth jail for laptop.vlp.fdn.fr
-      laptop-caddy-auth = {
-        settings = {
-          # Enable the jail
-          enabled = true;
-
-          # HTTP and HTTPS ports
-          port = "http,https";
-
-          # Custom filter for Caddy basic auth failures
-          filter = "laptop-caddy-auth";
-
-          # Path to Caddy access log for laptop.vlp.fdn.fr
-          logpath = "/var/log/caddy/access-laptop.vlp.fdn.fr.log";
-
-          # Time window to count failures (10 minutes)
-          findtime = "10m";
-
-          # Maximum retries before ban (stricter than SSH: 3 vs 5 attempts)
-          maxretry = 3;
-
-          # Ban time for auth failures (2 hours)
-          bantime = "2h";
-        };
-      };
-
       # Nextcloud jail for login brute force protection
       nextcloud = {
         settings = {
@@ -115,20 +62,6 @@
       };
     };
   };
-
-  # Custom fail2ban filter for Caddy basic auth failures
-  environment.etc."fail2ban/filter.d/dl-caddy-auth.conf".text = ''
-    [Definition]
-    failregex = ^.*"remote_ip":\s*"<ADDR>".*"status":\s*(401|403).*$
-  '';
-
-  # Custom fail2ban filter for Caddy basic auth failures
-  environment.etc."fail2ban/filter.d/laptop-caddy-auth.conf".text = ''
-    [Definition]
-    failregex = "request":\s*\{.*?"remote_ip":\s*"<ADDR>".*"status":\s*401
-    ignoreregex = "status":\s*[23]\d{2}
-    datepattern = {^LN-BEG}"ts":%%s\.%%f
-  '';
 
   # Custom fail2ban filter for Nextcloud login failures
   environment.etc."fail2ban/filter.d/nextcloud.conf".text = ''

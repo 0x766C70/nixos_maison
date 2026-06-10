@@ -21,7 +21,7 @@
     enable = true;
     user = "sabnzbd";
     group = "users";
-    settings.misc.host = "100.64.*.*";
+    settings.misc.host = "100.64.0.*";
     allowConfigWrite = true;
   };
 
