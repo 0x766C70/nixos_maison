@@ -20,8 +20,8 @@
     # 8989 Sonarr
     # 7878 Radarr
     # 9696 Prowlarr
-    # 5054 Seerr
-    # 8086 Jellyfin
+    # 5055 Seerr
+    # 8096 Jellyfin
   };
 
   # incus nat unsed
