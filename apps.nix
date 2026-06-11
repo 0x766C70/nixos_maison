@@ -6,81 +6,78 @@
   # Package definition
   environment.systemPackages = with pkgs; [
 
-    # basic tools
-    vim
-    neovim
-    git
-    tig
-    nnn
-    zip
-    xz
-    unzip
-    p7zip
-    ripgrep
-    jq
-    yq-go
+    # Core CLI tools kept for interactive admin work.
     eza
     fzf
-    incus
+    git
+    neovim
+    nnn
+    ripgrep
+    tig
 
-    # networking tools
-    openvpn
+    # Archives and structured data helpers.
+    jq
+    p7zip
+    unzip
+    xz
+    yq-go
+    zip
+    zstd
+
+    # Network and remote access tools.
+    aria2
+    curl
+    dnsutils
+    ipcalc
+    iperf3
+    ldns
     lynx
     mtr
-    iperf3
-    dnsutils
-    ldns
-    aria2
-    socat
     nmap
-    ipcalc
-    curl
+    openvpn
+    socat
     wget
 
-    # misc
+    # Shell helpers and secrets tooling.
     file
-    which
-    tree
+    gawk
+    gnupg
     gnused
     gnutar
-    gawk
-    zstd
-    gnupg
-    pass
-
-    # productivity
     glow
+    pass
+    tree
+    which
 
-    # monitoring
+    # Monitoring and debugging tools.
     btop
-    iotop
     iftop
-
-    # system call monitoring
-    strace
-    ltrace
+    iotop
     lsof
-
-    # system tools
-    sysstat
-    lm_sensors
-    ethtool
-    pciutils
-    usbutils
-    nfs-utils
-    go
-    epsonscan2
+    ltrace
     ncdu
     speedtest-go
+    strace
+    sysstat
 
-    # NC dependencies
-    exiftool
-    ffmpeg
-    imagemagick
-    nodejs
-    perl
+    # Hardware, storage, and virtualization admin tools.
+    epsonscan2
+    ethtool
+    incus
+    lm_sensors
+    nfs-utils
+    pciutils
+    usbutils
 
-    # apps
+    # Runtime helpers used by configured services.
+    exiftool     # Nextcloud Memories metadata extraction.
+    ffmpeg       # Media previews/transcoding helpers.
+    imagemagick  # Nextcloud preview generation.
+
+    # Local development runtime.
+    go
+
+    # Service administration CLIs.
     caddy
     mosquitto
   ];
