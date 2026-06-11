@@ -22,3 +22,5 @@
     # 9696 Prowlarr
     # 5055 Seerr
     # 8096 Jellyfin
+    };
+}
