@@ -3,11 +3,13 @@
 , lib
 , ...
 }:
-{
+let
+  publicFqdn = "nuage.vlp.fdn.fr";
+in {
   services.nextcloud = {
     enable = true;
     package = pkgs.nextcloud33;
-    hostName = "localhost";
+    hostName = publicFqdn;
     database.createLocally = true;
     configureRedis = true;
     maxUploadSize = "1G";
@@ -18,11 +20,22 @@
       dbtype = "pgsql";
     };
     settings = {
+      overwriteHost = publicFqdn;
       overwriteProtocol = "https";
       default_phone_region = "FR";
-      trusted_domains = [ "nuage.vlp.fdn.fr" "maison.vlpnet.hs.766c70.com" ];
-      trusted_proxies = [ "192.168.1.42" ];
-      forwarded_for_headers = [ "X-Forwarded-For" "X-Real-IP" ];
+      trusted_domains = [
+        publicFqdn
+        "maison.vlpnet.hs.766c70.com"
+      ];
+      trusted_proxies = [
+        "127.0.0.1"
+        "::1"
+        "192.168.1.42"
+      ];
+      forwarded_for_headers = [
+        "HTTP_X_FORWARDED_FOR"
+        "HTTP_X_REAL_IP"
+      ];
       log_type = "file";
       memories.exiftool = "${lib.getExe pkgs.exiftool}";
       enabledPreviewProviders = [
