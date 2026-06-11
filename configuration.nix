@@ -150,14 +150,6 @@
     group = "root";
     mode = "0400";
   };
-  # Password for internal nuc ssd
-  #age.secrets.luks_sda1 = {
-  #  file = ./secrets/luks_sda1.age;
-  #  owner = "root";
-  #  group = "root";
-  #  mode = "0400";
-  #};
-
   # gpg
   programs.gnupg.agent = {
     enable = true;

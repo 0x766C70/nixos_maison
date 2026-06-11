@@ -69,4 +69,10 @@
     };
   };
   
+  systemd.services.sonarr = {
+    serviceConfig = {
+      BindPaths = lib.mkAfter [ "/mnt/media/" ];
+    };
+  };
+  
 }
