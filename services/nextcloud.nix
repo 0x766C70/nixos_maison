@@ -9,7 +9,7 @@ in {
   services.nextcloud = {
     enable = true;
     package = pkgs.nextcloud33;
-    hostName = publicFqdn;
+    hostName = "localhost";
     database.createLocally = true;
     configureRedis = true;
     maxUploadSize = "1G";
@@ -20,7 +20,7 @@ in {
       dbtype = "pgsql";
     };
     settings = {
-      overwriteHost = publicFqdn;
+      overwriteHost = "localhost";
       overwriteProtocol = "https";
       default_phone_region = "FR";
       trusted_domains = [
