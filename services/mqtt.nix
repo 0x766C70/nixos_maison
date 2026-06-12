@@ -26,7 +26,7 @@
       ];
       settings = {
         remote_username = "meshdev";
-        remote_password = "large4cats";
+        remote_password = "${config.age.secrets.meshmap.path}";
         bridge_protocol_version = "mqttv311";
         bridge_insecure = false;
         cleansession = true;
@@ -48,7 +48,7 @@
       ];
       settings = {
         remote_username = "uplink";
-        remote_password = "uplink";
+        remote_password = "${config.age.secrets.liammap.path}";
         bridge_protocol_version = "mqttv311";
         bridge_insecure = false;
         cleansession = true;

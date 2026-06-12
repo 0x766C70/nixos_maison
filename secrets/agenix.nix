@@ -27,4 +27,16 @@
     group = "mosquitto";
     mode = "0400";
   };
+  age.secrets.meshmap = {
+    file = ./meshmap.age;
+    owner = "mosquitto";
+    group = "mosquitto";
+    mode = "0400";
+  };
+  age.secrets.liammap = {
+    file = ./liammap.age;
+    owner = "mosquitto";
+    group = "mosquitto";
+    mode = "0400";
+  };
 }
