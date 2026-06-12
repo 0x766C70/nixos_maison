@@ -18,6 +18,7 @@
       ./services/fail2ban.nix
       ./services/jellyfin.nix
       ./services/mqtt.nix
+      ./secrets/agenix.nix
     ];
 
   # Bootloader.
@@ -128,28 +129,6 @@
   boot.enableContainers = true;
   virtualisation.containers.enable = true;
 
-  # agix configuration
-  age.identityPaths = [ "/root/.ssh/id_ed25519" ];
-  age.secrets.nextcloud = {
-    file = ./secrets/nextcloud.age;
-    owner = "nextcloud";
-    group = "nextcloud";
-  };
-  age.secrets.prom = {
-    file = ./secrets/prom.age;
-    owner = "prometheus";
-    group = "prometheus";
-  };
-  age.secrets.mail_infomaniak = {
-    file = ./secrets/mail_infomaniak.age;
-    owner = "vlp";
-  };
-  age.secrets.luks_sdb1 = {
-    file = ./secrets/luks_sdb1.age;
-    owner = "root";
-    group = "root";
-    mode = "0400";
-  };
   # gpg
   programs.gnupg.agent = {
     enable = true;
