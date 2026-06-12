@@ -1,100 +1,129 @@
 # 🔒 NixOS Security Review
 
-*Updated review - 2026-06-04 (rev 2)*
+*Updated review - 2026-06-12 (rev 3)*
 
 ---
 
 ## Executive Summary
 
-**Overall status:** ⚠️ **Improving — service exposure fixed, credentials still open**
+**Overall status:** ⚠️ **Meaningful progress — MQTT secrets migrated, one credential cluster remains**
 
-This review reflects a round of security hardening that has been applied since the previous pass. The service-exposure finding (previously High) has been fully addressed: media and admin services are now bound to Tailscale addresses and their firewall allowances are scoped to the `tailscale0` interface only. That is real progress and worth acknowledging.
+This revision captures the hardening applied since rev 2. The MQTT credential cluster — all three sets of plaintext credentials in `services/mqtt.nix` — has been moved to agenix-managed `.age` files. The fail2ban config is clean: stale jails referencing defunct Caddy vhosts are gone. Firewall port comments are now correct. Caddy gained security headers on the Nextcloud vhost and picks up two additional vhosts.
 
-What remains: **committed credentials** in tracked Nix files are still the top risk. Until those are rotated and moved to agenix, the skeleton is solid but the doors are unlocked.
+What remains: **cross-seed API keys** embedded in `services/servarr.nix` are still committed in plaintext. That's five keys across Prowlarr, Radarr, and Sonarr. Rotate those and move them to agenix, and this config is in genuinely good shape.
 
 ---
 
 ## Current Security Grade
 
-**Grade: B-**
+**Grade: B**
 
-Previous grade was C+. The upgrade reflects:
+Previous grade was B-. The upgrade reflects:
 
-- ✅ Service bind addresses tightened to Tailscale IP range (`100.64.x.x`)
-- ✅ `openFirewall` / `openRPCPort` removed from media services
-- ✅ Admin port allowances explicitly scoped to `tailscale0` in `firewall.nix`
+- ✅ MQTT credentials fully migrated to agenix (all three secret sets)
+- ✅ Stale fail2ban jails removed — config now matches active Caddy vhosts
+- ✅ Firewall port numbers corrected (`8096` Jellyfin, `5055` Seerr)
+- ✅ Caddy security headers added on `nuage.vlp.fdn.fr`
 
 Why not higher:
 
-1. **Secrets are still committed in plaintext** in tracked Nix files.
-2. **One VPN config still lives outside the Nix store / agenix flow.**
-3. **Fail2ban jails reference vhosts that no longer exist in the Caddy config.**
+1. **Cross-seed API keys still committed in plaintext** in `services/servarr.nix`.
+2. **OpenVPN config still lives outside the Nix store / agenix flow.**
 
-Rotate the credentials and move them to agenix, and this reaches **A-** territory.
+Rotate the remaining credentials and this reaches **A-** territory.
 
 ---
 
 ## Critical Findings
 
-### 1. Plaintext credentials committed to the repository 🚨
+### 1. Plaintext cross-seed API keys committed to the repository 🚨
 
 **Severity:** Critical — **not yet resolved**
-**Files:**
-- `services/transmission.nix:51-56` — cross-seed API keys for Prowlarr, Radarr, Sonarr
-- `services/mqtt.nix:15` — local Mosquitto listener password
-- `services/mqtt.nix:29` — remote MQTT bridge credentials (`mqtt.meshtastic.org`)
-- `services/mqtt.nix:50-51` — remote MQTT bridge credentials (`mqtt.meshtastic.liamcottle.net`)
+**File:** `services/servarr.nix:56-62`
+
+```nix
+torznab = [
+  "http://maison.vlpnet.hs.766c70.com:9696/3/api?apikey=574de5b24a63bffea617e6f32a30c59cf04d37623f34b1e032637cc025616b7f"
+  "http://maison.vlpnet.hs.766c70.com:9696/5/api?apikey=94b7a2efcf01b7d90788bdea9caef7a1"
+  "http://maison.vlpnet.hs.766c70.com:9696/7/api?apikey=tr4k_e50c2eedac21f9193ccc8a447c1d7c0dc72de5fe9eedaa7a76639fa274e9b719"
+];
+radarr = [ "http://maison.vlpnet.hs.766c70.com:7878?apikey=a190080beecd41078b306dabd32f6e95" ];
+sonarr = [ "http://maison.vlpnet.hs.766c70.com:8989?apikey=ac2fa9c6aa3a444a852555c562c0243f" ];
+```
 
 ### What is exposed
 
-- Multiple API keys embedded directly in `cross-seed` URLs for Prowlarr, Radarr, and Sonarr.
-- The local Mosquitto listener password (`vlp123`) is hardcoded.
-- Remote MQTT bridge credentials (`large4cats`, `uplink`/`uplink`) are hardcoded.
+Five API keys committed in plaintext: three Prowlarr indexer keys and one each for Radarr and Sonarr.
 
 ### Why this matters
 
-If this repository is shared, mirrored, or ever becomes public, those credentials are compromised. Hardcoding secrets in Nix files is the infrastructure equivalent of leaving your house key under a doormat labeled "house key".
+Same principle as before — if this repo is ever shared, mirrored, or made public, all five keys are compromised. These are service API keys with full read/write access to their respective applications.
 
 ### Required fix
 
-1. **Rotate every exposed credential immediately.**
-2. Move them to **agenix** (or another encrypted secret source).
-3. Reference them via `passwordFile`, `environmentFile`, or generated config fragments instead of inline strings.
+1. **Rotate all five keys immediately.**
+2. Add an `age.secrets.cross_seed` entry in `secrets/agenix.nix`.
+3. Switch `services.cross-seed.settings` to reference a `settingsFile` or `environmentFile` pointed at the decrypted secret, rather than inlining URLs.
 
 ---
 
 ## Resolved Findings
 
-### ✅ 2. Admin services were exposed more broadly than intended — FIXED
+### ✅ 2. MQTT credentials were committed in plaintext — FIXED
 
-**Previous severity:** High
+**Previous severity:** Critical
 **Files addressed:**
-- `services/transmission.nix`
-- `services/firewall.nix`
+- `services/mqtt.nix`
+- `secrets/agenix.nix`
+- `secrets/mqtt.age`, `secrets/meshmap.age`, `secrets/liammap.age` (new)
 
 ### What was fixed
 
-The following changes were applied and the exposure is now properly scoped to Tailscale:
+All three credential sets that were hardcoded in `mqtt.nix` are now agenix-managed:
 
-| Setting | Before | After |
+| Credential | Before | After |
 |---|---|---|
-| `rpc-bind-address` (Transmission) | `"0.0.0.0"` | `"100.64.0.*"` |
-| `settings.misc.host` (SABnzbd) | `"0.0.0.0"` | `"100.64.*.*"` |
-| `openFirewall` / `openRPCPort` | present | removed |
-| Admin port allowances | global | `interfaces."tailscale0"` only |
+| Local Mosquitto listener password (`vlp123`) | hardcoded string | `config.age.secrets.mqtt.path` |
+| Remote bridge password (`mqtt.meshtastic.org`) | hardcoded string | `config.age.secrets.meshmap.path` |
+| Remote bridge password (`mqtt.meshtastic.liamcottle.net`) | hardcoded string | `config.age.secrets.liammap.path` |
 
-Media and admin services (Transmission, SABnzbd, Prowlarr, Radarr, Sonarr, Seerr) are now only reachable over Tailscale. This matches the intended topology described in the README.
+Three new `.age` files added to `secrets/`. Ownership is set to `mosquitto:mosquitto` with mode `0400`. This is exactly the right pattern.
 
-One minor note: the firewall comment block has a typo — it says `# 8086 Jellyfin` but the Jellyfin port in the allow-list is `8096`, and `# 5054 Seerr` should be `5055`. Cosmetic, but worth a quick fix to avoid future confusion.
+---
+
+### ✅ 3. Admin services were exposed more broadly than intended — FIXED
+
+**Previous severity:** High
+*(First resolved in rev 2 — remains resolved.)*
+
+Media and admin services (Transmission, SABnzbd, Prowlarr, Radarr, Sonarr, Seerr, Jellyfin) are bound to Tailscale addresses and firewall allowances are scoped to `interfaces."tailscale0"` only.
+
+---
+
+### ✅ 4. Fail2ban jails referenced Caddy vhosts that no longer exist — FIXED
+
+**Previous severity:** Medium
+**Files addressed:** `system/fail2ban.nix`
+
+The stale jails monitoring `/var/log/caddy/access-dl.vlp.fdn.fr.log` and `/var/log/caddy/access-laptop.vlp.fdn.fr.log` are gone. The current fail2ban config monitors only `sshd` (systemd backend) and Nextcloud login failures — both pointing at real, active log sources.
+
+---
+
+### ✅ 5. Firewall comment typos — FIXED
+
+**Previous severity:** Nice to have
+**File:** `system/firewall.nix`
+
+Port numbers in the `tailscaleTCPPorts` block now match the actual services: `8096` for Jellyfin and `5055` for Seerr.
 
 ---
 
 ## Medium Priority Findings
 
-### 3. OpenVPN configuration is still outside the declarative secret flow 📁
+### 6. OpenVPN configuration is still outside the declarative secret flow 📁
 
 **Severity:** Medium — **not yet resolved**
-**File:** `configuration.nix:124-126`
+**File:** `configuration.nix:126-128`
 
 ```nix
 services.openvpn.servers = {
@@ -108,56 +137,38 @@ Still the odd one out: not reproducible, not versioned, not protected through th
 
 ### Recommended fix
 
-- If it is sensitive: store it through **agenix**.
+- If the file contains sensitive material: store it through **agenix**.
 - If it is not sensitive: import it from the repository with `builtins.readFile`.
 
 ---
 
-### 4. Fail2ban jails still reference Caddy vhosts that no longer exist 🧱
-
-**Severity:** Medium — **not yet resolved**
-**Files:**
-- `services/fail2ban.nix:39-88`
-- `services/caddy.nix:7-16`
-
-### What is wrong
-
-The fail2ban config defines jails pointing to:
-
-- `/var/log/caddy/access-dl.vlp.fdn.fr.log`
-- `/var/log/caddy/access-laptop.vlp.fdn.fr.log`
-
-The active Caddy config only defines `nuage.vlp.fdn.fr`. Those log files do not exist, so those jails are monitoring nothing.
-
-### Recommended fix
-
-- Remove stale jails if those vhosts are gone for good.
-- Or reintroduce matching Caddy vhosts with logging and basic auth if the protection is still intended.
-
----
-
-## Security Strengths That Are Still Real
+## Security Strengths
 
 1. **SSH hardening**
    - `PasswordAuthentication = false`
    - `PermitRootLogin = "prohibit-password"`
    - `AllowUsers = [ "vlp" ]`
+   - Custom port (`1337`) monitored by fail2ban
 
-2. **Secrets already using agenix**
+2. **Secrets managed by agenix**
    - Nextcloud admin password
    - Prometheus remote write password
    - Mail password
    - LUKS unlock material
+   - Mosquitto local listener password *(new)*
+   - MQTT bridge credentials for meshtastic.org *(new)*
+   - MQTT bridge credentials for liamcottle.net *(new)*
 
 3. **Network controls**
    - `networking.nftables.enable = true`
    - Firewall is explicitly enabled
-   - Media/admin ports are now correctly scoped to `tailscale0`
+   - Media/admin ports scoped to `tailscale0`
    - Public TCP allow-list is small (80, 443, 1337, 1883)
+   - BitTorrent port scoped to `tun0` only
 
 4. **Nextcloud placement**
    - Nginx listens on `127.0.0.1:8080`
-   - Caddy fronts it instead of exposing the app stack directly
+   - Caddy fronts it with security headers (`HSTS`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`) *(new)*
 
 5. **Encrypted backup disk**
    - Dedicated LUKS service
@@ -170,36 +181,28 @@ The active Caddy config only defines `nuage.vlp.fdn.fr`. Those log files do not 
 
 ### Do now
 
-1. Rotate all credentials currently committed in:
-   - `services/transmission.nix` (cross-seed API keys)
-   - `services/mqtt.nix` (Mosquitto password, bridge credentials)
-2. Move those credentials to agenix-managed secrets.
+1. Rotate all five API keys currently committed in `services/servarr.nix` (cross-seed torznab/radarr/sonarr keys).
+2. Move those keys to agenix-managed secrets and reference them via a secrets file.
 
 ### Do next
 
 3. Move `/root/fdn.conf` into agenix or the repository.
-4. Reconcile fail2ban jails with the actual active Caddy vhosts.
-
-### Nice to have
-
-5. Fix firewall comment typos (`8086` → `8096` for Jellyfin, `5054` → `5055` for Seerr).
-6. Re-run a security review after the secret rotation so the document reflects reality.
 
 ---
 
 ## Bottom Line
 
-The service-exposure cleanup is meaningful and should be acknowledged — the Tailscale-only model is now actually enforced, not just aspirational. That moves the needle.
+The MQTT migration is the real win here — three secret sets moved to agenix with correct ownership and permissions. That's the right pattern applied correctly. The fail2ban cleanup and firewall corrections are smaller but real.
 
-But committed credentials are not optional polish. Until those are rotated and moved to agenix, the exposure risk from a potential repo leak remains real. That's the one remaining item that genuinely matters.
+The last plaintext cluster is the cross-seed API keys in `servarr.nix`. Five keys, one file, same fix as everything else that's been done so far. Rotate, encrypt, reference. That's it.
 
-Fix the secrets, and this config earns its A-.
+Do that and the config earns its **A-**.
 
 ---
 
-**Review Date:** 2026-06-04 (rev 2)
+**Review Date:** 2026-06-12 (rev 3)
 **Reviewer:** botbot
 **Config Baseline:** `flake.nix` tracks `nixos-26.05`
-**Status:** ⚠️ **Service exposure resolved — credential rotation still required**
+**Status:** ⚠️ **MQTT secrets resolved — cross-seed API keys still require rotation**
 
-*"You've sealed the exhaust port. Now stop leaving the reactor plans in the break room."*
+*"Three down, one to go. You're basically defusing a bomb here — don't celebrate until the last wire is cut."*
