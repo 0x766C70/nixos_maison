@@ -10,5 +10,7 @@ in
   "luks_sdb1.age".publicKeys = [ user1 ];
   "luks_sda1.age".publicKeys = [ user1 ];
   "mqtt.age".publicKeys = [ user1 ];
+  "meshmap.age".publicKeys = [ user1 ];
+  "liammap.age".publicKeys = [ user1 ];
 }
 

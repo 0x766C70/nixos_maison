@@ -20,5 +20,11 @@ in {
         Referrer-Policy "strict-origin-when-cross-origin"
       }
     '';
+    virtualHosts.${maison_fqdn}.extraConfig = ''
+      redir https://vlp.fdn.fr{uri} permanent
+    '';
+    virtualHosts.${mqtt_fqdn}.extraConfig = ''
+      redir https://vlp.fdn.fr{uri} permanent
+    '';
   };
 }
