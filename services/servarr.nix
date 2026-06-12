@@ -13,7 +13,7 @@
       download-dir = "/mnt/media/downloads/torrents";
       rpc-bind-address = "100.64.0.*";
       rpc-host-whitelist = "maison.vlpnet.hs.766c70.com";
-      rpc-whitelist = "127.0.0.1,100.64.0.4,100.64.0.7,100.64.0.1,100.64.0.10,100.64.0.3";
+      rpc-whitelist = "127.0.0.1,100.64.0.*";
     };
   };
 
@@ -93,14 +93,4 @@
     jellyfin-ffmpeg
   ];
 
-  # Intel Iris Plus 655 (CoffeeLake, Gen 9.5) — use iHD driver (intel-media-driver).
-  hardware.graphics = {
-    enable = true;
-    extraPackages = with pkgs; [
-      intel-media-driver # iHD — VA-API / QSV for CoffeeLake+
-      libva-vdpau-driver # VDPAU-over-VA-API bridge (covers VDPAU consumers)
-      libvdpau-va-gl     # VDPAU backend that delegates to VA-API
-    ];
-  };
-  
 }

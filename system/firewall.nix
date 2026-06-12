@@ -2,14 +2,16 @@
 let
   # Ports exposed on all interfaces
   publicTCPPorts = [
-    80    # Caddy HTTP
-    443   # Caddy HTTPS
     1337  # SSH
-    1883  # Mosquitto MQTT
   ];
 
   # Ports accessible only via OpenVPN tunnel (tun0)
-  vpnPorts = [ 51413 ]; # BitTorrent
+  vpnPorts = [
+    80    # Caddy HTTP
+    443   # Caddy HTTPS
+    1883  # Mosquitto
+    51413 # Transmission
+  ];
 
   # Ports accessible only via Tailscale (tailscale0)
   tailscaleTCPPorts = [
