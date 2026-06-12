@@ -41,6 +41,11 @@
     enable = true;
   };
 
+  services.jellyfin = {
+    enable = true;
+    openFirewall = false;
+  };
+
   services.cross-seed = {
     enable = true;
     useGenConfigDefaults = true;
@@ -73,6 +78,29 @@
     serviceConfig = {
       BindPaths = lib.mkAfter [ "/mnt/media/" ];
     };
+  };
+  
+  systemd.services.jellyfin = {
+    serviceConfig = {
+      BindPaths = lib.mkAfter [ "/mnt/media" ];
+    };
+  };
+
+  # jellyfin-web: web front-end (not bundled by the service module).
+  # jellyfin-ffmpeg: hardware-accelerated transcoding via QSV/VA-API.
+  environment.systemPackages = with pkgs; [
+    jellyfin-web
+    jellyfin-ffmpeg
+  ];
+
+  # Intel Iris Plus 655 (CoffeeLake, Gen 9.5) — use iHD driver (intel-media-driver).
+  hardware.graphics = {
+    enable = true;
+    extraPackages = with pkgs; [
+      intel-media-driver # iHD — VA-API / QSV for CoffeeLake+
+      libva-vdpau-driver # VDPAU-over-VA-API bridge (covers VDPAU consumers)
+      libvdpau-va-gl     # VDPAU backend that delegates to VA-API
+    ];
   };
   
 }

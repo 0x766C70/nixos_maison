@@ -3,22 +3,24 @@
 {
   imports =
     [
+      # basic configuration
       ./hardware-configuration.nix
       ./apps.nix
-      ./services/firewall.nix
-      ./services/vim.nix
-      ./services/msmtp.nix
-      ./services/servarr.nix
-      ./services/caddy.nix
-      ./services/nextcloud.nix
-      ./services/prom.nix
-      ./services/timers.nix
-      ./services/nfs-mounts.nix
-      ./services/luks-sdb1.nix
-      ./services/fail2ban.nix
-      ./services/jellyfin.nix
-      ./services/mqtt.nix
       ./secrets/agenix.nix
+      # system apps configuration
+      ./system/firewall.nix
+      ./system/vim.nix
+      ./system/msmtp.nix
+      ./system/caddy.nix
+      ./system/prom.nix
+      ./system/timers.nix
+      ./system/nfs-mounts.nix
+      ./system/luks-sdb1.nix
+      ./system/fail2ban.nix
+      # service apps configuration
+      ./services/nextcloud.nix
+      ./services/servarr.nix
+      ./services/mqtt.nix
     ];
 
   # Bootloader.
@@ -86,6 +88,9 @@
   users.users.sonarr.extraGroups = [ "transmission" "users"];
   users.groups.transmission = {
     gid = lib.mkForce 101;
+  };
+  users.users.jellyfin = {
+    extraGroups = [ "video" "render" ];
   };
 
   # Allow unfree packages
