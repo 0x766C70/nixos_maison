@@ -1,10 +1,12 @@
 { ... }:
 let
-  fqdn = "nuage.vlp.fdn.fr";
+  nuage_fqdn = "nuage.vlp.fdn.fr";
+  mqtt_fqdn = "mqtt.vlp.fdn.fr";
+  maison_fqdn = "maison.vlp.fdn.fr";
 in {
   services.caddy = {
     enable = true;
-    virtualHosts.${fqdn}.extraConfig = ''
+    virtualHosts.${nuage_fqdn}.extraConfig = ''
       reverse_proxy http://localhost:8080 {
         header_up X-Real-IP {remote_host}
         header_up X-Forwarded-For {remote_host}
