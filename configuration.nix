@@ -140,6 +140,16 @@
     enableSSHSupport = true;
   };
 
+  # Intel Iris Plus 655 (CoffeeLake, Gen 9.5) — use iHD driver (intel-media-driver).
+  hardware.graphics = {
+    enable = true;
+    extraPackages = with pkgs; [
+      intel-media-driver # iHD — VA-API / QSV for CoffeeLake+
+      libva-vdpau-driver # VDPAU-over-VA-API bridge (covers VDPAU consumers)
+      libvdpau-va-gl     # VDPAU backend that delegates to VA-API
+    ];
+  };
+
   # Global
   system.stateVersion = "24.11";
 }
