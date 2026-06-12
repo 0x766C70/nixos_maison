@@ -11,7 +11,7 @@
           acl = [
             "readwrite msh/#"
           ];
-          password = "REDACTED";
+          password = "${config.age.secrets.mqtt.path}";
         };
       }
     ];

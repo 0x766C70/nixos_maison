@@ -21,4 +21,10 @@
     group = "root";
     mode = "0400";
   };
+  age.secrets.mqtt = {
+    file = ./mqtt.age;
+    owner = "mosquitto";
+    group = "mosquitto";
+    mode = "0400";
+  };
 }
