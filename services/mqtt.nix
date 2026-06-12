@@ -11,7 +11,7 @@
           acl = [
             "readwrite msh/#"
           ];
-          password = "${config.age.secrets.mqtt.path}";
+          passwordFile = config.age.secrets.mqtt.path;
         };
       }
     ];
@@ -26,13 +26,13 @@
       ];
       settings = {
         remote_username = "meshdev";
-        remote_password = "${config.age.secrets.meshmap.path}";
+        # Public password
+        remote_password = "large4cats";
         bridge_protocol_version = "mqttv311";
         bridge_insecure = false;
         cleansession = true;
         notifications = false;
         start_type = "automatic";
-        #use_identity_as_username = false;
         try_private = true;
         restart_timeout = "10";
       };
@@ -48,7 +48,8 @@
       ];
       settings = {
         remote_username = "uplink";
-        remote_password = "${config.age.secrets.liammap.path}";
+        # Public Password
+        remote_password = "uplink";
         bridge_protocol_version = "mqttv311";
         bridge_insecure = false;
         cleansession = true;
