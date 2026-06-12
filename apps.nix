@@ -74,9 +74,6 @@
     ffmpeg       # Media previews/transcoding helpers.
     imagemagick  # Nextcloud preview generation.
 
-    # Local development runtime.
-    go
-
     # Service administration CLIs.
     caddy
     mosquitto
