@@ -12,5 +12,5 @@ in
   "mqtt.age".publicKeys = [ user1 ];
   "meshmap.age".publicKeys = [ user1 ];
   "liammap.age".publicKeys = [ user1 ];
+  "cross_seed.age".publicKeys = [ user1 ];
 }
-
