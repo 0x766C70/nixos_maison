@@ -82,15 +82,34 @@
     linger = true;
   };
 
-  # User definition transmission
-  users.users.transmission.extraGroups = [ "users" ];
-  users.users.radarr.extraGroups = [ "transmission" "users"];
-  users.users.sonarr.extraGroups = [ "transmission" "users"];
-  users.groups.transmission = {
-    gid = lib.mkForce 101;
+  
+  # Owner of the /mnt/media folder sync with NAS gid
+  users.users."servarr" = {
+    group = "users";
+    isSystemUser = true;
+    description = "media stack user";
   };
+   
+  users.groups.servarr = {
+    gid = lib.mkForce 102;
+  };
+
   users.users.jellyfin = {
-    extraGroups = [ "video" "render" ];
+    extraGroups = [ "video" "render" "servarr"];
+  };
+
+  # Group define here bc no nixos prolar option
+  users.users.prowlar = {
+    group = "users";
+    isSystemUser = true;
+    extraGroups = [ "servarr"];
+  };
+
+  users.users.seerr = {
+  # Group define here bc no nixos prolar option
+    group = "users";
+    isSystemUser = true;
+    extraGroups = [ "servarr"];
   };
 
   # Allow unfree packages

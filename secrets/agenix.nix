@@ -41,8 +41,8 @@
   };
   age.secrets.cross_seed = {
     file = ./cross_seed.age;
-    owner = "cross-seed";
-    group = "cross-seed";
+    owner = "servarr";
+    group = "servarr";
     mode = "0400";
   };
 }
