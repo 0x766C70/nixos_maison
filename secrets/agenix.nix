@@ -39,4 +39,10 @@
     group = "mosquitto";
     mode = "0400";
   };
+  age.secrets.cross_seed = {
+    file = ./cross_seed.age;
+    owner = "cross-seed";
+    group = "cross-seed";
+    mode = "0400";
+  };
 }
