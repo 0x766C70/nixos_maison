@@ -4,7 +4,7 @@
 }:
 {
   systemd.tmpfiles.rules = [
-    "d /mnt/media 0775 vlp transmission - -"
+    "d /mnt/media 0775 vlp servarr - -"
   ];
 
   fileSystems."/mnt/media" = {

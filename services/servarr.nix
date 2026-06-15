@@ -4,8 +4,36 @@
 , ...
 }:
 {
+
+  services.prowlarr = {
+    enable = true;
+    openFirewall = false;
+  };
+
+  services.radarr = {
+    enable = true;
+    group = "servarr"; 
+    openFirewall = false;
+  };
+
+  services.sonarr = {
+    enable = true;
+    group = "servarr"; 
+    openFirewall = false;
+  };
+  
+  services.sabnzbd = {
+    enable = true;
+    group = "servarr"; 
+    settings.misc.host = "100.64.0.*";
+    allowConfigWrite = true;
+    openFirewall = false;
+  };
+  
   services.transmission = {
     enable = true;
+    group = "servarr";
+    openFirewall = false;
     package = pkgs.transmission_4;
     webHome = pkgs.flood-for-transmission;
     settings = {
@@ -16,29 +44,10 @@
       rpc-whitelist = "127.0.0.1,100.64.0.*";
     };
   };
-
-  services.sabnzbd = {
-    enable = true;
-    user = "sabnzbd";
-    group = "users";
-    settings.misc.host = "100.64.0.*";
-    allowConfigWrite = true;
-  };
-
-  services.prowlarr = {
-    enable = true;
-  };
-
-  services.radarr = {
-    enable = true;
-  };
-
-  services.sonarr = {
-    enable = true;
-  };
   
   services.seerr = {
     enable = true;
+    openFirewall = false;
   };
 
   services.jellyfin = {
@@ -48,6 +57,7 @@
 
   services.cross-seed = {
     enable = true;
+    group = "servarr";
     useGenConfigDefaults = true;
     settingsFile = config.age.secrets.cross_seed.path;
     settings = {
@@ -62,6 +72,24 @@
     };
   };
 
+  systemd.services.sabnzbd = {
+    serviceConfig = {
+      BindPaths = lib.mkAfter [ "/mnt/media/" ];
+    };
+  };
+  
+  systemd.services.prowlarr = {
+    serviceConfig = {
+      BindPaths = lib.mkAfter [ "/mnt/media/" ];
+    };
+  };
+  
+  systemd.services.cross-seed = {
+    serviceConfig = {
+      BindPaths = lib.mkAfter [ "/mnt/media/" ];
+    };
+  };
+  
   systemd.services.radarr = {
     serviceConfig = {
       BindPaths = lib.mkAfter [ "/mnt/media/" ];
@@ -69,6 +97,12 @@
   };
   
   systemd.services.sonarr = {
+    serviceConfig = {
+      BindPaths = lib.mkAfter [ "/mnt/media/" ];
+    };
+  };
+  
+  systemd.services.seerr = {
     serviceConfig = {
       BindPaths = lib.mkAfter [ "/mnt/media/" ];
     };
