@@ -112,6 +112,8 @@
     extraGroups = [ "servarr"];
   };
 
+  users.users.nextcloud.extraGroups = [ "video" ];
+
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
 
