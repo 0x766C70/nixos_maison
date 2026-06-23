@@ -22,6 +22,12 @@
     openFirewall = false;
   };
   
+  services.lidarr = {
+    enable = true;
+    group = "servarr"; 
+    openFirewall = false;
+  };
+
   services.sabnzbd = {
     enable = true;
     group = "servarr"; 
@@ -96,6 +102,12 @@
     };
   };
   
+  systemd.services.lidarr = {
+    serviceConfig = {
+      BindPaths = lib.mkAfter [ "/mnt/media/" ];
+    };
+  };
+
   systemd.services.sonarr = {
     serviceConfig = {
       BindPaths = lib.mkAfter [ "/mnt/media/" ];
