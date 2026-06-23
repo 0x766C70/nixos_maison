@@ -19,6 +19,7 @@ let
     7878  # Radarr
     8085  # SABnzbd
     8096  # Jellyfin
+    8686  # Lidarr
     8989  # Sonarr
     9091  # Transmission
     9696  # Prowlarr

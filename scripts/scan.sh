@@ -1,7 +1,4 @@
-#!/bin/bash
-
-# Usage: ./scan_to_file.sh <scan_name>
-# Example: ./scan_to_file.sh report
+#!/bin/sh
 
 # Check for required argument
 if [ -z "$1" ]; then
@@ -11,10 +8,12 @@ fi
 
 SCAN_NAME="$1"
 DATE=$(date +"%Y%m%d_%H%M%S")
-OUTPUT_DIR="/home/vlp/partages"
-OUTPUT_FILE="${OUTPUT_DIR}/scan_${SCAN_NAME}_${DATE}.png"
+OUTPUT_DIR="/var/lib/nextcloud/data/mifa/files/Documents/tmp"
+OUTPUT_FILE="${OUTPUT_DIR}/${SCAN_NAME}_${DATE}.png"
 
 sudo scanimage --format=png --resolution=300 --mode Color > "$OUTPUT_FILE"
+
+sudo nextcloud-occ files:scan --path="/var/lib/nextcloud/data/mifa/files/Documents/tmp/"
 
 if [ $? -eq 0 ]; then
   echo "Scan complete: $OUTPUT_FILE"
