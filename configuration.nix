@@ -181,20 +181,16 @@
         "server string" = "smbnix";
         "netbios name" = "smbnix";
         "security" = "user";
-        "hosts allow" = "192.168.1. 127.0.0.1 localhost";
+        "hosts allow" = "192.168.1. 100.64.0. 127.0.0.1 localhost";
         "hosts deny" = "0.0.0.0/0";
         "guest account" = "nobody";
         "map to guest" = "bad user";
       };
-      "public" = {
+      "Music" = {
         "path" = "/mnt/media/library/audio/";
         "browseable" = "yes";
         "read only" = "yes";
         "guest ok" = "yes";
-        "create mask" = "0644";
-        "directory mask" = "0755";
-        "force user" = "username";
-        "force group" = "groupname";
       };
     };
   };
