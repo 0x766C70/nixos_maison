@@ -3,6 +3,7 @@ let
   # Ports exposed on all interfaces
   publicTCPPorts = [
     1337  # SSH
+    5232  # radicale
   ];
 
   # Ports accessible only via OpenVPN tunnel (tun0)
