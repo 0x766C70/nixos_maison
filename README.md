@@ -64,6 +64,13 @@ Edit a secret:
 echo -n "value" | agenix -e secrets/<name>.age
 ```
 
+## Radicale pass
+
+```bash
+nix-shell -p python3 python3Packages.bcrypt --run   "python3 -c \"import bcrypt; print('vlp:' + bcrypt.hashpw(b'REDACTED', bcrypt.gensalt(12)).decode())\""
+echo -n "vlp:hash_with_\_before_$" | agenix -e secrets/<name>.age
+```
+
 ## Operational notes
 
 ### Backups

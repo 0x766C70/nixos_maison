@@ -2,6 +2,7 @@
 let
   nuage_fqdn = "nuage.vlp.fdn.fr";
   mqtt_fqdn = "mqtt.vlp.fdn.fr";
+  dav_fqdn = "dav.vlp.fdn.fr";
   maison_fqdn = "maison.vlp.fdn.fr";
 in {
   services.caddy = {
@@ -25,6 +26,16 @@ in {
     '';
     virtualHosts.${mqtt_fqdn}.extraConfig = ''
       redir https://vlp.fdn.fr{uri} permanent
+    '';
+    virtualHosts.${dav_fqdn}.extraConfig = ''
+      redir /radicale /radicale/
+      handle /radicale/* {
+        uri strip_prefix /radicale
+        reverse_proxy localhost:5232 {
+          header_up X-Script-Name /radicale
+          header_up Authorization {header.Authorization}
+        }
+      }
     '';
   };
 }
