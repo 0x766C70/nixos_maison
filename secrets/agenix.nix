@@ -45,4 +45,10 @@
     group = "servarr";
     mode = "0400";
   };
+  age.secrets.radicale_users = {
+    file = ./radicale_users.age;
+    owner = "radicale";
+    group = "radicale";
+    mode = "0400";
+  };
 }
