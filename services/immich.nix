@@ -3,13 +3,11 @@
 , ...
 }:
 {
-{
   services.immich = {
     enable = true;
-    port = port;
+    port = 2283;
     host = "0.0.0.0"; # Makes it accessible on your network
-    mediaLocation = "/var/lib/immich"; # Ensure this has enough space
-    openFirewall = true; # Auto-opens the port
+    accelerationDevices = null;
+    mediaLocation = "/mnt/pictures/"; # Ensure this has enough space
   };
-}
 }

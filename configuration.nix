@@ -78,14 +78,16 @@
       "nextcloud"
       "caddy"
       "video"
-      "render" 
+      "render"
+      "immich" 
     ];
     packages = with pkgs; [ ];
     openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMlXpy4JAK6MQ6JOz/nGRblIYU6CO1PapIgL0SsFRk1C cardno:11_514_955" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPLkYoFiIkOdrM5xyeBPXTm7rctXY6OIfj72HV0M9B3v vlp@laptop" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKZkKbJKyVDNdbwNiVC9mb87ACxWJrm5ZxLjysdiLVEo vlp@vlaptop" ];
     linger = true;
   };
 
-  
+  users.users.immich.extraGroups = [ "video" "render" ]; 
+ 
   # Owner of the /mnt/media folder sync with NAS gid
   users.users."servarr" = {
     group = "users";
