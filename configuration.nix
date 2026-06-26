@@ -23,7 +23,7 @@
       ./services/servarr.nix
       ./services/mqtt.nix
       ./services/radicale.nix
-      ./services/seafile.nix
+      ./services/immich.nix
     ];
 
   # Bootloader.
