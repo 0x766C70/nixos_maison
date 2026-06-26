@@ -3,6 +3,7 @@ let
   # Ports exposed on all interfaces
   publicTCPPorts = [
     1337  # SSH
+    2283  # immich
     5232  # radicale
   ];
 
