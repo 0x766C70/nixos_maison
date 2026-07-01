@@ -4,15 +4,18 @@ Declarative NixOS + Home Manager configuration for the `maison` home server.
 
 ## Overview
 
-This repository defines a flake-based NixOS system with modular services for:
+This repository defines a flake-based NixOS host with modular configuration for:
 
-- Nextcloud (PostgreSQL + Redis) behind Caddy
-- Media stack (Jellyfin, Transmission, SABnzbd, Prowlarr, Radarr, Sonarr, Seerr, cross-seed)
-- Mosquitto MQTT broker with Meshtastic bridges
+- Media automation and streaming: Jellyfin, Transmission, SABnzbd, Prowlarr, Radarr, Sonarr, Lidarr, Seerr, and cross-seed
+- Photo management with Immich
+- File sync with Syncthing
+- Calendar and contacts sync with Radicale
+- Mosquitto MQTT with Meshtastic bridges
 - Prometheus node monitoring with Grafana Cloud remote write
-- Encrypted backup workflow with local and remote sync timers
-- fail2ban + nftables firewall hardening
-- Agenix-managed secrets
+- Local and remote backup timers with email failure notifications
+- Samba file sharing, OpenVPN, Tailscale, and Incus
+- Caddy reverse proxying for public web entry points
+- Firewall hardening, fail2ban, LUKS mount automation, and agenix-managed secrets
 
 ## Repository layout
 
@@ -24,39 +27,61 @@ This repository defines a flake-based NixOS system with modular services for:
 ├── home.nix
 ├── apps.nix
 ├── services/
+│   ├── immich.nix
+│   ├── mqtt.nix
+│   ├── radicale.nix
+│   ├── servarr.nix
+│   └── syncthing.nix
+├── system/
 │   ├── caddy.nix
 │   ├── fail2ban.nix
 │   ├── firewall.nix
-│   ├── jellyfin.nix
 │   ├── luks-sdb1.nix
-│   ├── mqtt.nix
 │   ├── msmtp.nix
 │   ├── nfs-mounts.nix
-│   ├── nextcloud.nix
 │   ├── prom.nix
+│   ├── samba.nix
 │   ├── timers.nix
-│   ├── transmission.nix
 │   └── vim.nix
-├── secrets/
-└── docs/
+├── scripts/
+└── secrets/
 ```
 
-## Hosts and entry points
+## Host and access model
 
 - Hostname: `maison`
+- LAN address: `192.168.1.42`
+- SSH listens on port `1337`
+- Tailscale is enabled for private admin and media access
+- OpenVPN (`tun0`) is used for the public reverse-proxied entry points
 
-Most media/admin services are intentionally exposed on Tailscale only.
+### Network exposure
+
+- Public interfaces: SSH (`1337`), Immich (`2283`), Radicale (`5232`)
+- OpenVPN only: Caddy (`80`, `443`), Mosquitto (`1883`), Transmission peer traffic (`51413`)
+- Tailscale only: Seerr (`5055`), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`)
+
+That split is deliberate. Exposing everything to the open internet would be a bit too Death Star exhaust port for my taste.
 
 ## Build and deploy
 
+Preferred local aliases from `home.nix`:
+
 ```bash
-frd   # dry-activate
-fr    # switch
+frd   # sudo nixos-rebuild dry-activate --flake /home/vlp/nixos_maison
+fr    # sudo nixos-rebuild switch --flake /home/vlp/nixos_maison
+```
+
+Equivalent direct commands:
+
+```bash
+sudo nixos-rebuild dry-activate --flake /home/vlp/nixos_maison#maison
+sudo nixos-rebuild switch --flake /home/vlp/nixos_maison#maison
 ```
 
 ## Secrets
 
-Secrets are managed with [agenix](https://github.com/ryantm/agenix) and declared in `secrets/secrets.nix`.
+Secrets are managed with [agenix](https://github.com/ryantm/agenix) and declared in `secrets/agenix.nix`.
 
 Edit a secret:
 
@@ -64,31 +89,53 @@ Edit a secret:
 echo -n "value" | agenix -e secrets/<name>.age
 ```
 
-## Radicale pass
+Current encrypted secrets cover:
 
-```bash
-nix-shell -p python3 python3Packages.bcrypt --run   "python3 -c \"import bcrypt; print('vlp:' + bcrypt.hashpw(b'REDACTED', bcrypt.gensalt(12)).decode())\""
-echo -n "vlp:hash_with_\_before_$" | agenix -e secrets/<name>.age
-```
+- Grafana Cloud remote write credentials
+- SMTP credentials for notifications
+- LUKS unlock material
+- Mosquitto credentials
+- Meshtastic bridge configuration
+- cross-seed settings
+- Radicale htpasswd users
+- Syncthing GUI credentials
+
+## Reverse-proxied endpoints
+
+Caddy currently handles:
+
+- `pictures.vlp.fdn.fr` → Immich
+- `dav.vlp.fdn.fr/radicale/` → Radicale
+- `start.vlp.fdn.fr` → static start page
+- `maison.vlp.fdn.fr` and `mqtt.vlp.fdn.fr` → redirect to `https://vlp.fdn.fr`
 
 ## Operational notes
 
 ### Backups
 
-- `backup_nc`: local Nextcloud data backup to `/home/vlp/backup/nextcloud/`
-- `remote_backup_nc`: rsync backup copy to remote host `100.64.0.13`
-- Backup failure notifications are sent via `msmtp`
+- `backup_data`: daily local backup of `/mnt/pictures/` and `/mnt/data/` to `/home/vlp/backup/`
+- `remote_backup_data`: daily rsync copy of the local backup set to `azul` over Tailscale
+- `backup-failure-notification@.service`: sends failure alerts via `msmtp`
+- `luks-sdb1-unlock` must succeed before writing to `/home/vlp/backup`
 
 ### Monitoring and alerts
 
-- Prometheus scrapes local node exporter and pushes metrics to Grafana Cloud
-- `my_ip` systemd timer checks public IP every 2 hours and emails on change
+- Prometheus scrapes the local node exporter on port `9000`
+- Metrics are forwarded to Grafana Cloud via `remoteWrite`
+- `my_ip` checks the public IP every 2 hours and emails on change
+
+### Storage and sharing
+
+- Samba exports `/mnt/media/library/audio/` as the `Music` share
+- Several media services bind `/mnt/media/` into their service sandboxes
+- Immich stores data under `/mnt/pictures/`
+- Syncthing uses `/mnt/data/` as its data directory
 
 ### Security
 
 - SSH key-based auth only
-- nftables firewall + explicit allow-list
-- fail2ban jails for SSH, Caddy auth failures, and Nextcloud login abuse
+- nftables firewall with interface-specific exposure rules
+- fail2ban jails protect SSH, Caddy auth failures, and Nextcloud-related login abuse rules that remain available if that service returns later
 
 ## License
 
