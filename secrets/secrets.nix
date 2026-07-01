@@ -14,5 +14,6 @@ in
   "liammap.age".publicKeys = [ user1 ];
   "cross_seed.age".publicKeys = [ user1 ];
   "radicale_users.age".publicKeys = [ user1 ];
+  "syncthing.age".publicKeys = [ user1 ];
 }
 

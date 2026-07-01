@@ -5,6 +5,7 @@ let
     1337  # SSH
     2283  # immich
     5232  # radicale
+    8384  # Syncthing
   ];
 
   # Ports accessible only via OpenVPN tunnel (tun0)

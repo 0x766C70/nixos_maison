@@ -4,7 +4,7 @@ let
   mqtt_fqdn = "mqtt.vlp.fdn.fr";
   dav_fqdn = "dav.vlp.fdn.fr";
   maison_fqdn = "maison.vlp.fdn.fr";
-  photos_fqdn = "photos.vlp.fdn.fr";
+  photos_fqdn = "pictures.vlp.fdn.fr";
 in {
   services.caddy = {
     enable = true;

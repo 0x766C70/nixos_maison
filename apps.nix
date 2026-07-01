@@ -59,6 +59,7 @@
     speedtest-go
     strace
     sysstat
+    dmidecode
 
     # Hardware, storage, and virtualization admin tools.
     epsonscan2
@@ -77,5 +78,6 @@
     # Service administration CLIs.
     caddy
     mosquitto
+    immich-cli
   ];
 }

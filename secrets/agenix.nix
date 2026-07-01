@@ -51,4 +51,10 @@
     group = "radicale";
     mode = "0400";
   };
+  age.secrets.syncthing = {
+    file = ./syncthing.age;
+    owner = "syncthing";
+    group = "syncthing";
+    mode = "0400";
+  };
 }
