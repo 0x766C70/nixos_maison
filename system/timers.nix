@@ -80,8 +80,8 @@
       
       # Run rsync backup
       ${pkgs.rsync}/bin/rsync -a --delete \
-        /var/lib/nextcloud/data/ \
-        /home/vlp/backup/nextcloud/
+        /mnt/pictures/ \
+        /home/vlp/backup/pictures_backup/
       
       echo "Nextcloud backup completed successfully at $(date)"
     '';

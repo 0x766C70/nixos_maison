@@ -20,6 +20,7 @@
       ./system/samba.nix
       # service apps configuration
       ./services/nextcloud.nix
+      ./services/syncthing.nix
       ./services/servarr.nix
       ./services/mqtt.nix
       ./services/radicale.nix
