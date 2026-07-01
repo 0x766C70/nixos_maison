@@ -5,6 +5,7 @@ let
   dav_fqdn = "dav.vlp.fdn.fr";
   maison_fqdn = "maison.vlp.fdn.fr";
   photos_fqdn = "pictures.vlp.fdn.fr";
+  start_fqdn = "start.vlp.fdn.fr";
 in {
   services.caddy = {
     enable = true;
@@ -34,6 +35,17 @@ in {
         header_up X-Forwarded-For {remote_host}
         header_up X-Forwarded-Proto {scheme}
       }
+
+      header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
+        Referrer-Policy "strict-origin-when-cross-origin"
+      }
+    '';
+    virtualHosts.${start_fqdn}.extraConfig = ''
+      root * /var/www/Minimal-Startpage
+      file_server
 
       header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
