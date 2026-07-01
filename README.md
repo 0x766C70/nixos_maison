@@ -50,7 +50,6 @@ This repository defines a flake-based NixOS host with modular configuration for:
 ## Host and access model
 
 - Hostname: `maison`
-- LAN address: `192.168.1.42`
 - SSH listens on port `1337`
 - Tailscale is enabled for private admin and media access
 - OpenVPN (`tun0`) is used for the public reverse-proxied entry points
