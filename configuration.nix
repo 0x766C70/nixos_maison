@@ -19,7 +19,7 @@
       ./system/fail2ban.nix
       ./system/samba.nix
       # service apps configuration
-      ./services/nextcloud.nix
+      #./services/nextcloud.nix
       ./services/syncthing.nix
       ./services/servarr.nix
       ./services/mqtt.nix
@@ -76,7 +76,7 @@
       "mlc"
       "scanner"
       "transmission"
-      "nextcloud"
+    #  "nextcloud"
       "caddy"
       "video"
       "render"
@@ -118,7 +118,7 @@
     extraGroups = [ "servarr"];
   };
 
-  users.users.nextcloud.extraGroups = [ "video" ];
+  # users.users.nextcloud.extraGroups = [ "video" ];
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
