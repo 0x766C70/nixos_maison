@@ -1,11 +1,6 @@
 { ... }:
 {
   age.identityPaths = [ "/root/.ssh/id_ed25519" ];
-  age.secrets.nextcloud = {
-    file = ./nextcloud.age;
-    owner = "nextcloud";
-    group = "nextcloud";
-  };
   age.secrets.prom = {
     file = ./prom.age;
     owner = "prometheus";

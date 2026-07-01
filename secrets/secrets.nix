@@ -4,7 +4,6 @@ let
   user3 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMeZmfJWJaN1lgBWOvD2l/pOQLpNvTflIotJnGeyND+d vlp@maison";
 in
 {
-  "nextcloud.age".publicKeys = [ user1 ];
   "prom.age".publicKeys = [ user1 ];
   "mail_infomaniak.age".publicKeys = [ user1 user2 user3 ];
   "luks_sdb1.age".publicKeys = [ user1 ];
