@@ -52,22 +52,22 @@
   # Backup Timers
   # ===========================
 
-  # Daily Nextcloud backup at 4 AM
-  systemd.timers."backup_nc" = {
+  # Daily hard drive data backup at 4 AM
+  systemd.timers."backup_data" = {
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnCalendar = "*-*-* 4:00:00";
       Persistent = true; # Run on boot if missed
-      Unit = "backup_nc.service";
+      Unit = "backup_data.service";
     };
   };
 
-  systemd.services."backup_nc" = {
-    description = "Backup Nextcloud data to local directory";
+  systemd.services."backup_data" = {
+    description = "Backup Syncthing HomeData to local directory";
     script = ''
       set -e  # Exit immediately on error
       
-      echo "Starting Nextcloud backup at $(date)"
+      echo "Starting data backup at $(date)"
       
       # Verify that /home/vlp/backup is mounted before proceeding
       if ! ${pkgs.util-linux}/bin/mountpoint -q /home/vlp/backup; then
@@ -82,8 +82,11 @@
       ${pkgs.rsync}/bin/rsync -a --delete \
         /mnt/pictures/ \
         /home/vlp/backup/pictures_backup/
+      ${pkgs.rsync}/bin/rsync -a --delete \
+        /mnt/data/ \
+        /home/vlp/backup/data/
       
-      echo "Nextcloud backup completed successfully at $(date)"
+      echo "Data backup completed successfully at $(date)"
     '';
     serviceConfig = {
       Type = "oneshot";
@@ -97,34 +100,40 @@
   };
 
   # Remote backup at 5 AM
-  systemd.timers."remote_backup_nc" = {
+  systemd.timers."remote_backup_data" = {
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnCalendar = "*-*-* 5:00:00";
       Persistent = true; # Run on boot if missed
-      Unit = "remote_backup_nc.service";
+      Unit = "remote_backup_data.service";
     };
   };
 
-  systemd.services."remote_backup_nc" = {
-    description = "Remote backup of Nextcloud data to azul via tailscale";
+  systemd.services."remote_backup_data" = {
+    description = "Remote backup data to azul via tailscale";
     path = [ pkgs.openssh pkgs.rsync ];
     script = ''
       set -e  # Exit immediately on error
 
       REMOTE_HOST="100.64.0.13"  # azul's tailscale IP
       REMOTE_USER="vlp"
-      REMOTE_DEST="/home/vlp/backup_maison/nextcloud/"
-      LOCAL_SRC="/home/vlp/backup/nextcloud/"
+      REMOTE_DEST1="/home/vlp/backup_maison/data/"
+      LOCAL_SRC1="/home/vlp/backup/data/"
+      REMOTE_DEST2="/home/vlp/backup_maison/data/"
+      LOCAL_SRC2="/home/vlp/backup/data/"
 
-      echo "Starting remote Nextcloud backup to azul ($REMOTE_HOST) at $(date)"
+      echo "Starting remote data backup to azul ($REMOTE_HOST) at $(date)"
 
       ${pkgs.rsync}/bin/rsync -a --delete \
         -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
-        "$LOCAL_SRC" \
-        "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST"
+        "$LOCAL_SRC1" \
+        "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST1"
+      ${pkgs.rsync}/bin/rsync -a --delete \
+        -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
+        "$LOCAL_SRC2" \
+        "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST2"
 
-      echo "Remote Nextcloud backup completed successfully at $(date)"
+      echo "Remote data backup completed successfully at $(date)"
     '';
     serviceConfig = {
       Type = "oneshot";
