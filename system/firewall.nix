@@ -5,7 +5,6 @@ let
     1337  # SSH
     2283  # immich
     5232  # radicale
-    8384  # Syncthing
   ];
 
   # Ports accessible only via OpenVPN tunnel (tun0)
@@ -26,6 +25,7 @@ let
     8989  # Sonarr
     9091  # Transmission
     9696  # Prowlarr
+    8384  # Syncthing
   ];
 in {
   networking.nftables.enable = true;
