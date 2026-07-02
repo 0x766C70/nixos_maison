@@ -76,7 +76,7 @@
       "mlc"
       "scanner"
       "transmission"
-    #  "nextcloud"
+      "syncthing"
       "caddy"
       "video"
       "render"

@@ -79,9 +79,9 @@
       echo "/home/vlp/backup is properly mounted - proceeding with backup"
       
       # Run rsync backup
-      ${pkgs.rsync}/bin/rsync -a --delete \
-        /mnt/pictures/ \
-        /home/vlp/backup/pictures_backup/
+      #${pkgs.rsync}/bin/rsync -a --delete \
+      #  /mnt/pictures/ \
+      #  /home/vlp/backup/pictures_backup/
       ${pkgs.rsync}/bin/rsync -a --delete \
         /mnt/data/ \
         /home/vlp/backup/data/
