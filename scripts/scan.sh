@@ -8,12 +8,12 @@ fi
 
 SCAN_NAME="$1"
 DATE=$(date +"%Y%m%d_%H%M%S")
-OUTPUT_DIR="/var/lib/nextcloud/data/mifa/files/Documents/tmp"
+OUTPUT_DIR="/mnt/data/documents_mifa/tmp"
 OUTPUT_FILE="${OUTPUT_DIR}/${SCAN_NAME}_${DATE}.png"
 
-sudo scanimage --format=png --resolution=300 --mode Color > "$OUTPUT_FILE"
+scanimage --format=png --resolution=300 --mode Color > "$OUTPUT_FILE"
 
-sudo nextcloud-occ files:scan --path="/var/lib/nextcloud/data/mifa/files/Documents/tmp/"
+chown syncthing:syncthing "$OUTPUT_FILE"
 
 if [ $? -eq 0 ]; then
   echo "Scan complete: $OUTPUT_FILE"
