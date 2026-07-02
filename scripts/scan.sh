@@ -14,6 +14,7 @@ OUTPUT_FILE="${OUTPUT_DIR}/${SCAN_NAME}_${DATE}.png"
 scanimage --format=png --resolution=300 --mode Color > "$OUTPUT_FILE"
 
 chown syncthing:syncthing "$OUTPUT_FILE"
+chmod 775 "$OUTPUT_FILE"
 
 if [ $? -eq 0 ]; then
   echo "Scan complete: $OUTPUT_FILE"
