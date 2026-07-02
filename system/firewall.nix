@@ -3,7 +3,6 @@ let
   # Ports exposed on all interfaces
   publicTCPPorts = [
     1337  # SSH
-    2283  # immich
     5232  # radicale
   ];
 
@@ -17,6 +16,7 @@ let
 
   # Ports accessible only via Tailscale (tailscale0)
   tailscaleTCPPorts = [
+    2283  # immich
     5055  # Seerr
     7878  # Radarr
     8085  # SABnzbd

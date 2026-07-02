@@ -4,9 +4,9 @@
 }:
 {
   systemd.tmpfiles.rules = [
-    "d /mnt/media 0775 vlp servarr - -"
-    "d /mnt/data 0775 vlp vlp - -"
-    "d /mnt/pictures 0775 vlp vlp - -"
+    "d /mnt/media 0771 vlp servarr - -"
+    "d /mnt/data 0775 vlp syncthing - -"
+    "d /mnt/pictures 0775 vlp immich - -"
   ];
 
   fileSystems."/mnt/media" = {
@@ -21,11 +21,6 @@
   };
   fileSystems."/mnt/pictures" = {
     device = "192.168.1.10:/data/pictures";
-    fsType = "nfs";
-    options = [ "x-systemd.automount" "noauto" "x-systemd.idle-timeout=600" ];
-  };
-  fileSystems."/var/lib/nextcloud/data" = {
-    device = "192.168.1.10:/data/nextcloud";
     fsType = "nfs";
     options = [ "x-systemd.automount" "noauto" "x-systemd.idle-timeout=600" ];
   };
