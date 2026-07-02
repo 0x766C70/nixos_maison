@@ -86,6 +86,9 @@
         /mnt/data/ \
         /home/vlp/backup/data/
       
+      echo "Fixing ownership of /home/vlp/backup/data/ to vlp:vlp"
+      chown -R vlp:vlp /home/vlp/backup/data/
+
       echo "Data backup completed successfully at $(date)"
     '';
     serviceConfig = {
