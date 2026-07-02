@@ -20,7 +20,7 @@ case "$SCAN_NAME" in
 esac
 
 DATE=$(date +"%Y%m%d_%H%M%S")
-OUTPUT_DIR="/mnt/data/documents_mifa/tmp"
+OUTPUT_DIR="${OUTPUT_DIR:-/mnt/data/documents_mifa/tmp}"
 PNG_OUTPUT_FILE="${OUTPUT_DIR}/${SCAN_NAME}_${DATE}.png"
 JPG_OUTPUT_FILE="${OUTPUT_DIR}/${SCAN_NAME}_${DATE}.jpg"
 JPEG_QUALITY="${JPEG_QUALITY:-85}"
