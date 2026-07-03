@@ -18,6 +18,7 @@
       ./system/luks-sdb1.nix
       ./system/fail2ban.nix
       ./system/samba.nix
+      ./system/scan.nix
       # service apps configuration
       #./services/nextcloud.nix
       ./services/syncthing.nix
