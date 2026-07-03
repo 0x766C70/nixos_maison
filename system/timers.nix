@@ -232,28 +232,4 @@
       User = "root";
     };
   };
-
-  # ===========================
-  # NC preview generator
-  # ===========================
-
-  #systemd.timers."nextcloud-preview-gen" = {
-  #  wantedBy = [ "timers.target" ];
-  #  timerConfig = {
-  #    OnCalendar = "weekly";
-  #    Persistent = true;
-  #    Unit = "nextcloud-preview-gen.service";
-  #  };
-  #};
-
-  #systemd.services."nextcloud-preview-gen" = {
-  #  description = "Generate Nextcloud previews";
-  #  script = ''
-  #    ${config.services.nextcloud.occ}/bin/nextcloud-occ preview:pre-generate
-  #  '';
-  #  serviceConfig = {
-  #    Type = "oneshot";
-  #    User = "nextcloud";
-  #  };
-  #};
 }

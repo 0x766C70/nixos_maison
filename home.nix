@@ -66,12 +66,7 @@
     shellAliases = {
       fr = "sudo nixos-rebuild switch --flake /home/vlp/nixos_maison";
       frd = "sudo nixos-rebuild dry-activate --flake /home/vlp/nixos_maison";
-<<<<<<< HEAD
-      scanit = "sudo /home/vlp/nixos_maison/scripts/scan.sh";
-=======
       scan = "sudo scan";
-      scanit = "sudo scanimage --format=png --resolution=300 --mode Color -p > /home/vlp/partages/scan.png";
->>>>>>> e6dc343afb34d5e6a541830e8ae1850805a4f01e
     };
   };
 
