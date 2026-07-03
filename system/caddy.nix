@@ -6,6 +6,7 @@ let
   maison_fqdn = "maison.vlp.fdn.fr";
   photos_fqdn = "pictures.vlp.fdn.fr";
   start_fqdn = "start.vlp.fdn.fr";
+  ntfy_fqdn = "ntfy.vlp.fdn.fr";
 in {
   services.caddy = {
     enable = true;
@@ -48,6 +49,16 @@ in {
           header_up X-Script-Name /radicale
           header_up Authorization {header.Authorization}
         }
+      }
+    '';
+    virtualHosts.${ntfy_fqdn}.extraConfig = ''
+      reverse_proxy http://127.0.0.1:2586
+
+      header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
       }
     '';
   };
