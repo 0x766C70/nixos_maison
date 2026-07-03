@@ -3,9 +3,29 @@
 set -eu
 
 usage() {
-  echo "Usage: $0 <scan_name>" >&2
+  echo "Usage: $0 [-hd | -f] <scan_name>" >&2
+  echo "  (no flag)  Standard scan: JPG at 300 dpi, quality 85" >&2
+  echo "  -hd        High-definition scan: PNG + JPG at 300 dpi, quality 85" >&2
+  echo "  -f         Fast scan: JPG at 150 dpi, quality 60 (smaller file)" >&2
   exit 1
 }
+
+MODE="standard"
+
+# Parse optional flag
+case "${1:-}" in
+  -hd)
+    MODE="hd"
+    shift
+    ;;
+  -f)
+    MODE="fast"
+    shift
+    ;;
+  -*)
+    usage
+    ;;
+esac
 
 if [ $# -ne 1 ] || [ -z "$1" ]; then
   usage
@@ -21,9 +41,16 @@ esac
 
 DATE=$(date +"%Y%m%d_%H%M%S")
 OUTPUT_DIR="${OUTPUT_DIR:-/mnt/data/documents_mifa/tmp}"
-PNG_OUTPUT_FILE="${OUTPUT_DIR}/${SCAN_NAME}_${DATE}.png"
 JPG_OUTPUT_FILE="${OUTPUT_DIR}/${SCAN_NAME}_${DATE}.jpg"
-JPEG_QUALITY="${JPEG_QUALITY:-85}"
+
+# Mode-specific settings
+if [ "$MODE" = "fast" ]; then
+  RESOLUTION=150
+  JPEG_QUALITY="${JPEG_QUALITY:-60}"
+else
+  RESOLUTION=300
+  JPEG_QUALITY="${JPEG_QUALITY:-85}"
+fi
 
 mkdir -p "$OUTPUT_DIR"
 
@@ -45,17 +72,23 @@ cleanup() {
 
 trap cleanup EXIT INT TERM
 
-scanimage --format=png --resolution=300 --mode Color > "$TMP_PNG"
+scanimage --format=png --resolution="$RESOLUTION" --mode Color > "$TMP_PNG"
 "$IMAGE_CONVERTER" "$TMP_PNG" -strip -quality "$JPEG_QUALITY" "$TMP_JPG"
 
-mv "$TMP_PNG" "$PNG_OUTPUT_FILE"
-mv "$TMP_JPG" "$JPG_OUTPUT_FILE"
+# Keep the PNG only in HD mode
+if [ "$MODE" = "hd" ]; then
+  PNG_OUTPUT_FILE="${OUTPUT_DIR}/${SCAN_NAME}_${DATE}.png"
+  mv "$TMP_PNG" "$PNG_OUTPUT_FILE"
+  chown syncthing:syncthing "$PNG_OUTPUT_FILE"
+  chmod 775 "$PNG_OUTPUT_FILE"
+fi
 
-chown syncthing:syncthing "$PNG_OUTPUT_FILE" "$JPG_OUTPUT_FILE"
-chmod 775 "$PNG_OUTPUT_FILE" "$JPG_OUTPUT_FILE"
+mv "$TMP_JPG" "$JPG_OUTPUT_FILE"
+chown syncthing:syncthing "$JPG_OUTPUT_FILE"
+chmod 775 "$JPG_OUTPUT_FILE"
 
 trap - EXIT INT TERM
 
 echo "Scan complete:"
-echo "PNG: $PNG_OUTPUT_FILE"
+[ "$MODE" = "hd" ] && echo "PNG: $PNG_OUTPUT_FILE"
 echo "JPG: $JPG_OUTPUT_FILE"
