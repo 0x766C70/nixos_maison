@@ -20,7 +20,6 @@
       ./system/samba.nix
       ./system/scan.nix
       # service apps configuration
-      #./services/nextcloud.nix
       ./services/syncthing.nix
       ./services/servarr.nix
       ./services/mqtt.nix
@@ -118,8 +117,6 @@
     isSystemUser = true;
     extraGroups = [ "servarr"];
   };
-
-  # users.users.nextcloud.extraGroups = [ "video" ];
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;

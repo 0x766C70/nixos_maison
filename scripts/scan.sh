@@ -52,7 +52,7 @@ else
   JPEG_QUALITY="${JPEG_QUALITY:-85}"
 fi
 
-mkdir -p "$OUTPUT_DIR"
+#mkdir -p "$OUTPUT_DIR"
 
 if command -v magick >/dev/null 2>&1; then
   IMAGE_CONVERTER="magick"
