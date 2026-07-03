@@ -79,15 +79,16 @@
       echo "/home/vlp/backup is properly mounted - proceeding with backup"
       
       # Run rsync backup
-      #${pkgs.rsync}/bin/rsync -a --delete \
-      #  /mnt/pictures/ \
-      #  /home/vlp/backup/pictures_backup/
+      ${pkgs.rsync}/bin/rsync -a --delete \
+        /mnt/pictures/ \
+        /home/vlp/backup/pictures_backup/
       ${pkgs.rsync}/bin/rsync -a --delete \
         /mnt/data/ \
         /home/vlp/backup/data/
       
       echo "Fixing ownership of /home/vlp/backup/data/ to vlp:vlp"
-      chown -R vlp:vlp /home/vlp/backup/data/
+      chown -R vlp:syncthing /home/vlp/backup/data/
+      chown -R vlp:immich /home/vlp/backup/pictures_backup/
 
       echo "Data backup completed successfully at $(date)"
     '';
@@ -122,8 +123,8 @@
       REMOTE_USER="vlp"
       REMOTE_DEST1="/home/vlp/backup_maison/data/"
       LOCAL_SRC1="/home/vlp/backup/data/"
-      REMOTE_DEST2="/home/vlp/backup_maison/data/"
-      LOCAL_SRC2="/home/vlp/backup/data/"
+      REMOTE_DEST2="/home/vlp/backup_maison/pictures"
+      LOCAL_SRC2="/home/vlp/backup/pictures_backup/"
 
       echo "Starting remote data backup to azul ($REMOTE_HOST) at $(date)"
 
