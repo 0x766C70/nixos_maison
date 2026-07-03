@@ -26,6 +26,7 @@
       ./services/mqtt.nix
       ./services/radicale.nix
       ./services/immich.nix
+      ./services/ntfy.nix
     ];
 
   # Bootloader.
