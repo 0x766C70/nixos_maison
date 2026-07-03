@@ -35,42 +35,6 @@
           findtime = "10m";
         };
       };
-      # Nextcloud jail for login brute force protection
-      nextcloud = {
-        settings = {
-          # Enable the jail
-          enabled = true;
-
-          # HTTP and HTTPS ports (Nextcloud is accessed via reverse proxy)
-          port = "http,https";
-
-          # Custom filter for Nextcloud login failures
-          filter = "nextcloud";
-
-          # Path to Nextcloud log file
-          logpath = "/var/lib/nextcloud/data/nextcloud.log";
-
-          # Time window to count failures (10 minutes)
-          findtime = "10m";
-
-          # Maximum retries before ban (5 attempts)
-          maxretry = 5;
-
-          # Ban time for login failures (2 hours, same as Caddy)
-          bantime = "2h";
-        };
-      };
     };
   };
-
-  # Custom fail2ban filter for Nextcloud login failures
-  environment.etc."fail2ban/filter.d/nextcloud.conf".text = ''
-    [Definition]
-    _groupsre = .*?
-    failregex = ^\{%(_groupsre)s"remoteAddr"\s*:\s*"<ADDR>"%(_groupsre)s"message"\s*:\s*"Login failed:
-                ^\{%(_groupsre)s"remoteAddr"\s*:\s*"<ADDR>"%(_groupsre)s"message"\s*:\s*"Trusted domain error\.
-                ^\{%(_groupsre)s"remoteAddr"\s*:\s*"<ADDR>"%(_groupsre)s"message"\s*:\s*"Two-factor challenge failed:
-    ignoreregex = 
-    datepattern = "time"\s*:\s*"%%Y-%%m-%%d[T ]%%H:%%M:%%S(%%z)?"
-  '';
 }
