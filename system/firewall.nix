@@ -17,6 +17,7 @@ let
   # Ports accessible only via Tailscale (tailscale0)
   tailscaleTCPPorts = [
     2283  # immich
+    2586  # ntfy
     5055  # Seerr
     7878  # Radarr
     8085  # SABnzbd
