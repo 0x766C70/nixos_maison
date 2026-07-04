@@ -11,6 +11,9 @@
       # Enforce auth: only authenticated users can publish/subscribe
       auth-file = "/var/lib/ntfy-sh/auth.db";
       auth-default-access = "deny-all";
+      auth-users = [
+        "vlp:REDACTED:admin"
+      ];
       # Useful for self-hosted — set your public base URL
       base-url = "https://ntfy.vlp.fdn.fr";
     };
