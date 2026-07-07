@@ -71,9 +71,9 @@
     usbutils
 
     # Runtime helpers used by configured services.
-    exiftool # Nextcloud Memories metadata extraction.
-    ffmpeg # Media previews/transcoding helpers.
-    imagemagick # Nextcloud preview generation.
+    exiftool
+    ffmpeg.
+    imagemagick
 
     # Service administration CLIs.
     caddy
