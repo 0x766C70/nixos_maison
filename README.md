@@ -56,9 +56,9 @@ This repository defines a flake-based NixOS host with modular configuration for:
 
 ### Network exposure
 
-- Public interfaces: SSH (`1337`), Immich (`2283`), Radicale (`5232`)
+- Public interfaces: SSH (`1337`) only
 - OpenVPN only: Caddy (`80`, `443`), Mosquitto (`1883`), Transmission peer traffic (`51413`)
-- Tailscale only: Seerr (`5055`), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`)
+- Tailscale only: Immich (`2283`), ntfy (`2586`), Seerr (`5055`), Radicale (`5232`), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`)
 
 That split is deliberate. Exposing everything to the open internet would be a bit too Death Star exhaust port for my taste.
 
