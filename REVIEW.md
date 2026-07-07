@@ -1,14 +1,14 @@
 # 🔒 NixOS Security Review
 
-*Updated review - 2026-07-07 (rev 4)*
+*Updated review - 2026-07-07 (rev 5)*
 
 ---
 
 ## Executive Summary
 
-**Overall status:** ✅ **Target reached — cross-seed secrets migrated, two new services added cleanly**
+**Overall status:** ✅ **Defence-in-depth tightened — Syncthing and Radicale no longer accept connections from anywhere**
 
-The critical finding from rev 3 is closed: the five plaintext cross-seed API keys are gone from `services/servarr.nix`. They are now in an agenix-managed `.age` file referenced via `settingsFile`. Two new services arrived — Syncthing and Radicale — both wired to agenix secrets from the start. Nextcloud has been removed from the active configuration entirely.
+Finding #8 is closed: both Syncthing (port 8384) and Radicale (port 5232) now bind to the Tailscale IP instead of `0.0.0.0`. The change introduces a `tailscaleIP` let-binding in `configuration.nix`, threaded via `_module.args`, with an `assertions` guard that blocks `nixos-rebuild switch` until the real IP replaces the `TODO_TAILSCALE_IP` placeholder. Architecture is correct; fill in the actual IP before the next deploy.
 
 What remains: **one medium finding** (OpenVPN config outside the declarative secret flow), plus two minor housekeeping items. No critical or high findings are open.
 
@@ -18,12 +18,15 @@ What remains: **one medium finding** (OpenVPN config outside the declarative sec
 
 **Grade: A-**
 
-Previous grade was B. The upgrade reflects:
+Unchanged from rev 4. The latest fix (finding #8) was a nice-to-have that adds a real second layer of defence, but it doesn't move the grade needle — the medium OpenVPN finding is still the blocker.
+
+Grade reflects:
 
 - ✅ Cross-seed API keys fully migrated to agenix — plaintext cluster eliminated
 - ✅ Syncthing added with GUI password managed by agenix (`syncthing.age`)
 - ✅ Radicale added with user database managed by agenix (`radicale_users.age`, bcrypt)
 - ✅ Nextcloud removed — attack surface reduced, associated Caddy vhost and fail2ban jail gone
+- ✅ Syncthing and Radicale now bind to Tailscale IP — firewall no longer the sole enforcement layer *(new in rev 5)*
 
 Why not higher:
 
@@ -81,14 +84,28 @@ With Nextcloud now fully removed, the fail2ban config monitors only `sshd` (syst
 **Previous severity:** Nice to have
 *(First resolved in rev 3 — remains resolved.)*
 
+### ✅ 6. Syncthing and Radicale bind to `0.0.0.0` — FIXED
+
+**Previous severity:** Nice to have
+**Files addressed:** `services/syncthing.nix:10`, `services/radicale.nix:10`, `configuration.nix:4-13`
+
+Both services now bind to the Tailscale IP instead of every interface:
+
+```nix
+guiAddress = "${tailscaleIP}:8384";       # syncthing
+server.hosts = [ "${tailscaleIP}:5232" ]; # radicale
+```
+
+`tailscaleIP` is a let-binding in `configuration.nix`, threaded to all modules via `_module.args`. An `assertions` entry blocks `nixos-rebuild switch` until the `"TODO_TAILSCALE_IP"` placeholder is replaced with the output of `tailscale ip --4`. Defence-in-depth achieved: access control is now enforced at both the bind address and the nftables firewall.
+
 ---
 
 ## Medium Priority Findings
 
-### 6. OpenVPN configuration is still outside the declarative secret flow 📁
+### 7. OpenVPN configuration is still outside the declarative secret flow 📁
 
 **Severity:** Medium — **not yet resolved**
-**File:** `configuration.nix:152-154`
+**File:** `configuration.nix:163-165`
 
 ```nix
 services.openvpn.servers = {
@@ -107,26 +124,12 @@ Still the odd one out — not reproducible, not versioned, not protected through
 
 ## Minor Findings
 
-### 7. `luks_sda1.age` exists in `secrets/` but has no agenix consumer 🔍
+### 8. `luks_sda1.age` exists in `secrets/` but has no agenix consumer 🔍
 
 **Severity:** Nice to have
 **Files:** `secrets/secrets.nix:10`, `secrets/luks_sda1.age`
 
 `luks_sda1.age` is defined in `secrets.nix` (public keys assigned, file present), but there is no `age.secrets.luks_sda1` entry in `secrets/agenix.nix`. The secret is encrypted and inert — the system never decrypts or uses it. Either wire it up or remove it.
-
----
-
-### 8. Syncthing and Radicale bind to `0.0.0.0` 🔍
-
-**Severity:** Nice to have
-**Files:** `services/syncthing.nix:9`, `services/radicale.nix:9`
-
-```nix
-guiAddress = "0.0.0.0:8384";       # syncthing
-server.hosts = [ "0.0.0.0:5232" ]; # radicale
-```
-
-Both ports (8384, 5232) are correctly restricted to `tailscale0` in the firewall. The firewall is the only layer enforcing access control here; the services themselves accept connections from anywhere. A defence-in-depth approach would bind them to the Tailscale IP (`100.x.x.x`) directly. Low risk given the firewall is nftables-backed, but easy to harden.
 
 ---
 
@@ -170,6 +173,7 @@ imagemagick # Nextcloud preview generation.
    - Admin/media ports (Jellyfin, Sonarr, Radarr, Lidarr, Prowlarr, SABnzbd, Transmission, Seerr, Immich, ntfy, Radicale, Syncthing) scoped to `tailscale0`
    - Public TCP allow-list is one port (`1337`)
    - Caddy HTTP/HTTPS and MQTT/BitTorrent scoped to `tun0` (OpenVPN) only
+   - Syncthing and Radicale bind to Tailscale IP directly — dual-layer enforcement *(new in rev 5)*
 
 4. **Caddy security headers**
    - `start.766c70.com` and `ntfy.766c70.com` both carry `HSTS`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`
@@ -190,27 +194,27 @@ imagemagick # Nextcloud preview generation.
 
 ### Do now
 
-1. Move `/root/fdn.conf` into agenix or the repository (`configuration.nix:152`).
+1. Fill in `tailscaleIP` in `configuration.nix:6` (run `tailscale ip --4`, replace `TODO_TAILSCALE_IP`).
+2. Move `/root/fdn.conf` into agenix or the repository (`configuration.nix:163`).
 
 ### Do next
 
-2. Wire `luks_sda1.age` into `agenix.nix` (or delete the orphaned file).
-3. Bind Syncthing and Radicale to the Tailscale IP instead of `0.0.0.0`.
+3. Wire `luks_sda1.age` into `agenix.nix` (or delete the orphaned file).
 4. Remove stale Nextcloud packages (`exiftool`, `imagemagick`) from `apps.nix`.
 
 ---
 
 ## Bottom Line
 
-The cross-seed migration closes the last critical gap. Nine secrets are now in agenix, all with correct ownership and restrictive permissions. Two new services (Syncthing, Radicale) arrived already wired to agenix — that's the right instinct and the right execution.
+The cross-seed migration closed the last critical gap. Syncthing and Radicale are now properly bound to the Tailscale IP — defence-in-depth actually means something when both the firewall *and* the bind address enforce the boundary.
 
 The only genuine concern is the OpenVPN config sitting in `/root`. Everything else on the list is housekeeping. Get that file into agenix and this config is properly done.
 
 ---
 
-**Review Date:** 2026-07-07 (rev 4)
+**Review Date:** 2026-07-07 (rev 5)
 **Reviewer:** botbot
 **Config Baseline:** `flake.nix` tracks `nixos-26.05`
 **Status:** ✅ **No critical or high findings open — one medium finding remains**
 
-*"The bomb is defused. Last wire cut. Go ahead and celebrate — but don't push that OpenVPN config to `/root/fdn.conf` on the new machine too, or we're back to square one."*
+*"Nicely done. But don't forget to swap out that `TODO_TAILSCALE_IP` placeholder before the next deploy — an assertion that never fires is just decorative."*
