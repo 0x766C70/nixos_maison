@@ -3,8 +3,6 @@ let
   # Ports exposed on all interfaces
   publicTCPPorts = [
     1337  # SSH
-    2586  # ntfy
-    5232  # radicale
   ];
 
   # Ports accessible only via OpenVPN tunnel (tun0)
@@ -18,7 +16,9 @@ let
   # Ports accessible only via Tailscale (tailscale0)
   tailscaleTCPPorts = [
     2283  # immich
+    2586  # ntfy
     5055  # Seerr
+    5232  # radicale
     7878  # Radarr
     8085  # SABnzbd
     8096  # Jellyfin

@@ -13,9 +13,11 @@
       auth-default-access = "deny-all";
       auth-users = [
         "vlp:$2b$12$GlkHeg54e3pYhBMkbHT3jexjww3Y3zm.BlbfLoLfkVhbh6SaaMCdO:admin"
+        "botbot:$2b$12$jdkS7Un/muN78gnfZos2gu0qpjz4NXHKzWTTSkUKkj.PUe8EUmR7K:user"
+        "garance:$2b$12$9CvUjM3bdd/avO97XjydtOJJ26enXihKOoQSYJwQaUsCbGYJpuAom:user"
       ];
       # Useful for self-hosted — set your public base URL
-      base-url = "https://ntfy.vlp.fdn.fr";
+      base-url = "https://ntfy.766c70.com";
     };
   };
 }

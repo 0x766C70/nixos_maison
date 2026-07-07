@@ -1,19 +1,10 @@
 { ... }:
 let
-  mqtt_fqdn = "mqtt.vlp.fdn.fr";
-  dav_fqdn = "dav.vlp.fdn.fr";
-  maison_fqdn = "maison.vlp.fdn.fr";
-  start_fqdn = "start.vlp.fdn.fr";
-  ntfy_fqdn = "ntfy.vlp.fdn.fr";
+  start_fqdn = "start.766c70.com";
+  ntfy_fqdn = "ntfy.766c70.com";
 in {
   services.caddy = {
     enable = true;
-    virtualHosts.${maison_fqdn}.extraConfig = ''
-      redir https://vlp.fdn.fr{uri} permanent
-    '';
-    virtualHosts.${mqtt_fqdn}.extraConfig = ''
-      redir https://vlp.fdn.fr{uri} permanent
-    '';
     virtualHosts.${start_fqdn}.extraConfig = ''
       root * /var/www/Minimal-Startpage
       file_server
@@ -23,16 +14,6 @@ in {
         X-Content-Type-Options "nosniff"
         X-Frame-Options "SAMEORIGIN"
         Referrer-Policy "strict-origin-when-cross-origin"
-      }
-    '';
-    virtualHosts.${dav_fqdn}.extraConfig = ''
-      redir /radicale /radicale/
-      handle /radicale/* {
-        uri strip_prefix /radicale
-        reverse_proxy localhost:5232 {
-          header_up X-Script-Name /radicale
-          header_up Authorization {header.Authorization}
-        }
       }
     '';
     virtualHosts.${ntfy_fqdn}.extraConfig = ''
