@@ -72,7 +72,7 @@
 
     # Runtime helpers used by configured services.
     exiftool
-    ffmpeg.
+    ffmpeg
     imagemagick
 
     # Service administration CLIs.
