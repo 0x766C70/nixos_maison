@@ -12,30 +12,30 @@
 
   services.radarr = {
     enable = true;
-    group = "servarr"; 
+    group = "servarr";
     openFirewall = false;
   };
 
   services.sonarr = {
     enable = true;
-    group = "servarr"; 
+    group = "servarr";
     openFirewall = false;
   };
-  
+
   services.lidarr = {
     enable = true;
-    group = "servarr"; 
+    group = "servarr";
     openFirewall = false;
   };
 
   services.sabnzbd = {
     enable = true;
-    group = "servarr"; 
+    group = "servarr";
     settings.misc.host = "100.64.0.*";
     allowConfigWrite = true;
     openFirewall = false;
   };
-  
+
   services.transmission = {
     enable = true;
     group = "servarr";
@@ -50,7 +50,7 @@
       rpc-whitelist = "127.0.0.1,100.64.0.*";
     };
   };
-  
+
   services.seerr = {
     enable = true;
     openFirewall = false;
@@ -68,10 +68,10 @@
     settingsFile = config.age.secrets.cross_seed.path;
     settings = {
       linkDirs = [ "/mnt/media/downloads/torrents" ];
-      torrentClients = [ "transmission:http://localhost:9091/transmission/rpc"];
+      torrentClients = [ "transmission:http://localhost:9091/transmission/rpc" ];
     };
   };
-  
+
   systemd.services.transmission = {
     serviceConfig = {
       BindPaths = lib.mkAfter [ "/mnt/media/" ];
@@ -83,25 +83,25 @@
       BindPaths = lib.mkAfter [ "/mnt/media/" ];
     };
   };
-  
+
   systemd.services.prowlarr = {
     serviceConfig = {
       BindPaths = lib.mkAfter [ "/mnt/media/" ];
     };
   };
-  
+
   systemd.services.cross-seed = {
     serviceConfig = {
       BindPaths = lib.mkAfter [ "/mnt/media/" ];
     };
   };
-  
+
   systemd.services.radarr = {
     serviceConfig = {
       BindPaths = lib.mkAfter [ "/mnt/media/" ];
     };
   };
-  
+
   systemd.services.lidarr = {
     serviceConfig = {
       BindPaths = lib.mkAfter [ "/mnt/media/" ];
@@ -113,13 +113,13 @@
       BindPaths = lib.mkAfter [ "/mnt/media/" ];
     };
   };
-  
+
   systemd.services.seerr = {
     serviceConfig = {
       BindPaths = lib.mkAfter [ "/mnt/media/" ];
     };
   };
-  
+
   systemd.services.jellyfin = {
     serviceConfig = {
       BindPaths = lib.mkAfter [ "/mnt/media" ];

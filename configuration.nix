@@ -81,42 +81,42 @@
       "caddy"
       "video"
       "render"
-      "immich" 
+      "immich"
     ];
     packages = with pkgs; [ ];
     openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMlXpy4JAK6MQ6JOz/nGRblIYU6CO1PapIgL0SsFRk1C cardno:11_514_955" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPLkYoFiIkOdrM5xyeBPXTm7rctXY6OIfj72HV0M9B3v vlp@laptop" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKZkKbJKyVDNdbwNiVC9mb87ACxWJrm5ZxLjysdiLVEo vlp@vlaptop" ];
     linger = true;
   };
 
-  users.users.immich.extraGroups = [ "video" "render" ]; 
- 
+  users.users.immich.extraGroups = [ "video" "render" ];
+
   # Owner of the /mnt/media folder sync with NAS gid
   users.users."servarr" = {
     group = "users";
     isSystemUser = true;
     description = "media stack user";
   };
-   
+
   users.groups.servarr = {
     gid = lib.mkForce 102;
   };
 
   users.users.jellyfin = {
-    extraGroups = [ "video" "render" "servarr"];
+    extraGroups = [ "video" "render" "servarr" ];
   };
 
   # Group define here bc no nixos prolar option
   users.users.prowlar = {
     group = "users";
     isSystemUser = true;
-    extraGroups = [ "servarr"];
+    extraGroups = [ "servarr" ];
   };
 
   users.users.seerr = {
-  # Group define here bc no nixos prolar option
+    # Group define here bc no nixos prolar option
     group = "users";
     isSystemUser = true;
-    extraGroups = [ "servarr"];
+    extraGroups = [ "servarr" ];
   };
 
   # Allow unfree packages
@@ -172,7 +172,7 @@
     extraPackages = with pkgs; [
       intel-media-driver # iHD — VA-API / QSV for CoffeeLake+
       libva-vdpau-driver # VDPAU-over-VA-API bridge (covers VDPAU consumers)
-      libvdpau-va-gl     # VDPAU backend that delegates to VA-API
+      libvdpau-va-gl # VDPAU backend that delegates to VA-API
     ];
   };
 
