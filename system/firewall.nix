@@ -2,33 +2,34 @@
 let
   # Ports exposed on all interfaces
   publicTCPPorts = [
-    1337  # SSH
+    1337 # SSH
   ];
 
   # Ports accessible only via OpenVPN tunnel (tun0)
   vpnPorts = [
-    80    # Caddy HTTP
-    443   # Caddy HTTPS
-    1883  # Mosquitto
+    80 # Caddy HTTP
+    443 # Caddy HTTPS
+    1883 # Mosquitto
     51413 # Transmission
   ];
 
   # Ports accessible only via Tailscale (tailscale0)
   tailscaleTCPPorts = [
-    2283  # immich
-    2586  # ntfy
-    5055  # Seerr
-    5232  # radicale
-    7878  # Radarr
-    8085  # SABnzbd
-    8096  # Jellyfin
-    8686  # Lidarr
-    8989  # Sonarr
-    9091  # Transmission
-    9696  # Prowlarr
-    8384  # Syncthing
+    2283 # immich
+    2586 # ntfy
+    5055 # Seerr
+    5232 # radicale
+    7878 # Radarr
+    8085 # SABnzbd
+    8096 # Jellyfin
+    8686 # Lidarr
+    8989 # Sonarr
+    9091 # Transmission
+    9696 # Prowlarr
+    8384 # Syncthing
   ];
-in {
+in
+{
   networking.nftables.enable = true;
   networking.firewall = {
     enable = true;
