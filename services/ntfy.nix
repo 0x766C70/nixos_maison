@@ -13,9 +13,11 @@
       auth-default-access = "deny-all";
       auth-users = [
         "vlp:REDACTED:admin"
+        "botbot:REDACTED:user"
+        "garance:REDACTED:user"
       ];
       # Useful for self-hosted — set your public base URL
-      base-url = "https://ntfy.vlp.fdn.fr";
+      base-url = "https://ntfy.766c70.com";
     };
   };
 }
