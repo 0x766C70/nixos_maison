@@ -1,17 +1,10 @@
 { config, pkgs, lib, inputs, ... }:
 
 let
-  # This machine's Tailscale IPv4 address.
-  # Run 'tailscale ip --4' on the host and replace the placeholder below.
-  tailscaleIP = "TODO_TAILSCALE_IP";
+  tailscaleIP = "100.64.0.14";
 in
 {
   _module.args.tailscaleIP = tailscaleIP;
-
-  assertions = [{
-    assertion = tailscaleIP != "TODO_TAILSCALE_IP";
-    message = "Set tailscaleIP in configuration.nix to the output of: tailscale ip --4";
-  }];
 
   imports =
     [
