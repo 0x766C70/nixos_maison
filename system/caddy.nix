@@ -2,7 +2,8 @@
 let
   start_fqdn = "start.766c70.com";
   ntfy_fqdn = "ntfy.766c70.com";
-in {
+in
+{
   services.caddy = {
     enable = true;
     virtualHosts.${start_fqdn}.extraConfig = ''
