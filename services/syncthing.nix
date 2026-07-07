@@ -1,12 +1,13 @@
 { config
 , pkgs
+, tailscaleIP
 , ...
 }:
 {
   services.syncthing = {
     enable = true;
     openDefaultPorts = true;
-    guiAddress = "0.0.0.0:8384";
+    guiAddress = "${tailscaleIP}:8384";
     dataDir = "/mnt/data/";
     guiPasswordFile = config.age.secrets.syncthing.path;
     settings = {
