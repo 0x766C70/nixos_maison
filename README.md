@@ -8,14 +8,16 @@ This repository defines a flake-based NixOS host with modular configuration for:
 
 - Media automation and streaming: Jellyfin, Transmission, SABnzbd, Prowlarr, Radarr, Sonarr, Lidarr, Seerr, and cross-seed
 - Photo management with Immich
-- File sync with Syncthing
+- File sync with Syncthing (maison, pixel, laptop)
 - Calendar and contacts sync with Radicale
 - Mosquitto MQTT with Meshtastic bridges
+- Push notifications with ntfy (self-hosted, auth-gated)
 - Prometheus node monitoring with Grafana Cloud remote write
 - Local and remote backup timers with email failure notifications
 - Samba file sharing, OpenVPN, Tailscale, and Incus
 - Caddy reverse proxying for public web entry points
 - Firewall hardening, fail2ban, LUKS mount automation, and agenix-managed secrets
+- Epson scan integration via a declarative `scan` wrapper script
 
 ## Repository layout
 
@@ -29,6 +31,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 ├── services/
 │   ├── immich.nix
 │   ├── mqtt.nix
+│   ├── ntfy.nix
 │   ├── radicale.nix
 │   ├── servarr.nix
 │   └── syncthing.nix
@@ -41,6 +44,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 │   ├── nfs-mounts.nix
 │   ├── prom.nix
 │   ├── samba.nix
+│   ├── scan.nix
 │   ├── timers.nix
 │   └── vim.nix
 ├── scripts/
@@ -110,10 +114,8 @@ Current encrypted secrets cover:
 
 Caddy currently handles:
 
-- `pictures.vlp.fdn.fr` → Immich
-- `dav.vlp.fdn.fr/radicale/` → Radicale
-- `start.vlp.fdn.fr` → static start page
-- `maison.vlp.fdn.fr` and `mqtt.vlp.fdn.fr` → redirect to `https://vlp.fdn.fr`
+- `start.766c70.com` → static start page
+- `ntfy.766c70.com` → ntfy push notification service (auth-gated, `127.0.0.1:2586`)
 
 ## Operational notes
 
@@ -135,7 +137,7 @@ Caddy currently handles:
 - Samba exports `/mnt/media/library/audio/` as the `Music` share
 - Several media services bind `/mnt/media/` into their service sandboxes
 - Immich stores data under `/mnt/pictures/`
-- Syncthing uses `/mnt/data/` as its data directory
+- Syncthing uses `/mnt/data/` as its data directory and syncs the `Documents` and `Documents_mifa` folders across three peers: `maison`, `pixel`, and `laptop`
 
 ### Security
 
