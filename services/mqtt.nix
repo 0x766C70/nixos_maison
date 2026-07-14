@@ -13,6 +13,12 @@
           ];
           passwordFile = config.age.secrets.mqtt.path;
         };
+        users.sensors = {
+          acl = [
+            "readwrite sensors/#"
+          ];
+          passwordFile = config.age.secrets.mqtt_sensors.path;
+        };
       }
     ];
     bridges."mqtt_meshtastic.org" = {
