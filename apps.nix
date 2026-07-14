@@ -70,7 +70,7 @@
     pciutils
     usbutils
 
-    # Runtime helpers used by configured services.
+    # Runtime helpers used by configured services as Jellyfin.
     exiftool
     ffmpeg
     imagemagick
