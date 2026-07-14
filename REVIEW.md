@@ -1,14 +1,14 @@
 # 🔒 NixOS Security Review
 
-*Updated review - 2026-07-07 (rev 6)*
+*Updated review - 2026-07-14 (rev 7)*
 
 ---
 
 ## Executive Summary
 
-**Overall status:** ✅ **Tailscale IP locked in — deploy assertions cleared, orphaned-secret typo corrected**
+**Overall status:** ✅ **Laptop peer added to Syncthing — `ffmpeg` typo fixed — no security-relevant changes**
 
-Two items closed since rev 5: the `tailscaleIP` placeholder has been replaced with the real value (`100.64.0.14`), so the assertions guard no longer blocks `nixos-rebuild switch`. The `luks_sda1.age` orphan reported in rev 5 was a review typo — the actual file is `luks_sdb1.age`, which has been correctly wired in `secrets/agenix.nix` from the start. No orphaned secret ever existed.
+Two changes landed since rev 6 (commit `7f3c886` "suncthing"): a `laptop` device was added to Syncthing (three peers are now synced: `maison`, `pixel`, `laptop`), and a trailing-dot typo on `ffmpeg` was corrected. Neither change opens new attack surface or touches secrets management.
 
 What remains: **one medium finding** (OpenVPN config outside the declarative secret flow) and **one minor housekeeping item** (stale Nextcloud packages). No critical or high findings are open.
 
@@ -27,8 +27,10 @@ Grade reflects:
 - ✅ Radicale added with user database managed by agenix (`radicale_users.age`, bcrypt)
 - ✅ Nextcloud removed — attack surface reduced, associated Caddy vhost and fail2ban jail gone
 - ✅ Syncthing and Radicale bound to Tailscale IP — dual-layer enforcement *(rev 5)*
-- ✅ `tailscaleIP` placeholder replaced with `100.64.0.14` — assertions unblocked *(new in rev 6)*
+- ✅ `tailscaleIP` placeholder replaced with `100.64.0.14` — assertions unblocked *(rev 6)*
 - ✅ `luks_sdb1.age` correctly wired in `agenix.nix` — previous "orphan" finding was a review typo *(corrected in rev 6)*
+- ✅ `laptop` Syncthing peer added — Documents and Documents_mifa now sync to three devices *(new in rev 7)*
+- ✅ `ffmpeg` trailing-dot typo corrected in `apps.nix` *(new in rev 7)*
 
 Why not higher:
 
@@ -126,9 +128,28 @@ The rev 5 review erroneously cited `luks_sda1.age` as an orphaned secret with no
 
 ---
 
+### ✅ 9. `ffmpeg` trailing-dot typo in `apps.nix` — FIXED
+
+**Previous severity:** Build-breaking / cosmetic
+**File addressed:** `apps.nix:74`
+*(Fixed in rev 7, commit `7f3c886`)*
+
+`ffmpeg.` was an invalid Nix attribute reference that would have caused evaluation to fail at build time. The dot has been removed. No security consequence, but the build was broken until this landed.
+
+---
+
+### ✅ 10. `laptop` Syncthing peer added — CONFIG NOTE, NO SECURITY IMPACT
+
+**File:** `services/syncthing.nix`
+*(New in rev 7, commit `7f3c886`)*
+
+A `laptop` device has been added as a third Syncthing peer alongside `maison` and `pixel`. Both shared folders (`Documents`, `Documents_mifa`) now replicate to it. The GUI remains bound to the Tailscale IP at `${tailscaleIP}:8384` and the GUI password is still managed by agenix. No regression in the security posture.
+
+---
+
 ## Medium Priority Findings
 
-### 9. OpenVPN configuration is still outside the declarative secret flow 📁
+### 11. OpenVPN configuration is still outside the declarative secret flow 📁
 
 **Severity:** Medium — **not yet resolved** — *sole blocker for grade A*
 **File:** `configuration.nix:157-159`
@@ -150,7 +171,7 @@ Still the odd one out — not reproducible, not versioned, not protected through
 
 ## Minor Findings
 
-### 10. Nextcloud-related packages still present after service removal 🔍
+### 12. Nextcloud-related packages still present after service removal 🔍
 
 **Severity:** Nice to have — *blocker for grade A+*
 **File:** `apps.nix:74-76`
@@ -227,9 +248,9 @@ One file is sitting in `/root` like a house key under the doormat. It's not cata
 
 ---
 
-**Review Date:** 2026-07-07 (rev 6)
+**Review Date:** 2026-07-14 (rev 7)
 **Reviewer:** botbot
 **Config Baseline:** `flake.nix` tracks `nixos-26.05`
 **Status:** ✅ **No critical or high findings open — one medium finding remains**
 
-*"You're one OpenVPN secret away from a clean sheet. The Millennium Falcon looked like a wreck too, but it still made the Kessel Run — so let's not leave `/root/fdn.conf` as your thermal exhaust port."*
+*"You're one OpenVPN secret away from a clean sheet. The laptop is synced, the build is fixed, and the Millennium Falcon is still mid-run — but `/root/fdn.conf` is still sitting there like Han Solo frozen in carbonite. Unfreeze it."*
