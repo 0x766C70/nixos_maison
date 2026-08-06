@@ -13,6 +13,11 @@ let
     51413 # Transmission
   ];
 
+  # Ports accessible only via OpenVPN tunnel (eno1)
+  localPorts = [
+    445 # Samba
+  ];
+  
   # Ports accessible only via Tailscale (tailscale0)
   tailscaleTCPPorts = [
     2283 # immich
@@ -41,5 +46,6 @@ in
       allowedUDPPorts = vpnPorts;
     };
     interfaces."tailscale0".allowedTCPPorts = tailscaleTCPPorts;
+    interfaces."eno1".allowedTCPPorts = localPorts;
   };
 }
