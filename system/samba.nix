@@ -7,7 +7,6 @@
   services.samba = {
     enable = true;
     securityType = "user";
-    openFirewall = true;
     settings = {
       global = {
         "workgroup" = "WORKGROUP";
@@ -23,6 +22,12 @@
         "path" = "/mnt/media/library/audio/";
         "browseable" = "yes";
         "read only" = "yes";
+        "guest ok" = "yes";
+      };
+      "Share" = {
+        "path" = "/mnt/share";
+        "browseable" = "yes";
+        "read only" = "no";
         "guest ok" = "yes";
       };
     };

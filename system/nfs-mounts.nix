@@ -7,6 +7,7 @@
     "d /mnt/media 0771 vlp servarr - -"
     "d /mnt/data 0775 vlp syncthing - -"
     "d /mnt/pictures 0775 vlp immich - -"
+    "d /mnt/share 0775 vlp users - -"
   ];
 
   fileSystems."/mnt/media" = {
