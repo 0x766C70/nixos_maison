@@ -116,6 +116,7 @@ Caddy currently handles:
 
 - `start.766c70.com` → static start page
 - `ntfy.766c70.com` → ntfy push notification service (auth-gated, `127.0.0.1:2586`)
+- `radicale.766c70.com` → Radicale calendar/contact sync service (host Tailscale address on `5232`)
 
 ## Operational notes
 
