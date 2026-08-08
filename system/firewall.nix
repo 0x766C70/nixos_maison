@@ -10,6 +10,7 @@ let
     80 # Caddy HTTP
     443 # Caddy HTTPS
     1883 # Mosquitto
+    2283 # immich
     51413 # Transmission
   ];
 
