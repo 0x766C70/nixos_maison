@@ -52,6 +52,10 @@ in
       }
     '';
     virtualHosts.${ojos_fqdn}.extraConfig = ''
+      basicauth * {
+        vlp REDACTED
+      }
+
       reverse_proxy http://${azul_ip}:${ojos_port}
       
       header {
