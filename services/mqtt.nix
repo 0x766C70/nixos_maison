@@ -19,6 +19,12 @@
           ];
           passwordFile = config.age.secrets.mqtt_sensors.path;
         };
+        users.frigate = {
+          acl = [
+            "readwrite frigate/#"
+          ];
+          passwordFile = config.age.secrets.mqtt_frigate.path;
+        };
       }
     ];
     bridges."mqtt_meshtastic.org" = {

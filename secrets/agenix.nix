@@ -28,6 +28,12 @@
     group = "mosquitto";
     mode = "0400";
   };
+  age.secrets.mqtt_frigate = {
+    file = ./mqtt_frigate.age;
+    owner = "mosquitto";
+    group = "mosquitto";
+    mode = "0400";
+  };
   age.secrets.meshmap = {
     file = ./meshmap.age;
     owner = "mosquitto";

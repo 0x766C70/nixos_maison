@@ -7,7 +7,7 @@ let
   dashboard_fqdn = "dashboard.766c70.com";
   dashboard_port = "8123";
   pictures_fqdn = "pictures.766c70.com";
-  pictures_port = "2289";
+  pictures_port = "2283";
   radicale_fqdn = "dav.766c70.com";
   radicale_port = "5232";
   rss_fqdn = "rss.766c70.com";
