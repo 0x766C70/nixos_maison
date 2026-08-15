@@ -22,6 +22,7 @@
         users.frigate = {
           acl = [
             "readwrite frigate/#"
+            "readwrite test/#"
           ];
           passwordFile = config.age.secrets.mqtt_frigate.path;
         };
