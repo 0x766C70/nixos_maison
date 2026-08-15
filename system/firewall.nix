@@ -14,13 +14,14 @@ let
     51413 # Transmission
   ];
 
-  # Ports accessible only via OpenVPN tunnel (eno1)
+  # Ports accessible only via Local (eno1)
   localPorts = [
     445 # Samba
   ];
   
   # Ports accessible only via Tailscale (tailscale0)
   tailscaleTCPPorts = [
+    445  # Samba
     2283 # immich
     2586 # ntfy
     5055 # Seerr
