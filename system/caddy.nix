@@ -2,8 +2,8 @@
 let
   start_fqdn = "start.766c70.com";
   start_folder = "/var/www/Minimal-Startpage";
-  dashboard_fqdn = "dashboard.766c70.com";
-  dashboard_port = "8123";
+  azul_fqdn = "azul.766c70.com";
+  azul_port = "8123";
   ntfy_fqdn = "ntfy.766c70.com";
   ntfy_port = "2586";
   pictures_fqdn = "pictures.766c70.com";
@@ -39,8 +39,8 @@ in
         Referrer-Policy "strict-origin-when-cross-origin"
       }
     '';
-    virtualHosts.${dashboard_fqdn}.extraConfig = ''
-      reverse_proxy http://${azul_ip}:${dashboard_port}
+    virtualHosts.${azul_fqdn}.extraConfig = ''
+      reverse_proxy http://${azul_ip}:${azul_port}
 
       header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
