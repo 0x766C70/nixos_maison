@@ -40,13 +40,18 @@ in
       }
     '';
     virtualHosts.${azul_fqdn}.extraConfig = ''
+      log {
+        output stdout
+        format json
+      }
+
       reverse_proxy http://${azul_ip}:${azul_port}
 
       header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
         X-Content-Type-Options "nosniff"
         X-Frame-Options "DENY"
-        Referrer-Po_port = "8580"slicy "strict-origin-when-cross-origin"
+        Referrer-Policy "strict-origin-when-cross-origin"
       }
     '';
     virtualHosts.${rss_fqdn}.extraConfig = ''
@@ -56,7 +61,7 @@ in
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
         X-Content-Type-Options "nosniff"
         X-Frame-Options "DENY"
-        Referrer-Po_port = "8580"slicy "strict-origin-when-cross-origin"
+        Referrer-Policy "strict-origin-when-cross-origin"
       }
     '';
     virtualHosts.${pictures_fqdn}.extraConfig = ''

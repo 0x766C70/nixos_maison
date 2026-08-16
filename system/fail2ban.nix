@@ -35,6 +35,19 @@
           findtime = "10m";
         };
       };
+
+      # Protect azul reverse proxy from repeated auth failures
+      caddy-azul = {
+        settings = {
+          enabled = true;
+          backend = "systemd";
+          journalmatch = "_SYSTEMD_UNIT=caddy.service";
+          port = "http,https";
+          findtime = "10m";
+          maxretry = 5;
+          failregex = ''^.*"request":{"remote_ip":"<HOST>".*"host":"azul\.766c70\.com".*}.*"status":(401|403).*$'';
+        };
+      };
     };
   };
 }
