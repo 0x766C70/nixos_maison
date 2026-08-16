@@ -16,27 +16,16 @@
 
     # Configure jails
     jails = {
-      # SSH jail
       sshd = {
         settings = {
-          # Enable the jail
           enabled = true;
-
-          # Use systemd backend (NixOS uses systemd journal for SSH logs, not /var/log/auth.log)
           backend = "systemd";
-
-          # SSH ports to monitor (custom ports from configuration.nix)
           port = "1337";
-
-          # Filter to use for detecting failed SSH attempts
           filter = "sshd";
-
-          # Time window to count failures (10 minutes)
           findtime = "10m";
         };
       };
 
-      # Protect azul reverse proxy from repeated auth failures
       caddy-azul = {
         settings = {
           enabled = true;
@@ -46,6 +35,17 @@
           findtime = "10m";
           maxretry = 5;
           failregex = ''^.*"request":{"remote_ip":"<HOST>".*"host":"azul\.766c70\.com".*}.*"status":(401|403).*$'';
+        };
+      };
+      pictures = {
+        settings = {
+          enabled = true;
+          backend = "systemd";
+          journalmatch = "_SYSTEMD_UNIT=caddy.service";
+          port = "http,https";
+          findtime = "10m";
+          maxretry = 5;
+          failregex = ''^.*"request":{"remote_ip":"<HOST>".*"host":"pictures\.766c70\.com".*}.*"status":(401|403).*$'';
         };
       };
     };

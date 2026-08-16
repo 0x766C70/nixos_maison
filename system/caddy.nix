@@ -19,6 +19,11 @@ in
   services.caddy = {
     enable = true;
     virtualHosts.${start_fqdn}.extraConfig = ''
+      log {
+        output stdout
+        format json
+      }
+      
       root * ${start_folder}
       file_server
 
@@ -30,6 +35,11 @@ in
       }
     '';
     virtualHosts.${ntfy_fqdn}.extraConfig = ''
+      log {
+        output stdout
+        format json
+      }
+      
       reverse_proxy http://${local_ip}:${ntfy_port}
 
       header {
@@ -54,17 +64,22 @@ in
         Referrer-Policy "strict-origin-when-cross-origin"
       }
     '';
-    virtualHosts.${rss_fqdn}.extraConfig = ''
-      reverse_proxy http://${azul_ip}:${rss_port}
-
-      header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-        X-Content-Type-Options "nosniff"
-        X-Frame-Options "DENY"
-        Referrer-Policy "strict-origin-when-cross-origin"
-      }
-    '';
+    #virtualHosts.${rss_fqdn}.extraConfig = ''
+    #  reverse_proxy http://${azul_ip}:${rss_port}
+    #
+    #  header {
+    #    Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    #    X-Content-Type-Options "nosniff"
+    #    X-Frame-Options "DENY"
+    #    Referrer-Policy "strict-origin-when-cross-origin"
+    #  }
+    #'';
     virtualHosts.${pictures_fqdn}.extraConfig = ''
+      log {
+        output stdout
+        format json
+      }
+      
       reverse_proxy http://${local_ip}:${pictures_port}
 
       header {
@@ -75,6 +90,11 @@ in
       }
     '';
     virtualHosts.${radicale_fqdn}.extraConfig = ''
+      log {
+        output stdout
+        format json
+      }
+      
       reverse_proxy http://${local_ip}:${radicale_port}
 
       header {
