@@ -58,6 +58,12 @@
     group = "radicale";
     mode = "0400";
   };
+  age.secrets.miniflux_admin = {
+    file = ./miniflux_admin.age;
+    owner = "miniflux";
+    group = "miniflux";
+    mode = "0400";
+  };
   age.secrets.syncthing = {
     file = ./syncthing.age;
     owner = "syncthing";
