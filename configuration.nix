@@ -31,6 +31,7 @@ in
       ./services/radicale.nix
       ./services/immich.nix
       ./services/ntfy.nix
+      ./services/miniflux.nix
     ];
 
   # Bootloader.
