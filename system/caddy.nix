@@ -11,7 +11,7 @@ let
   radicale_fqdn = "dav.766c70.com";
   radicale_port = "5232";
   rss_fqdn = "rss.766c70.com";
-  rss_port = "8580";
+  rss_port = "8080";
   local_ip = "127.0.0.1";
   azul_ip = "192.168.2.17";
 in
@@ -64,16 +64,21 @@ in
         Referrer-Policy "strict-origin-when-cross-origin"
       }
     '';
-    #virtualHosts.${rss_fqdn}.extraConfig = ''
-    #  reverse_proxy http://${azul_ip}:${rss_port}
-    #
-    #  header {
-    #    Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-    #    X-Content-Type-Options "nosniff"
-    #    X-Frame-Options "DENY"
-    #    Referrer-Policy "strict-origin-when-cross-origin"
-    #  }
-    #'';
+    virtualHosts.${rss_fqdn}.extraConfig = ''
+      log {
+        output stdout
+        format json
+      }
+
+      reverse_proxy http://${local_ip}:${rss_port}
+
+      header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+      }
+    '';
     virtualHosts.${pictures_fqdn}.extraConfig = ''
       log {
         output stdout
