@@ -8,11 +8,7 @@
 
 **Grade: A**
 
-<<<<<<< HEAD
 The remaining concerns are limited but still worth fixing: one medium warning preventing a clean **A**.
-=======
-Warning #2 (stale Nextcloud package comments) has been resolved: `exiftool`, `ffmpeg`, and `imagemagick` are now correctly attributed to Immich with per-package comments. The sole remaining concern is the medium-severity OpenVPN item, which is the only blocker for **A+**.
->>>>>>> 18e00fdb48322bfcfc729055eaca77fdebae4368
 
 ---
 
@@ -38,9 +34,6 @@ The OpenVPN configuration still depends on `/root/fdn.conf`, which sits outside 
 
 ---
 
-<<<<<<< HEAD
-**Review Date:** 2026-08-20 (rev 8)  
-=======
 ## 3. Privacy and public-repository evaluation
 
 | Item | Status | Notes |
@@ -60,6 +53,5 @@ The OpenVPN configuration still depends on `/root/fdn.conf`, which sits outside 
 ---
 
 **Review Date:** 2026-08-26 (rev 9)  
->>>>>>> 18e00fdb48322bfcfc729055eaca77fdebae4368
 **Reviewer:** botbot  
 **Status:** A — one medium warning remains; four privacy items to resolve before going public
