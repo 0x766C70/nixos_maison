@@ -146,24 +146,6 @@ Caddy currently handles:
 - nftables firewall with interface-specific exposure rules
 - fail2ban jails protect SSH, Caddy auth failures, and Nextcloud-related login abuse rules that remain available if that service returns later
 
-## Privacy and public-repository checklist
-
-Before making this repository public, verify the following:
-
-| Item | Status | Notes |
-|------|--------|-------|
-| No secrets committed in plain text | ✅ | All sensitive values live in `secrets/*.age` (agenix-encrypted) |
-| No hostnames or IPs that reveal your physical location or ISP | ✅ | Internal hostnames (`maison`, `azul`, `pixel`, `laptop`) are generic and non-identifying |
-| No usernames that could be correlated to real-world identity | ⚠️ | `vlp` appears in paths and shell aliases; assess acceptable exposure |
-| No personal email addresses in clear text | ⚠️ | SMTP credentials are in agenix, but confirm no bare email appears in `msmtp.nix` or `timers.nix` |
-| No hardware serials or LUKS UUIDs in `hardware-configuration.nix` | ⚠️ | Review generated UUIDs — they are not secrets, but can fingerprint your hardware |
-| No third-party API tokens (Grafana Cloud, etc.) | ✅ | Covered by agenix secrets |
-| No private domain names or VPN configs that leak network topology | ⚠️ | `fdn.conf` path referenced in `configuration.nix:157-159` — confirm the file name alone does not reveal your VPN provider or topology |
-| Public-facing domain names (`766c70.com`) are intentionally disclosed | ℹ️ | These are reverse-proxy entry points already visible in DNS; making them public in the repo is a deliberate choice, not a leak |
-| fail2ban rules referencing Nextcloud | ℹ️ | Left in place as future-proof; no information leakage risk |
-
-**Verdict:** *Conditionally safe to publish.* Resolve the ⚠️ items above — primarily the `vlp` username exposure, bare email risk, and the `fdn.conf` OpenVPN reference — before flipping the repo to public. Everything else is either encrypted or intentionally disclosed.
-
 ## License
 
 Personal infrastructure repository shared as reference material.
