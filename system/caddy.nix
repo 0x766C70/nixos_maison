@@ -134,6 +134,10 @@ in
         format json
       }
 
+      basic_auth {
+        share {file.${config.age.secrets.filebrowser.path}}
+      }	
+
       reverse_proxy http://${local_ip}:${share_port}
 
       header {
