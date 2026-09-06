@@ -1,4 +1,4 @@
-{ ... }:
+{ config, ... }:
 let
   start_fqdn = "start.766c70.com";
   start_folder = "/var/www/Minimal-Startpage";
@@ -12,6 +12,8 @@ let
   radicale_port = "5232";
   rss_fqdn = "rss.766c70.com";
   rss_port = "8080";
+  share_fqdn = "share.766c70.com";
+  share_port = "8097";
   local_ip = "127.0.0.1";
   azul_ip = "192.168.2.17";
 in
@@ -101,6 +103,25 @@ in
       }
       
       reverse_proxy http://${local_ip}:${radicale_port}
+
+      header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+      }
+    '';
+    virtualHosts.${share_fqdn}.extraConfig = ''
+      log {
+        output stdout
+        format json
+      }
+
+      basicauth {
+        import ${config.age.secrets.caddy_filebrowser_users.path}
+      }
+
+      reverse_proxy http://${local_ip}:${share_port}
 
       header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
