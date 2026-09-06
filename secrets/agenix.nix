@@ -70,4 +70,10 @@
     group = "syncthing";
     mode = "0400";
   };
+  age.secrets.caddy_filebrowser_users = {
+    file = ./caddy_filebrowser_users.age;
+    owner = "caddy";
+    group = "caddy";
+    mode = "0400";
+  };
 }
