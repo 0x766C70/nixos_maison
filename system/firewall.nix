@@ -16,6 +16,7 @@ let
   # Ports accessible only via Local (eno1)
   localPorts = [
     445 # Samba
+    8096 # Jellyfin 4 switch
   ];
   
   # Ports accessible only via Tailscale (tailscale0)

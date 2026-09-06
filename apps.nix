@@ -69,6 +69,8 @@
     nfs-utils
     pciutils
     usbutils
+    bluez
+    bluez-tools
 
     # Runtime helpers used by Immich (metadata extraction, transcoding, preview generation).
     exiftool    # EXIF metadata extraction for photo indexing.
