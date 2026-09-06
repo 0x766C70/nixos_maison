@@ -33,6 +33,7 @@ in
       ./services/immich.nix
       ./services/ntfy.nix
       ./services/miniflux.nix
+      ./services/filebrowser.nix
     ];
 
   # Bootloader.
