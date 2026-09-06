@@ -12,6 +12,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 - Calendar and contacts sync with Radicale
 - Mosquitto MQTT with Meshtastic bridges
 - Push notifications with ntfy (self-hosted, auth-gated)
+- Read-only direct media sharing with File Browser behind Caddy basic auth
 - Prometheus node monitoring with Grafana Cloud remote write
 - Local and remote backup timers with email failure notifications
 - Samba file sharing, OpenVPN, Tailscale, and Incus
@@ -30,6 +31,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 ├── apps.nix
 ├── services/
 │   ├── immich.nix
+│   ├── filebrowser.nix
 │   ├── mqtt.nix
 │   ├── ntfy.nix
 │   ├── radicale.nix
@@ -63,6 +65,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 - Public interfaces: SSH (`1337`) only
 - OpenVPN only: Caddy (`80`, `443`), Mosquitto (`1883`), Transmission peer traffic (`51413`)
 - Tailscale only: Immich (`2283`), ntfy (`2586`), Seerr (`5055`), Radicale (`5232`), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`)
+- File Browser runs on localhost (`127.0.0.1:8097`) and is exposed only through Caddy (`80/443` on `tun0`)
 
 That split is deliberate. Exposing everything to the open internet would be a bit too Death Star exhaust port for my taste.
 
@@ -109,6 +112,7 @@ Current encrypted secrets cover:
 - cross-seed settings
 - Radicale htpasswd users
 - Syncthing GUI credentials
+- Caddy basic-auth users for File Browser
 
 ## Reverse-proxied endpoints
 
@@ -117,6 +121,7 @@ Caddy currently handles:
 - `start.766c70.com` → static start page
 - `ntfy.766c70.com` → ntfy push notification service (auth-gated, `127.0.0.1:2586`)
 - `radicale.766c70.com` → Radicale calendar/contact sync service (host Tailscale address on `5232`)
+- `share.766c70.com` → File Browser read-only sharing UI (`127.0.0.1:8097`, Caddy basic-auth protected)
 
 ## Operational notes
 
@@ -139,6 +144,7 @@ Caddy currently handles:
 - Several media services bind `/mnt/media/` into their service sandboxes
 - Immich stores data under `/mnt/pictures/` — `exiftool`, `ffmpeg`, and `imagemagick` are installed globally as system packages to support its metadata extraction, video transcoding, and preview generation pipelines
 - Syncthing uses `/mnt/data/` as its data directory and syncs the `Documents` and `Documents_mifa` folders across three peers: `maison`, `pixel`, and `laptop`
+- File Browser serves `/mnt/data/` for share links and is bound read-only by systemd
 
 ### Security
 
