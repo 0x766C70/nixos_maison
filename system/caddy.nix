@@ -16,6 +16,7 @@ let
   rss_port = "8080";
   share_fqdn = "share.766c70.com";
   share_port = "8097";
+  share_users_path = "/run/caddy/caddy_filebrowser_users";
   local_ip = "127.0.0.1";
   azul_ip = "192.168.2.17";
 in
@@ -135,7 +136,7 @@ in
       }
 
       basicauth {
-        import ${config.age.secrets.caddy_filebrowser_users.path}
+        import ${share_users_path}
       }
 
       reverse_proxy http://${local_ip}:${share_port}
@@ -148,4 +149,30 @@ in
       }
     '';
   };
+
+  systemd.services.caddy.preStart = ''
+    umask 0077
+    tmp_file="$(mktemp)"
+    awk '
+      /^[[:space:]]*($|#)/ { next }
+      {
+        if (index($0, ":") > 0) {
+          user = $0
+          pass = $0
+          sub(/:.*/, "", user)
+          sub(/^[^:]*:/, "", pass)
+        } else {
+          user = $1
+          pass = $2
+        }
+        if (user == "" || pass == "") {
+          printf "Invalid basic auth entry in %s: %s\n", FILENAME, $0 > "/dev/stderr"
+          exit 1
+        }
+        printf "%s %s\n", user, pass
+      }
+    ' ${config.age.secrets.caddy_filebrowser_users.path} > "$tmp_file"
+    install -o caddy -g caddy -m 0400 "$tmp_file" ${share_users_path}
+    rm -f "$tmp_file"
+  '';
 }
