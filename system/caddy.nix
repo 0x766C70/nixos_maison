@@ -4,6 +4,8 @@ let
   start_folder = "/var/www/Minimal-Startpage";
   azul_fqdn = "azul.766c70.com";
   azul_port = "8123";
+  maison_fqdn = "maison.766c70.com";
+  maison_port = "8123";
   ntfy_fqdn = "ntfy.766c70.com";
   ntfy_port = "2586";
   pictures_fqdn = "pictures.766c70.com";
@@ -56,6 +58,21 @@ in
       }
 
       reverse_proxy http://${azul_ip}:${azul_port}
+
+      header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+      }
+    '';
+    virtualHosts.${maison_fqdn}.extraConfig = ''
+      log {
+        output stdout
+        format json
+      }
+
+      reverse_proxy http://${local_ip}:${maison_port}
 
       header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"

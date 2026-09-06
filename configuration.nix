@@ -24,7 +24,8 @@ in
       ./system/fail2ban.nix
       ./system/samba.nix
       ./system/scan.nix
-      # service apps configuration
+      # service apps configuratioi
+      ./services/ha.nix
       ./services/syncthing.nix
       ./services/servarr.nix
       ./services/mqtt.nix
