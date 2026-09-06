@@ -134,10 +134,6 @@ in
         format json
       }
 
-      basicauth {
-        import ${config.age.secrets.caddy_filebrowser_users.path}
-      }
-
       reverse_proxy http://${local_ip}:${share_port}
 
       header {

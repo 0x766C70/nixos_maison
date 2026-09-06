@@ -19,6 +19,12 @@
       "xiaomi_miio"
       "sonos"
       "ntfy"
+      "brother"
+      "immich"
+      "sonarr"
+      "radarr"
+      "lidarr"
+      "nintendo_parental_controls"
     ];
     customComponents = with pkgs.home-assistant-custom-components; [
       frigate
