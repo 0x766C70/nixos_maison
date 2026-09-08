@@ -6,11 +6,15 @@ let
   ];
 
   # Ports accessible only via OpenVPN tunnel (tun0)
-  vpnPorts = [
+  vpnTCPPorts = [
     80 # Caddy HTTP
     443 # Caddy HTTPS
     1883 # Mosquitto
     51413 # Transmission
+    64738 # Murmur
+  ];
+  vpnUDPPorts = [
+    64738 # Murmur
   ];
 
   # Ports accessible only via Local (eno1)
@@ -49,8 +53,8 @@ in
     checkReversePath = "loose";
     allowedTCPPorts = publicTCPPorts;
     interfaces."tun0" = {
-      allowedTCPPorts = vpnPorts;
-      allowedUDPPorts = vpnPorts;
+      allowedTCPPorts = vpnTCPPorts;
+      allowedUDPPorts = vpnUDPPorts;
     };
     interfaces."tailscale0" = {
       allowedTCPPorts = tailscaleTCPPorts;
