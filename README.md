@@ -11,6 +11,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 - File sync with Syncthing (maison, pixel, laptop)
 - Calendar and contacts sync with Radicale
 - Mosquitto MQTT with Meshtastic bridges
+- Murmur voice server
 - Push notifications with ntfy (self-hosted, auth-gated)
 - Read-only direct media sharing with File Browser behind Caddy basic auth
 - Prometheus node monitoring with Grafana Cloud remote write
@@ -33,6 +34,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 │   ├── immich.nix
 │   ├── filebrowser.nix
 │   ├── mqtt.nix
+│   ├── murmur.nix
 │   ├── ntfy.nix
 │   ├── radicale.nix
 │   ├── servarr.nix
@@ -64,7 +66,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 
 - Public interfaces: SSH (`1337`) only
 - OpenVPN only: Caddy (`80`, `443`), Mosquitto (`1883`), Transmission peer traffic (`51413`)
-- Tailscale only: Immich (`2283`), ntfy (`2586`), Seerr (`5055`), Radicale (`5232`), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`)
+- Tailscale only: Immich (`2283`), ntfy (`2586`), Seerr (`5055`), Radicale (`5232`), Murmur (`64738` TCP/UDP), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`)
 - File Browser runs on localhost (`127.0.0.1:8097`) and is exposed only through Caddy (`80/443` on `tun0`)
 
 That split is deliberate. Exposing everything to the open internet would be a bit too Death Star exhaust port for my taste.
@@ -145,6 +147,10 @@ Caddy currently handles:
 - Immich stores data under `/mnt/pictures/` — `exiftool`, `ffmpeg`, and `imagemagick` are installed globally as system packages to support its metadata extraction, video transcoding, and preview generation pipelines
 - Syncthing uses `/mnt/data/` as its data directory and syncs the `Documents` and `Documents_mifa` folders across three peers: `maison`, `pixel`, and `laptop`
 - File Browser serves `/mnt/data/` for share links and is bound read-only by systemd
+
+### Voice chat
+
+- Murmur (Mumble server) is enabled with default service settings and is reachable only on Tailscale (`64738` TCP/UDP)
 
 ### Security
 
