@@ -34,6 +34,7 @@ in
       ./services/ntfy.nix
       ./services/miniflux.nix
       ./services/filebrowser.nix
+      ./services/murmur.nix
     ];
 
   # Bootloader.
