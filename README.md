@@ -99,7 +99,7 @@ Edit a secret to produce htaccess
 
 ```bash
 nix-shell -p python3 python3Packages.bcrypt --run   "python3 -c \"import bcrypt; print('vlp:' + bcrypt.hashpw(b'vlp123', bcrypt.gensalt(12)).decode())\""
-echo -n "vlp:hash_with_\_before_$" | agenix -e secrets/<name>.age
+echo -n "hash_with_\_before_$" | agenix -e secrets/<name>.age
 ```
 
 Current encrypted secrets cover:
