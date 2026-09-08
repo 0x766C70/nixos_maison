@@ -26,6 +26,7 @@ let
     2586 # ntfy
     5055 # Seerr
     5232 # radicale
+    64738 # Murmur
     7878 # Radarr
     8085 # SABnzbd
     8096 # Jellyfin
@@ -34,6 +35,10 @@ let
     9091 # Transmission
     9696 # Prowlarr
     8384 # Syncthing
+  ];
+
+  tailscaleUDPPorts = [
+    64738 # Murmur
   ];
 in
 {
@@ -47,7 +52,10 @@ in
       allowedTCPPorts = vpnPorts;
       allowedUDPPorts = vpnPorts;
     };
-    interfaces."tailscale0".allowedTCPPorts = tailscaleTCPPorts;
+    interfaces."tailscale0" = {
+      allowedTCPPorts = tailscaleTCPPorts;
+      allowedUDPPorts = tailscaleUDPPorts;
+    };
     interfaces."eno1".allowedTCPPorts = localPorts;
   };
 }
