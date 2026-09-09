@@ -4,6 +4,10 @@ let
   publicTCPPorts = [
     1337 # SSH
   ];
+  # Ports exposed on all interfaces
+  publicUDPPorts = [
+    64738 # Murmur
+  ];
 
   # Ports accessible only via OpenVPN tunnel (tun0)
   vpnTCPPorts = [
@@ -52,6 +56,7 @@ in
     # Required for correct routing of VPN (OpenVPN/Tailscale) traffic with nftables
     checkReversePath = "loose";
     allowedTCPPorts = publicTCPPorts;
+    allowedUDPPorts = publicUDPPorts;
     interfaces."tun0" = {
       allowedTCPPorts = vpnTCPPorts;
       allowedUDPPorts = vpnUDPPorts;
