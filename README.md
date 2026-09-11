@@ -126,7 +126,7 @@ Caddy currently handles:
 - `start.766c70.com` → static start page
 - `ntfy.766c70.com` → ntfy push notification service (auth-gated, `127.0.0.1:2586`)
 - `pad.766c70.com` → HedgeDoc collaborative Markdown editor (`127.0.0.1:3000` behind the VPN-only Caddy listener on `tun0`; the hostname is only reachable through that VPN path)
-- `dav.766c70.com` → Radicale calendar/contact sync service (host Tailscale address on `5232`)
+- `dav.766c70.com` → Radicale calendar/contact sync service (reverse proxied by Caddy to the service on port `5232`)
 - `share.766c70.com` → File Browser read-only sharing UI (`127.0.0.1:8097`, Caddy basic-auth protected)
 
 ## Operational notes
