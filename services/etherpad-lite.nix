@@ -46,7 +46,7 @@ in
       Group = "etherpad-lite";
       StateDirectory = "etherpad-lite";
       WorkingDirectory = "/var/lib/etherpad-lite";
-      ExecStart = "${pkgs.nodejs}/bin/node --require tsx/cjs /var/lib/etherpad-lite/node_modules/ep_etherpad-lite/node/server.ts --settings /var/lib/etherpad-lite/settings.json";
+      ExecStart = "${pkgs.etherpad-lite}/bin/etherpad-lite --settings /var/lib/etherpad-lite/settings.json";
       Environment = [ "NODE_ENV=production" ];
       Restart = "on-failure";
       RestartSec = "5s";
