@@ -50,11 +50,11 @@ in
 
     preStart = ''
       export ETHERPAD_SETTINGS_JSON=${lib.escapeShellArg (builtins.toJSON settings)}
-      ${pkgs.python3}/bin/python3 ${prepareSettingsScript} "$STATE_DIRECTORY"
+      ${pkgs.python3}/bin/python3 ${prepareSettingsScript} "/var/lib/etherpad-lite"
     '';
     script = ''
-      cd "$STATE_DIRECTORY"
-      exec ${pkgs.etherpad-lite}/bin/etherpad-lite --settings "$STATE_DIRECTORY/nixos-settings.json"
+      cd "/var/lib/etherpad-lite"
+      exec ${pkgs.etherpad-lite}/bin/etherpad-lite --settings "/var/lib/etherpad-lite/nixos-settings.json"
     '';
 
     serviceConfig = {
