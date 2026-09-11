@@ -36,7 +36,7 @@ in
       User = "etherpad-lite";
       Group = "etherpad-lite";
       StateDirectory = "etherpad-lite";
-      WorkingDirectory = "/var/lib/etherpad-lite";
+      WorkingDirectory = "${pkgs.etherpad-lite}/lib/etherpad-lite";
       ExecStart = "${pkgs.etherpad-lite}/bin/etherpad-lite --settings %S/etherpad-lite/settings.json";
       Environment = [ "NODE_ENV=production" ];
       Restart = "on-failure";
