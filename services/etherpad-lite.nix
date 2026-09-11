@@ -26,16 +26,6 @@ in
     after = [ "network-online.target" ];
 
     preStart = ''
-      if [ ! -d "$STATE_DIRECTORY/node_modules" ]; then
-        cp -R --no-preserve=mode,ownership \
-          ${pkgs.etherpad-lite}/lib/etherpad-lite/node_modules \
-          ${pkgs.etherpad-lite}/lib/etherpad-lite/ui \
-          ${pkgs.etherpad-lite}/lib/etherpad-lite/src \
-          ${pkgs.etherpad-lite}/lib/etherpad-lite/doc \
-          ${pkgs.etherpad-lite}/lib/etherpad-lite/admin \
-          "$STATE_DIRECTORY/"
-      fi
-
       printf '%s\n' '${builtins.toJSON settings}' > "$STATE_DIRECTORY/settings.json"
     '';
 
@@ -45,11 +35,8 @@ in
       Group = "etherpad-lite";
       StateDirectory = "etherpad-lite";
       WorkingDirectory = "/var/lib/etherpad-lite";
-      ExecStart = "${pkgs.nodejs}/bin/node --require ./node_modules/tsx/cjs ./node_modules/ep_etherpad-lite/node/server.ts --settings ./settings.json";
-      Environment = [
-        "NODE_ENV=production"
-        "NODE_PATH=/var/lib/etherpad-lite/node_modules:/var/lib/etherpad-lite/node_modules/ep_etherpad-lite/node_modules"
-      ];
+      ExecStart = "${pkgs.etherpad-lite}/bin/etherpad-lite --settings /var/lib/etherpad-lite/settings.json";
+      Environment = [ "NODE_ENV=production" ];
       Restart = "on-failure";
       RestartSec = "5s";
     };
