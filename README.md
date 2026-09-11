@@ -34,6 +34,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 ├── services/
 │   ├── immich.nix
 │   ├── filebrowser.nix
+│   ├── hedgedoc.nix
 │   ├── mqtt.nix
 │   ├── murmur.nix
 │   ├── ntfy.nix
