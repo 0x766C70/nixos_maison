@@ -121,7 +121,7 @@ in
       }
 
       basic_auth {
-        ami {file.${config.age.secrets.web_guest.path}}
+        ami {file.${config.age.secrets.webguest.path}}
       }
 	
       reverse_proxy http://127.0.0.1:3000 {
