@@ -6,7 +6,7 @@ let
     trustProxy = true;
     dbType = "sqlite";
     dbSettings = {
-      filename = "\${STATE_DIRECTORY}/db.sqlite";
+      filename = "/var/lib/etherpad-lite/db.sqlite";
     };
   };
 in
@@ -25,7 +25,17 @@ in
     after = [ "network.target" ];
 
     preStart = ''
-      cat > "$RUNTIME_DIRECTORY/settings.json" <<EOF
+      if [ ! -d "$STATE_DIRECTORY/node_modules" ]; then
+        cp -R --no-preserve=mode,ownership \
+          ${pkgs.etherpad-lite}/lib/etherpad-lite/node_modules \
+          ${pkgs.etherpad-lite}/lib/etherpad-lite/ui \
+          ${pkgs.etherpad-lite}/lib/etherpad-lite/src \
+          ${pkgs.etherpad-lite}/lib/etherpad-lite/doc \
+          ${pkgs.etherpad-lite}/lib/etherpad-lite/admin \
+          "$STATE_DIRECTORY/"
+      fi
+
+      cat > "$STATE_DIRECTORY/settings.json" <<EOF
       ${builtins.toJSON settings}
       EOF
     '';
@@ -35,9 +45,9 @@ in
       User = "etherpad-lite";
       Group = "etherpad-lite";
       StateDirectory = "etherpad-lite";
-      RuntimeDirectory = "etherpad-lite";
-      WorkingDirectory = "${pkgs.etherpad-lite}/lib/etherpad-lite";
-      ExecStart = "${pkgs.etherpad-lite}/bin/etherpad-lite --settings %t/etherpad-lite/settings.json";
+      WorkingDirectory = "/var/lib/etherpad-lite";
+      ExecStart = "${pkgs.nodejs}/bin/node --require tsx/cjs /var/lib/etherpad-lite/node_modules/ep_etherpad-lite/node/server.ts --settings /var/lib/etherpad-lite/settings.json";
+      Environment = [ "NODE_ENV=production" ];
       Restart = "on-failure";
       RestartSec = "5s";
     };
