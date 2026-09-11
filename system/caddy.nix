@@ -120,7 +120,12 @@ in
         format json
       }
 
-      reverse_proxy http://127.0.0.1:3000
+      reverse_proxy http://127.0.0.1:3000 {
+        header_up Host {host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Host {host}
+        header_up X-Forwarded-Proto {scheme}
+      }
 
       header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
