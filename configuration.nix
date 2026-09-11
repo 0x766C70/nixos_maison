@@ -34,7 +34,7 @@ in
       ./services/ntfy.nix
       ./services/miniflux.nix
       ./services/filebrowser.nix
-      ./services/hedgedoc.nix
+      ./services/etherpad-lite.nix
       ./services/murmur.nix
     ];
 
