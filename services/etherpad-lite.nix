@@ -44,7 +44,7 @@ settings["sessionKey"] = session_key or secrets.token_hex(32); settings_path.wri
       User = "etherpad-lite";
       Group = "etherpad-lite";
       StateDirectory = "etherpad-lite";
-      Environment = [ "NODE_ENV=production" ];
+      Environment = "NODE_ENV=production";
       Restart = "on-failure";
       RestartSec = "5s";
     };
