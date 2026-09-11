@@ -16,6 +16,5 @@ in
   "radicale_users.age".publicKeys = [ user1 ];
   "miniflux_admin.age".publicKeys = [ user1 ];
   "syncthing.age".publicKeys = [ user1 ];
-  "filebrowser.age".publicKeys = [ user1 ];
   "webguest.age".publicKeys = [ user1 ];
 }
