@@ -9,7 +9,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 - Media automation and streaming: Jellyfin, Transmission, SABnzbd, Prowlarr, Radarr, Sonarr, Lidarr, Seerr, and cross-seed
 - Photo management with Immich
 - File sync with Syncthing (maison, pixel, laptop)
-- Calendar and contacts sync with Radicale
+- Calendar and contacts sync with Radicale (`dav.766c70.com`)
 - Collaborative Markdown editing with HedgeDoc
 - Mosquitto MQTT with Meshtastic bridges
 - Murmur voice server
@@ -68,7 +68,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 
 - Public interfaces: SSH (`1337`) only
 - OpenVPN only: Caddy (`80`, `443`), Mosquitto (`1883`), Transmission peer traffic (`51413`)
-- Tailscale only: Immich (`2283`), ntfy (`2586`), Seerr (`5055`), Radicale (`5232`), Murmur (`64738` TCP/UDP), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`)
+- Tailscale only: Immich (`2283`), ntfy (`2586`), Seerr (`5055`), Radicale (`5232`, also reverse proxied as `dav.766c70.com`), Murmur (`64738` TCP/UDP), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`)
 - HedgeDoc runs on localhost (`127.0.0.1:3000`) and is exposed through Caddy (`80/443` on `tun0`)
 - File Browser runs on localhost (`127.0.0.1:8097`) and is exposed only through Caddy (`80/443` on `tun0`)
 
