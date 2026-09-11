@@ -30,6 +30,9 @@ in
         | ${pkgs.gnused}/bin/sed "s#__STATE_DIRECTORY__#$STATE_DIRECTORY#g" \
         > "$STATE_DIRECTORY/settings.json"
     '';
+    script = ''
+      exec ${pkgs.etherpad-lite}/bin/etherpad-lite --settings "$STATE_DIRECTORY/settings.json"
+    '';
 
     serviceConfig = {
       Type = "simple";
@@ -37,7 +40,6 @@ in
       Group = "etherpad-lite";
       StateDirectory = "etherpad-lite";
       WorkingDirectory = "${pkgs.etherpad-lite}/lib/etherpad-lite";
-      ExecStart = "${pkgs.etherpad-lite}/bin/etherpad-lite --settings %S/etherpad-lite/settings.json";
       Environment = [ "NODE_ENV=production" ];
       Restart = "on-failure";
       RestartSec = "5s";
