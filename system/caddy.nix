@@ -1,4 +1,4 @@
-{ config, tailscaleIP, ... }:
+{ config, ... }:
 let
   start_fqdn = "start.766c70.com";
   start_folder = "/var/www/Minimal-Startpage";
@@ -121,7 +121,7 @@ in
         format json
       }
 
-      reverse_proxy http://${tailscaleIP}:${pad_port}
+      reverse_proxy http://${local_ip}:${pad_port}
 
       header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
