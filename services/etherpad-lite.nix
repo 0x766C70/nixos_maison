@@ -37,7 +37,7 @@ in
       User = "etherpad-lite";
       Group = "etherpad-lite";
       StateDirectory = "etherpad-lite";
-      WorkingDirectory = "/var/lib/etherpad-lite";
+      WorkingDirectory = "%S/etherpad-lite";
       Environment = [ "NODE_ENV=production" ];
       Restart = "on-failure";
       RestartSec = "5s";
