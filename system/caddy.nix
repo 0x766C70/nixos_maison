@@ -11,6 +11,7 @@ let
   pictures_fqdn = "pictures.766c70.com";
   pictures_port = "2283";
   pad_fqdn = "pad.766c70.com";
+  pad_port = "3000";
   radicale_fqdn = "dav.766c70.com";
   radicale_port = "5232";
   rss_fqdn = "rss.766c70.com";
@@ -122,9 +123,9 @@ in
 
       basic_auth {
         ami {file.${config.age.secrets.webguest.path}}
-      }
-	
-      reverse_proxy http://127.0.0.1:3000 {
+      }	
+      
+      reverse_proxy http://${local_ip}:${pad_port}
         header_up Host {host}
         header_up X-Forwarded-For {remote_host}
         header_up X-Forwarded-Host {host}
@@ -160,7 +161,7 @@ in
       }
 
       basic_auth {
-        share {file.${config.age.secrets.filebrowser.path}}
+        share {file.${config.age.secrets.webguest.path}}
       }	
 
       reverse_proxy http://${local_ip}:${share_port}
