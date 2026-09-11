@@ -9,6 +9,28 @@ let
       filename = "__STATE_DIRECTORY__/db.sqlite";
     };
   };
+  prepareSettingsScript = pkgs.writeText "prepare-etherpad-settings.py" ''
+    import json
+    import secrets
+    import sys
+    from pathlib import Path
+
+    state_dir = sys.argv[1]
+    settings = json.loads(sys.argv[2])
+    settings["dbSettings"]["filename"] = settings["dbSettings"]["filename"].replace("__STATE_DIRECTORY__", state_dir)
+
+    settings_path = Path(state_dir, "nixos-settings.json")
+    session_key = None
+    if settings_path.exists():
+      try:
+        session_key = json.loads(settings_path.read_text(encoding="utf-8")).get("sessionKey")
+      except Exception:
+        session_key = None
+
+    settings["sessionKey"] = session_key or secrets.token_hex(32)
+    settings_path.write_text(json.dumps(settings), encoding="utf-8")
+    settings_path.chmod(0o600)
+  '';
 in
 {
   users.groups.etherpad-lite = { };
@@ -26,7 +48,7 @@ in
     after = [ "network-online.target" ];
 
     preStart = ''
-      ${pkgs.python3}/bin/python3 -c 'import json, os, secrets, sys; from pathlib import Path; settings = json.loads(sys.argv[1]); state_dir = os.environ["STATE_DIRECTORY"]; settings["dbSettings"]["filename"] = settings["dbSettings"]["filename"].replace("__STATE_DIRECTORY__", state_dir); settings_path = Path(state_dir, "nixos-settings.json"); session_key = (json.loads(settings_path.read_text(encoding="utf-8")).get("sessionKey") if settings_path.exists() else None); settings["sessionKey"] = session_key or secrets.token_hex(32); settings_path.write_text(json.dumps(settings), encoding="utf-8")' ${lib.escapeShellArg (builtins.toJSON settings)}
+      ${pkgs.python3}/bin/python3 ${prepareSettingsScript} "$STATE_DIRECTORY" ${lib.escapeShellArg (builtins.toJSON settings)}
     '';
     script = ''
       cd "$STATE_DIRECTORY"
