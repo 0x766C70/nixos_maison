@@ -28,6 +28,7 @@ let
     445  # Samba
     2283 # immich
     2586 # ntfy
+    3000 # HedgeDoc
     5055 # Seerr
     5232 # radicale
     64738 # Murmur
