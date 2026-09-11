@@ -36,9 +36,7 @@ in
           "$STATE_DIRECTORY/"
       fi
 
-      cat > "$STATE_DIRECTORY/settings.json" <<EOF
-      ${builtins.toJSON settings}
-      EOF
+      printf '%s\n' '${builtins.toJSON settings}' > "$STATE_DIRECTORY/settings.json"
     '';
 
     serviceConfig = {
