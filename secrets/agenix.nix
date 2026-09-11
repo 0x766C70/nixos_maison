@@ -76,4 +76,10 @@
     group = "caddy";
     mode = "0400";
   };
+  age.secrets.web_guest = {
+    file = ./web_guest.age;
+    owner = "caddy";
+    group = "caddy";
+    mode = "0400";
+  };
 }

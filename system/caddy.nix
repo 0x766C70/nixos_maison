@@ -120,6 +120,10 @@ in
         format json
       }
 
+      basic_auth {
+        ami {file.${config.age.secrets.web_guest.path}}
+      }
+	
       reverse_proxy http://127.0.0.1:3000 {
         header_up Host {host}
         header_up X-Forwarded-For {remote_host}
