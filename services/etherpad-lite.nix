@@ -22,7 +22,8 @@ in
   systemd.services.etherpad-lite = {
     description = "Etherpad Lite collaborative editor";
     wantedBy = [ "multi-user.target" ];
-    after = [ "network.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
 
     preStart = ''
       if [ ! -d "$STATE_DIRECTORY/node_modules" ]; then
