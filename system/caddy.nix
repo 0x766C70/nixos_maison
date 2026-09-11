@@ -11,7 +11,6 @@ let
   pictures_fqdn = "pictures.766c70.com";
   pictures_port = "2283";
   pad_fqdn = "pad.766c70.com";
-  pad_port = "3000";
   radicale_fqdn = "dav.766c70.com";
   radicale_port = "5232";
   rss_fqdn = "rss.766c70.com";
@@ -121,7 +120,7 @@ in
         format json
       }
 
-      reverse_proxy http://${local_ip}:${pad_port}
+      reverse_proxy http://127.0.0.1:3000
 
       header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
