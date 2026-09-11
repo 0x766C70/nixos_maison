@@ -26,7 +26,13 @@ in
     after = [ "network-online.target" ];
 
     preStart = ''
-      ${pkgs.python3}/bin/python -c 'import json, os, sys; from pathlib import Path; settings = json.loads(sys.argv[1]); state_dir = os.environ["STATE_DIRECTORY"]; settings["dbSettings"]["filename"] = settings["dbSettings"]["filename"].replace("__STATE_DIRECTORY__", state_dir); Path(state_dir, "settings.json").write_text(json.dumps(settings), encoding="utf-8")' ${lib.escapeShellArg (builtins.toJSON settings)}
+      ${pkgs.python3}/bin/python -c 'import json, os, secrets, sys; from pathlib import Path; settings = json.loads(sys.argv[1]); state_dir = os.environ["STATE_DIRECTORY"]; settings["dbSettings"]["filename"] = settings["dbSettings"]["filename"].replace("__STATE_DIRECTORY__", state_dir); settings_path = Path(state_dir, "settings.json"); session_key = None; 
+if settings_path.exists():
+    try:
+        session_key = json.loads(settings_path.read_text(encoding="utf-8")).get("sessionKey")
+    except Exception:
+        session_key = None
+settings["sessionKey"] = session_key or secrets.token_hex(32); settings_path.write_text(json.dumps(settings), encoding="utf-8")' ${lib.escapeShellArg (builtins.toJSON settings)}
     '';
     script = ''
       cd "$STATE_DIRECTORY"
