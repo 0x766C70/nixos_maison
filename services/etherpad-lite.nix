@@ -5,6 +5,9 @@ let
     port = 3000;
     trustProxy = true;
     dbType = "sqlite";
+    dbSettings = {
+      filename = "__STATE_DIRECTORY__/db.sqlite";
+    };
   };
 in
 {
@@ -23,7 +26,7 @@ in
     after = [ "network-online.target" ];
 
     preStart = ''
-      ${pkgs.python3}/bin/python -c 'import json, os, sys; from pathlib import Path; settings = json.loads(sys.argv[1]); state_dir = os.environ["STATE_DIRECTORY"]; settings["dbSettings"] = {"filename": f"{state_dir}/db.sqlite"}; Path(state_dir, "settings.json").write_text(json.dumps(settings), encoding="utf-8")' ${lib.escapeShellArg (builtins.toJSON settings)}
+      ${pkgs.python3}/bin/python -c 'import json, os, sys; from pathlib import Path; settings = json.loads(sys.argv[1]); state_dir = os.environ["STATE_DIRECTORY"]; settings["dbSettings"]["filename"] = settings["dbSettings"]["filename"].replace("__STATE_DIRECTORY__", state_dir); Path(state_dir, "settings.json").write_text(json.dumps(settings), encoding="utf-8")' ${lib.escapeShellArg (builtins.toJSON settings)}
     '';
     script = ''
       exec ${pkgs.etherpad-lite}/bin/etherpad-lite --settings "$STATE_DIRECTORY/settings.json"
