@@ -1,0 +1,70 @@
+{ pkgs, lib, ... }:
+let
+  settings = {
+    ip = "127.0.0.1";
+    port = 3000;
+    trustProxy = true;
+    dbType = "sqlite";
+    dbSettings = {
+      filename = "__STATE_DIRECTORY__/db.sqlite";
+    };
+  };
+  prepareSettingsScript = pkgs.writeText "prepare-etherpad-settings.py" ''
+    import json
+    import os
+    import secrets
+    import sys
+    from pathlib import Path
+
+    state_dir = sys.argv[1]
+    settings = json.loads(os.environ["ETHERPAD_SETTINGS_JSON"])
+    settings["dbSettings"]["filename"] = settings["dbSettings"]["filename"].replace("__STATE_DIRECTORY__", state_dir)
+
+    settings_path = Path(state_dir, "nixos-settings.json")
+    session_key = None
+    if settings_path.exists():
+      try:
+        session_key = json.loads(settings_path.read_text(encoding="utf-8")).get("sessionKey")
+      except Exception:
+        session_key = None
+
+    settings["sessionKey"] = session_key or secrets.token_hex(32)
+    settings_path.write_text(json.dumps(settings), encoding="utf-8")
+    settings_path.chmod(0o600)
+  '';
+in
+{
+  users.groups.etherpad-lite = { };
+  users.users.etherpad-lite = {
+    isSystemUser = true;
+    group = "etherpad-lite";
+    home = "/var/lib/etherpad-lite";
+    createHome = true;
+  };
+
+  systemd.services.etherpad-lite = {
+    description = "Etherpad Lite collaborative editor";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+
+    preStart = ''
+      export ETHERPAD_SETTINGS_JSON=${lib.escapeShellArg (builtins.toJSON settings)}
+      ${pkgs.python3}/bin/python3 ${prepareSettingsScript} "/var/lib/etherpad-lite"
+    '';
+    script = ''
+      cd "/var/lib/etherpad-lite"
+      exec ${pkgs.etherpad-lite}/bin/etherpad-lite --settings "/var/lib/etherpad-lite/nixos-settings.json"
+    '';
+
+    serviceConfig = {
+      Type = "simple";
+      User = "etherpad-lite";
+      Group = "etherpad-lite";
+      StateDirectory = "etherpad-lite";
+      Environment = "NODE_ENV=production";
+      Restart = "on-failure";
+      RestartSec = "5s";
+    };
+  };
+}
