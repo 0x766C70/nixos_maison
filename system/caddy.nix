@@ -10,6 +10,7 @@ let
   ntfy_port = "2586";
   pictures_fqdn = "pictures.766c70.com";
   pictures_port = "2283";
+  pad_fqdn = "pad.766c70.com";
   radicale_fqdn = "dav.766c70.com";
   radicale_port = "5232";
   rss_fqdn = "rss.766c70.com";
@@ -110,6 +111,26 @@ in
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
         X-Content-Type-Options "nosniff"
         X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+      }
+    '';
+    virtualHosts.${pad_fqdn}.extraConfig = ''
+      log {
+        output stdout
+        format json
+      }
+
+      reverse_proxy http://127.0.0.1:3000 {
+        header_up Host {host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Host {host}
+        header_up X-Forwarded-Proto {scheme}
+      }
+
+      header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
         Referrer-Policy "strict-origin-when-cross-origin"
       }
     '';
