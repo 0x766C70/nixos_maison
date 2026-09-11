@@ -45,8 +45,11 @@ in
       Group = "etherpad-lite";
       StateDirectory = "etherpad-lite";
       WorkingDirectory = "/var/lib/etherpad-lite";
-      ExecStart = "${pkgs.etherpad-lite}/bin/etherpad-lite --settings /var/lib/etherpad-lite/settings.json";
-      Environment = [ "NODE_ENV=production" ];
+      ExecStart = "${pkgs.nodejs}/bin/node --require ./node_modules/tsx/cjs ./node_modules/ep_etherpad-lite/node/server.ts --settings ./settings.json";
+      Environment = [
+        "NODE_ENV=production"
+        "NODE_PATH=/var/lib/etherpad-lite/node_modules:/var/lib/etherpad-lite/node_modules/ep_etherpad-lite/node_modules"
+      ];
       Restart = "on-failure";
       RestartSec = "5s";
     };
