@@ -4,9 +4,9 @@ let
     ip = "127.0.0.1";
     port = 3000;
     trustProxy = true;
-    dbType = "dirty";
+    dbType = "sqlite";
     dbSettings = {
-      filename = "/var/lib/etherpad-lite/dirty.db";
+      filename = "/var/lib/etherpad-lite/db.sqlite";
     };
   });
 in
@@ -28,7 +28,8 @@ in
       Type = "simple";
       User = "etherpad-lite";
       Group = "etherpad-lite";
-      WorkingDirectory = "/var/lib/etherpad-lite";
+      StateDirectory = "etherpad-lite";
+      WorkingDirectory = "${pkgs.etherpad-lite}/lib/etherpad-lite";
       ExecStart = "${pkgs.etherpad-lite}/bin/etherpad-lite --settings ${settingsFile}";
       Restart = "on-failure";
       RestartSec = "5s";
