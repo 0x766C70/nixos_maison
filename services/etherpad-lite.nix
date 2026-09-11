@@ -1,14 +1,15 @@
 { pkgs, ... }:
 let
-  settingsFile = pkgs.writeText "etherpad-lite-settings.json" (builtins.toJSON {
+  settings = {
     ip = "127.0.0.1";
     port = 3000;
     trustProxy = true;
     dbType = "sqlite";
     dbSettings = {
-      filename = "/var/lib/etherpad-lite/db.sqlite";
+      filename = "$STATE_DIRECTORY/db.sqlite";
     };
-  });
+  };
+  settingsFile = pkgs.writeText "etherpad-lite-settings.json" (builtins.toJSON settings);
 in
 {
   users.groups.etherpad-lite = { };
