@@ -4,7 +4,7 @@
     enable = true;
     settings = {
       domain = "pad.766c70.com";
-      host = "0.0.0.0";
+      host = tailscaleIP;
       port = 3000;
       protocolUseSSL = true;
       allowOrigin = [
