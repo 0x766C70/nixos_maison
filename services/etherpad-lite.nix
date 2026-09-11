@@ -11,12 +11,13 @@ let
   };
   prepareSettingsScript = pkgs.writeText "prepare-etherpad-settings.py" ''
     import json
+    import os
     import secrets
     import sys
     from pathlib import Path
 
     state_dir = sys.argv[1]
-    settings = json.loads(sys.argv[2])
+    settings = json.loads(os.environ["ETHERPAD_SETTINGS_JSON"])
     settings["dbSettings"]["filename"] = settings["dbSettings"]["filename"].replace("__STATE_DIRECTORY__", state_dir)
 
     settings_path = Path(state_dir, "nixos-settings.json")
@@ -48,7 +49,8 @@ in
     after = [ "network-online.target" ];
 
     preStart = ''
-      ${pkgs.python3}/bin/python3 ${prepareSettingsScript} "$STATE_DIRECTORY" ${lib.escapeShellArg (builtins.toJSON settings)}
+      export ETHERPAD_SETTINGS_JSON=${lib.escapeShellArg (builtins.toJSON settings)}
+      ${pkgs.python3}/bin/python3 ${prepareSettingsScript} "$STATE_DIRECTORY"
     '';
     script = ''
       cd "$STATE_DIRECTORY"
