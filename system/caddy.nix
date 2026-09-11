@@ -126,6 +126,8 @@ in
       }	
       
       reverse_proxy http://${local_ip}:${pad_port}
+      
+      header {
         header_up Host {host}
         header_up X-Forwarded-For {remote_host}
         header_up X-Forwarded-Host {host}

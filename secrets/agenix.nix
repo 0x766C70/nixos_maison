@@ -70,12 +70,6 @@
     group = "syncthing";
     mode = "0400";
   };
-  age.secrets.filebrowser = {
-    file = ./filebrowser.age;
-    owner = "caddy";
-    group = "caddy";
-    mode = "0400";
-  };
   age.secrets.webguest = {
     file = ./webguest.age;
     owner = "caddy";
