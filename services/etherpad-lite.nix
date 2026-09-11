@@ -6,7 +6,7 @@ let
     trustProxy = true;
     dbType = "sqlite";
     dbSettings = {
-      filename = "/var/lib/etherpad-lite/db.sqlite";
+      filename = "__STATE_DIRECTORY__/db.sqlite";
     };
   };
 in
@@ -26,7 +26,9 @@ in
     after = [ "network-online.target" ];
 
     preStart = ''
-      printf '%s\n' '${builtins.toJSON settings}' > "$STATE_DIRECTORY/settings.json"
+      printf '%s\n' '${builtins.toJSON settings}' \
+        | ${pkgs.gnused}/bin/sed "s#__STATE_DIRECTORY__#$STATE_DIRECTORY#g" \
+        > "$STATE_DIRECTORY/settings.json"
     '';
 
     serviceConfig = {
@@ -35,7 +37,7 @@ in
       Group = "etherpad-lite";
       StateDirectory = "etherpad-lite";
       WorkingDirectory = "/var/lib/etherpad-lite";
-      ExecStart = "${pkgs.etherpad-lite}/bin/etherpad-lite --settings /var/lib/etherpad-lite/settings.json";
+      ExecStart = "${pkgs.etherpad-lite}/bin/etherpad-lite --settings %S/etherpad-lite/settings.json";
       Environment = [ "NODE_ENV=production" ];
       Restart = "on-failure";
       RestartSec = "5s";
