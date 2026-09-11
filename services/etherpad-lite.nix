@@ -6,10 +6,9 @@ let
     trustProxy = true;
     dbType = "sqlite";
     dbSettings = {
-      filename = "$STATE_DIRECTORY/db.sqlite";
+      filename = "\${STATE_DIRECTORY}/db.sqlite";
     };
   };
-  settingsFile = pkgs.writeText "etherpad-lite-settings.json" (builtins.toJSON settings);
 in
 {
   users.groups.etherpad-lite = { };
@@ -25,13 +24,20 @@ in
     wantedBy = [ "multi-user.target" ];
     after = [ "network.target" ];
 
+    preStart = ''
+      cat > "$RUNTIME_DIRECTORY/settings.json" <<EOF
+      ${builtins.toJSON settings}
+      EOF
+    '';
+
     serviceConfig = {
       Type = "simple";
       User = "etherpad-lite";
       Group = "etherpad-lite";
       StateDirectory = "etherpad-lite";
+      RuntimeDirectory = "etherpad-lite";
       WorkingDirectory = "${pkgs.etherpad-lite}/lib/etherpad-lite";
-      ExecStart = "${pkgs.etherpad-lite}/bin/etherpad-lite --settings ${settingsFile}";
+      ExecStart = "${pkgs.etherpad-lite}/bin/etherpad-lite --settings %t/etherpad-lite/settings.json";
       Restart = "on-failure";
       RestartSec = "5s";
     };
