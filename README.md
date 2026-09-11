@@ -10,7 +10,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 - Photo management with Immich
 - File sync with Syncthing (maison, pixel, laptop)
 - Calendar and contacts sync with Radicale (`dav.766c70.com`)
-- Collaborative Markdown editing with HedgeDoc
+- Collaborative editing with Etherpad Lite
 - Mosquitto MQTT with Meshtastic bridges
 - Murmur voice server
 - Push notifications with ntfy (self-hosted, auth-gated)
@@ -34,7 +34,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 ├── services/
 │   ├── immich.nix
 │   ├── filebrowser.nix
-│   ├── hedgedoc.nix
+│   ├── etherpad-lite.nix
 │   ├── mqtt.nix
 │   ├── murmur.nix
 │   ├── ntfy.nix
@@ -69,7 +69,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 - Public interfaces: SSH (`1337`) only
 - OpenVPN only: Caddy (`80`, `443`), Mosquitto (`1883`), Transmission peer traffic (`51413`)
 - Tailscale only: Immich (`2283`), ntfy (`2586`), Seerr (`5055`), Radicale (`5232`, also reverse proxied as `dav.766c70.com`), Murmur (`64738` TCP/UDP), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`)
-- HedgeDoc runs on localhost (`127.0.0.1:3000`) and is exposed through Caddy (`80/443` on `tun0`)
+- Etherpad Lite runs on localhost (`127.0.0.1:3000`) and is exposed through Caddy (`80/443` on `tun0`)
 - File Browser runs on localhost (`127.0.0.1:8097`) and is exposed only through Caddy (`80/443` on `tun0`)
 
 That split is deliberate. Exposing everything to the open internet would be a bit too Death Star exhaust port for my taste.
@@ -125,7 +125,7 @@ Caddy currently handles:
 
 - `start.766c70.com` → static start page
 - `ntfy.766c70.com` → ntfy push notification service (auth-gated, `127.0.0.1:2586`)
-- `pad.766c70.com` → HedgeDoc collaborative Markdown editor (`127.0.0.1:3000` behind Caddy)
+- `pad.766c70.com` → Etherpad Lite collaborative editor (`127.0.0.1:3000` behind Caddy)
 - `dav.766c70.com` → Radicale calendar/contact sync service (reverse proxied by Caddy to the service on port `5232`)
 - `share.766c70.com` → File Browser read-only sharing UI (`127.0.0.1:8097`, Caddy basic-auth protected)
 
