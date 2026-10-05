@@ -73,8 +73,8 @@
     bluez-tools
 
     # Runtime helpers used by Immich (metadata extraction, transcoding, preview generation).
-    exiftool    # EXIF metadata extraction for photo indexing.
-    ffmpeg      # Video transcoding and thumbnail generation.
+    exiftool # EXIF metadata extraction for photo indexing.
+    ffmpeg # Video transcoding and thumbnail generation.
     imagemagick # Image processing and preview generation.
 
     # Service administration CLIs.

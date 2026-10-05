@@ -30,8 +30,7 @@
       frigate
     ];
     config = {
-      default_config = {
-      };
+      default_config = { };
       homeassistant = {
         external_url = "https://maison.766c70.com";
         internal_url = "http://192.168.1.42:8123";
