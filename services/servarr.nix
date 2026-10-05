@@ -31,7 +31,11 @@
   services.sabnzbd = {
     enable = true;
     group = "servarr";
-    settings.misc.host = "100.64.0.*";
+    settings = {
+    	misc = {
+		host = "100.64.0.*"; 
+  	};
+    };
     allowConfigWrite = true;
     openFirewall = false;
   };
@@ -126,8 +130,6 @@
     };
   };
 
-  # jellyfin-web: web front-end (not bundled by the service module).
-  # jellyfin-ffmpeg: hardware-accelerated transcoding via QSV/VA-API.
   environment.systemPackages = with pkgs; [
     jellyfin-web
     jellyfin-ffmpeg
