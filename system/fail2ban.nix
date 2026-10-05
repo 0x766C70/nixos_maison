@@ -25,7 +25,6 @@
           findtime = "10m";
         };
       };
-
       caddy-azul = {
         settings = {
           enabled = true;
@@ -37,7 +36,29 @@
           failregex = ''^.*"request":{"remote_ip":"<HOST>".*"host":"azul\.766c70\.com".*}.*"status":(401|403).*$'';
         };
       };
-      pictures = {
+      caddy-maison = {
+        settings = {
+          enabled = true;
+          backend = "systemd";
+          journalmatch = "_SYSTEMD_UNIT=caddy.service";
+          port = "http,https";
+          findtime = "10m";
+          maxretry = 5;
+          failregex = ''^.*"request":{"remote_ip":"<HOST>".*"host":"maison\.766c70\.com".*}.*"status":(401|403).*$'';
+        };
+      };
+      caddy-dav = {
+        settings = {
+          enabled = true;
+          backend = "systemd";
+          journalmatch = "_SYSTEMD_UNIT=caddy.service";
+          port = "http,https";
+          findtime = "10m";
+          maxretry = 5;
+          failregex = ''^.*"request":{"remote_ip":"<HOST>".*"host":"dav\.766c70\.com".*}.*"status":(401|403).*$'';
+        };
+      };
+      caddy-pictures = {
         settings = {
           enabled = true;
           backend = "systemd";

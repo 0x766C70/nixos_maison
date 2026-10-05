@@ -163,7 +163,7 @@ in
       }
 
       basic_auth {
-        share {file.${config.age.secrets.webguest.path}}
+        ami {file.${config.age.secrets.webguest.path}}
       }	
 
       reverse_proxy http://${local_ip}:${share_port}

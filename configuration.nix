@@ -130,7 +130,7 @@ in
     isSystemUser = true;
     extraGroups = [ "servarr" ];
   };
-  
+
   users.users.filebrowser = {
     extraGroups = [ "servarr" ];
   };

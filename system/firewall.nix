@@ -19,31 +19,28 @@ let
 
   # Ports accessible only via Local (eno1)
   localPorts = [
-    445 # Samba
-    8096 # Jellyfin 4 switch
-  ];
-  
-  # Ports accessible only via Tailscale (tailscale0)
-  tailscaleTCPPorts = [
-    445  # Samba
-    2283 # immich
-    2586 # ntfy
-    5055 # Seerr
-    5232 # radicale
-    64738 # Murmur
-    7878 # Radarr
-    8085 # SABnzbd
-    8096 # Jellyfin
-    8686 # Lidarr
-    8989 # Sonarr
-    9091 # Transmission
-    9696 # Prowlarr
-    8384 # Syncthing
+    445 # samba
+    8096 # jellyfin pour acces mipad et Switch
+    5055 # seerr pour le mipad
   ];
 
-  tailscaleUDPPorts = [
-    64738 # Murmur
+  # Ports accessible only via Tailscale (tailscale0)
+  tailscaleTCPPorts = [
+    445 # samba
+    2283 # immich
+    2586 # ntfy
+    5055 # seerr
+    5232 # radicale
+    7878 # radarr
+    8085 # SABnzbd
+    8096 # jellyfin
+    8686 # lidarr
+    8989 # sonarr
+    9091 # transmission
+    9696 # prowlarr
+    8384 # syncthing
   ];
+
 in
 {
   networking.nftables.enable = true;
@@ -58,7 +55,6 @@ in
     };
     interfaces."tailscale0" = {
       allowedTCPPorts = tailscaleTCPPorts;
-      allowedUDPPorts = tailscaleUDPPorts;
     };
     interfaces."eno1".allowedTCPPorts = localPorts;
   };
