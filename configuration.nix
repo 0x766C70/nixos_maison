@@ -24,7 +24,7 @@ in
       ./system/fail2ban.nix
       ./system/samba.nix
       ./system/scan.nix
-      # service apps configuratioi
+      # service apps configuration
       ./services/ha.nix
       ./services/syncthing.nix
       ./services/servarr.nix
@@ -54,7 +54,10 @@ in
     };
   };
 
-  hardware.sane.enable = true;
+  hardware.sane = {
+    enable = true;
+    extraBackends = [ pkgs.epkowa ];
+  };
 
   hardware.bluetooth.enable = true;
 
@@ -95,7 +98,6 @@ in
       "render"
       "immich"
     ];
-    packages = with pkgs; [ ];
     openssh.authorizedKeys.keys = [ "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMlXpy4JAK6MQ6JOz/nGRblIYU6CO1PapIgL0SsFRk1C cardno:11_514_955" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPLkYoFiIkOdrM5xyeBPXTm7rctXY6OIfj72HV0M9B3v vlp@laptop" "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKZkKbJKyVDNdbwNiVC9mb87ACxWJrm5ZxLjysdiLVEo vlp@vlaptop" ];
     linger = true;
   };
@@ -140,8 +142,6 @@ in
 
   # Flakes setup
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
-
-  hardware.sane.extraBackends = [ pkgs.epkowa ];
 
   # Service configurations
   services.openssh = {

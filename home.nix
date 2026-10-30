@@ -1,4 +1,4 @@
-{ self, config, pkgs, ... }:
+{ pkgs, ... }:
 
 {
   home.username = "vlp";
