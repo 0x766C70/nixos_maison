@@ -13,13 +13,13 @@
   systemd.services."backup-failure-notification@" = {
     description = "Send email notification on backup failure for %i";
     script = ''
-            MONITORING_EMAIL="contact@766c70.com"
-      
-            echo "Sending backup failure notification for $FAILED_SERVICE at $(date)"
-      
-            # Send email notification - don't use set -e to ensure we always attempt to send
-            if echo "Subject: Backup Failed on Maison - $FAILED_SERVICE
-      From: monitoring@fdn.fr
+      MONITORING_EMAIL="contact@766c70.com"
+
+      echo "Sending backup failure notification for $FAILED_SERVICE at $(date)"
+
+      # Send email notification - don't use set -e to ensure we always attempt to send
+      if echo "Subject: Backup Failed on Maison - $FAILED_SERVICE
+      From: monitoring@766c70.com
       To: $MONITORING_EMAIL
 
       Backup Failure Alert
@@ -32,14 +32,14 @@
       A backup job has failed. Check system logs for details:
         journalctl -u $FAILED_SERVICE -n 50
 
-      -- 
+      --
       Automated notification from NixOS Maison
       " | ${pkgs.msmtp}/bin/msmtp "$MONITORING_EMAIL" 2>&1; then
-              echo "Failure notification sent successfully to $MONITORING_EMAIL"
-            else
-              echo "ERROR: Failed to send email notification to $MONITORING_EMAIL"
-              exit 1
-            fi
+        echo "Failure notification sent successfully to $MONITORING_EMAIL"
+      else
+        echo "ERROR: Failed to send email notification to $MONITORING_EMAIL"
+        exit 1
+      fi
     '';
     serviceConfig = {
       Type = "oneshot";
@@ -58,7 +58,6 @@
     timerConfig = {
       OnCalendar = "*-*-* 4:00:00";
       Persistent = true; # Run on boot if missed
-      Unit = "backup_data.service";
     };
   };
 
@@ -66,18 +65,18 @@
     description = "Backup Syncthing HomeData to local directory";
     script = ''
       set -e  # Exit immediately on error
-      
+
       echo "Starting data backup at $(date)"
-      
+
       # Verify that /home/vlp/backup is mounted before proceeding
       if ! ${pkgs.util-linux}/bin/mountpoint -q /home/vlp/backup; then
         echo "ERROR: /home/vlp/backup is not mounted! Backup aborted to prevent writing to local storage."
         echo "Check that the luks-sdb1-unlock service succeeded: systemctl status luks-sdb1-unlock.service"
         exit 1
       fi
-      
+
       echo "/home/vlp/backup is properly mounted - proceeding with backup"
-      
+
       # Run rsync backup
       ${pkgs.rsync}/bin/rsync -a --delete \
         /mnt/pictures/ \
@@ -85,7 +84,7 @@
       ${pkgs.rsync}/bin/rsync -a --delete \
         /mnt/data/ \
         /home/vlp/backup/data/
-      
+
       echo "Fixing ownership of /home/vlp/backup/data/ to vlp:vlp"
       chown -R vlp:syncthing /home/vlp/backup/data/
       chown -R vlp:immich /home/vlp/backup/pictures_backup/
@@ -109,7 +108,6 @@
     timerConfig = {
       OnCalendar = "*-*-* 5:00:00";
       Persistent = true; # Run on boot if missed
-      Unit = "remote_backup_data.service";
     };
   };
 
@@ -157,40 +155,39 @@
     timerConfig = {
       OnCalendar = "*-*-* */2:00:00"; # Every 2 hours
       Persistent = true;
-      Unit = "my_ip.service";
     };
   };
 
   systemd.services."my_ip" = {
     description = "Monitor public IP and send email on change";
     script = ''
-            set -e  # Exit immediately on error
-      
-            STATE_FILE="/var/lib/my_ip/last_ip"
-      
-            echo "Checking public IP at $(date)"
-      
-            # Fetch current public IP
-            CURRENT_IP=$(${pkgs.curl}/bin/curl -s https://api.ipify.org?format=json | ${pkgs.jq}/bin/jq -r '.ip')
-      
-            if [ -z "$CURRENT_IP" ]; then
-              echo "ERROR: Failed to fetch public IP"
-              exit 1
-            fi
-      
-            echo "Current IP: $CURRENT_IP"
-      
-            # Check if we have a previous IP
-            if [ -f "$STATE_FILE" ]; then
-              LAST_IP=$(cat "$STATE_FILE")
-              echo "Last known IP: $LAST_IP"
-        
-              # Only send email if IP has changed
-              if [ "$CURRENT_IP" != "$LAST_IP" ]; then
-                echo "IP has changed from $LAST_IP to $CURRENT_IP - sending notification"
-          
-                # Send email notification
-                echo "Subject: Maison IP Changed
+      set -e  # Exit immediately on error
+
+      STATE_FILE="/var/lib/my_ip/last_ip"
+
+      echo "Checking public IP at $(date)"
+
+      # Fetch current public IP
+      CURRENT_IP=$(${pkgs.curl}/bin/curl -s https://api.ipify.org?format=json | ${pkgs.jq}/bin/jq -r '.ip')
+
+      if [ -z "$CURRENT_IP" ]; then
+        echo "ERROR: Failed to fetch public IP"
+        exit 1
+      fi
+
+      echo "Current IP: $CURRENT_IP"
+
+      # Check if we have a previous IP
+      if [ -f "$STATE_FILE" ]; then
+        LAST_IP=$(cat "$STATE_FILE")
+        echo "Last known IP: $LAST_IP"
+
+        # Only send email if IP has changed
+        if [ "$CURRENT_IP" != "$LAST_IP" ]; then
+          echo "IP has changed from $LAST_IP to $CURRENT_IP - sending notification"
+
+          # Send email notification
+          echo "Subject: Maison IP Changed
       From: monitoring@766c70.com
       To: contact@766c70.com
 
@@ -201,19 +198,19 @@
       New IP: $CURRENT_IP
       Changed at: $(date)
       " | ${pkgs.msmtp}/bin/msmtp contact@766c70.com
-          
-                # Update state file
-                echo "$CURRENT_IP" > "$STATE_FILE"
-                echo "Email sent and state file updated"
-              else
-                echo "IP unchanged - no notification sent"
-              fi
-            else
-              # First run - save IP and send initial notification
-              echo "First run - saving initial IP and sending notification"
-              echo "$CURRENT_IP" > "$STATE_FILE"
-        
-              echo "Subject: Maison IP Initial Check
+
+          # Update state file
+          echo "$CURRENT_IP" > "$STATE_FILE"
+          echo "Email sent and state file updated"
+        else
+          echo "IP unchanged - no notification sent"
+        fi
+      else
+        # First run - save IP and send initial notification
+        echo "First run - saving initial IP and sending notification"
+        echo "$CURRENT_IP" > "$STATE_FILE"
+
+        echo "Subject: Maison IP Initial Check
       From: monitoring@766c70.com
       To: contact@766c70.com
 
@@ -223,9 +220,9 @@
       Initial IP: $CURRENT_IP
       Started at: $(date)
       " | ${pkgs.msmtp}/bin/msmtp contact@766c70.com
-        
-              echo "Initial IP saved and notification sent"
-            fi
+
+        echo "Initial IP saved and notification sent"
+      fi
     '';
     serviceConfig = {
       Type = "oneshot";

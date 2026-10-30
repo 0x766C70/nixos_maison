@@ -3,7 +3,7 @@
 {
   # Create mount point for the LUKS encrypted disk
   systemd.tmpfiles.rules = [
-    "d /home/vlp/backup 0750 vlp vlp - -"
+    "d /home/vlp/backup 0750 vlp users - -"
   ];
 
   # Systemd service to unlock LUKS disk at boot
@@ -80,8 +80,8 @@
 
     script = ''
       set -e
-      chown vlp:users /home/vlp/backup -R
-      chmod 0750 /home/vlp/backup -R
+      chown -R vlp:users /home/vlp/backup
+      chmod -R 0750 /home/vlp/backup
     '';
   };
 }

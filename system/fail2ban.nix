@@ -1,7 +1,30 @@
-{ config, pkgs, ... }:
+{ lib, ... }:
 
+let
+  # One jail per public vhost. pad and share are the two vhosts gated by
+  # Caddy basic_auth, so they are the most exposed to brute force.
+  caddyHosts = [
+    { name = "azul"; host = "azul\\.766c70\\.com"; }
+    { name = "maison"; host = "maison\\.766c70\\.com"; }
+    { name = "dav"; host = "dav\\.766c70\\.com"; }
+    { name = "pad"; host = "pad\\.766c70\\.com"; }
+    { name = "pictures"; host = "pictures\\.766c70\\.com"; }
+    { name = "share"; host = "share\\.766c70\\.com"; }
+  ];
+
+  mkCaddyJail = host: {
+    settings = {
+      enabled = true;
+      backend = "systemd";
+      journalmatch = "_SYSTEMD_UNIT=caddy.service";
+      port = "http,https";
+      findtime = "10m";
+      maxretry = 5;
+      failregex = ''^.*"request":{"remote_ip":"<HOST>".*"host":"${host}".*}.*"status":(401|403).*$'';
+    };
+  };
+in
 {
-  # fail2ban configuration for SSH, Caddy basic auth, and Nextcloud brute force prevention
   services.fail2ban = {
     enable = true;
 
@@ -25,50 +48,8 @@
           findtime = "10m";
         };
       };
-      caddy-azul = {
-        settings = {
-          enabled = true;
-          backend = "systemd";
-          journalmatch = "_SYSTEMD_UNIT=caddy.service";
-          port = "http,https";
-          findtime = "10m";
-          maxretry = 5;
-          failregex = ''^.*"request":{"remote_ip":"<HOST>".*"host":"azul\.766c70\.com".*}.*"status":(401|403).*$'';
-        };
-      };
-      caddy-maison = {
-        settings = {
-          enabled = true;
-          backend = "systemd";
-          journalmatch = "_SYSTEMD_UNIT=caddy.service";
-          port = "http,https";
-          findtime = "10m";
-          maxretry = 5;
-          failregex = ''^.*"request":{"remote_ip":"<HOST>".*"host":"maison\.766c70\.com".*}.*"status":(401|403).*$'';
-        };
-      };
-      caddy-dav = {
-        settings = {
-          enabled = true;
-          backend = "systemd";
-          journalmatch = "_SYSTEMD_UNIT=caddy.service";
-          port = "http,https";
-          findtime = "10m";
-          maxretry = 5;
-          failregex = ''^.*"request":{"remote_ip":"<HOST>".*"host":"dav\.766c70\.com".*}.*"status":(401|403).*$'';
-        };
-      };
-      caddy-pictures = {
-        settings = {
-          enabled = true;
-          backend = "systemd";
-          journalmatch = "_SYSTEMD_UNIT=caddy.service";
-          port = "http,https";
-          findtime = "10m";
-          maxretry = 5;
-          failregex = ''^.*"request":{"remote_ip":"<HOST>".*"host":"pictures\.766c70\.com".*}.*"status":(401|403).*$'';
-        };
-      };
-    };
+    } // builtins.listToAttrs (map
+      (h: lib.nameValuePair "caddy-${h.name}" (mkCaddyJail h.host))
+      caddyHosts);
   };
 }

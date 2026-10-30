@@ -55,6 +55,8 @@ in
     };
     interfaces."tailscale0" = {
       allowedTCPPorts = tailscaleTCPPorts;
+      # Murmur voice (clients fall back to TCP without it)
+      allowedUDPPorts = [ 64738 ];
     };
     interfaces."eno1".allowedTCPPorts = localPorts;
   };
