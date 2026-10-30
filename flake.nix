@@ -26,7 +26,11 @@
           }
           home-manager.nixosModules.home-manager
           {
-            nixpkgs.overlays = [ mistral-vibe.overlays.default ];
+            nixpkgs.overlays = [
+              (_: prev: {
+                mistral-vibe = mistral-vibe.packages.${prev.system}.default;
+              })
+            ];
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.users.vlp = import ./home.nix;
