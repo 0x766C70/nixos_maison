@@ -143,6 +143,14 @@ in
   # Flakes setup
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
+  # Ops hygiene: cap journald disk usage and garbage-collect old generations
+  services.journald.extraConfig = "SystemMaxUse=1G";
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 30d";
+  };
+
   # Service configurations
   services.openssh = {
     enable = true;
