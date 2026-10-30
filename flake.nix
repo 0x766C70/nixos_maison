@@ -8,9 +8,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     agenix.url = "github:ryantm/agenix";
+    mistral-vibe = {
+      url = "github:mistralai/mistral-vibe";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = inputs@{ nixpkgs, home-manager, agenix, ... }: {
+  outputs = inputs@{ nixpkgs, home-manager, agenix, mistral-vibe, ... }: {
     nixosConfigurations = {
       maison = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
@@ -22,6 +26,7 @@
           }
           home-manager.nixosModules.home-manager
           {
+            nixpkgs.overlays = [ mistral-vibe.overlays.default ];
             home-manager.useGlobalPkgs = true;
             home-manager.useUserPackages = true;
             home-manager.users.vlp = import ./home.nix;
