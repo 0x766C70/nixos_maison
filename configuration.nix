@@ -18,6 +18,7 @@ in
       ./system/msmtp.nix
       ./system/caddy.nix
       ./system/prom.nix
+      ./system/otel.nix
       ./system/timers.nix
       ./system/nfs-mounts.nix
       ./system/luks-sdb1.nix

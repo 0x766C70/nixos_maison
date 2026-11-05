@@ -21,6 +21,12 @@
           targets = [ "localhost:${toString config.services.prometheus.exporters.node.port}" ];
         }];
       }
+      {
+        job_name = "otelcol";
+        static_configs = [{
+          targets = [ "localhost:8888" ];
+        }];
+      }
     ];
     remoteWrite = [
       {

@@ -17,4 +17,5 @@ in
   "miniflux_admin.age".publicKeys = [ user1 ];
   "syncthing.age".publicKeys = [ user1 ];
   "webguest.age".publicKeys = [ user1 ];
+  "grafana_otlp.age".publicKeys = [ user1 ];
 }

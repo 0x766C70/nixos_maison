@@ -76,4 +76,10 @@
     group = "caddy";
     mode = "0400";
   };
+  age.secrets.grafana_otlp = {
+    file = ./grafana_otlp.age;
+    owner = "root";
+    group = "root";
+    mode = "0400";
+  };
 }
