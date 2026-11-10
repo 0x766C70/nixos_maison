@@ -129,6 +129,25 @@ in
     extraGroups = [ "servarr" ];
   };
 
+  # Fixed uid/gid for services whose identity must survive a reinstall:
+  # the NAS (192.168.1.10) checks uid/gid numbers in sec=sys NFSv3, and
+  # per-uid ACLs on the media tree reference them (see
+  # services/filebrowser.nix). These are dynamically allocated by default
+  # and would differ on a fresh machine, silently breaking NAS access
+  # and ownership of migrated /var/lib state. Values are the ones this
+  # deployment already uses; radarr/sonarr/lidarr/transmission already
+  # have reserved upstream ids (275/274/306/70) and need no pin.
+  users.users.jellyfin.uid = 990;
+  users.groups.jellyfin.gid = 984;
+  users.users.immich.uid = 983;
+  users.groups.immich.gid = 979;
+  users.users.filebrowser.uid = 978;
+  users.groups.filebrowser.gid = 976;
+  users.users.sabnzbd.uid = 987;
+  users.users.cross-seed.uid = 988;
+  users.users.seerr.uid = 982;
+  users.users.servarr.uid = 985;
+
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
 
