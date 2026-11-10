@@ -118,13 +118,6 @@ in
     extraGroups = [ "video" "render" "servarr" ];
   };
 
-  # Group define here bc no nixos prolar option
-  users.users.prowlar = {
-    group = "users";
-    isSystemUser = true;
-    extraGroups = [ "servarr" ];
-  };
-
   users.users.seerr = {
     # Group define here bc no nixos prolar option
     group = "users";
