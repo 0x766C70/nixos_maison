@@ -1,0 +1,48 @@
+diff --git a/src/App.jsx b/src/App.jsx
+index 71745a5..1581075 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -1489,37 +1489,12 @@ export default function App({ edpFetch }) {
+     }
+ 
+     async function setupGtkToken() {
+-        await new Promise((resolve, reject) => {
+-            const handleMessage = (event) => {
+-                if (event.data && event.data.type === "EDPU_MESSAGE") {
+-                    window.removeEventListener("message", handleMessage);
+-                    const message = event.data.payload;
+-                    console.log(message);
+-                    if (message.action === "gtkRulesUpdated") {
+-                        resolve();
+-                    } else if (message.action === "noGtkCookie" || message.action === "noCookie") {
+-                        reject(new Error("EDPUNoCookie"));
+-                    }
+-                }
+-            }
+-
+-            window.addEventListener("message", handleMessage);
+-            fetch(`https://api.ecoledirecte.com/v3/login.awp?gtk=1&v=${apiVersion}`)
+-                .then(() => {
+-                    setTimeout(() => {
+-                        window.removeEventListener("message", handleMessage);
+-                        reject(new Error("NoEDPUResponse"));
+-                    }, 3000);
+-                })
+-                .catch(() => {
+-                    if (navigator.onLine)
+-                        // the error is probably due to the extension not being installed
+-                        setIsEDPUnblockInstalled(false);
+-                });
+-        }).catch((error) => {
+-            console.error(error);
+-            throw error;
+-        });
++        // Self-hosted build: the official EDP Unblock extension only runs on
++        // ecole-directe.plus, so do not wait for its handshake. The GTK
++        // request is still issued through the reverse proxy, and any
++        // Set-Cookie is rewritten to the proxy host by the server.
++        await fetch(`https://api.ecoledirecte.com/v3/login.awp?gtk=1&v=${apiVersion}`)
++            .catch(() => { });
+     }
+ 
+     async function fetchLogin(username, password, keepLoggedIn, callback, controller = (new AbortController())) {

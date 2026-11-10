@@ -193,6 +193,7 @@ in
           header_up -X-Forwarded-For
           header_up -X-Forwarded-Proto
           header_up -X-Forwarded-Host
+          header_down Set-Cookie "domain=ecoledirecte\\.com" "domain=edp.766c70.com"
         }
       }
 

@@ -38,6 +38,7 @@
         pname = "ecole-directe-plus";
         version = "0.5.0";
         src = inputs.edp;
+        patches = [ ./patches/edp-selfhost.patch ];
         nodejs = pkgs.nodejs_22;
         npmDepsHash = "sha256-TE7FMkGxI1GaCv8aUpUgK6ZEUu6P113+5LiM49/rcOE=";
         postBuild = ''
