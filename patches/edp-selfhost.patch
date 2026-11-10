@@ -1,8 +1,8 @@
 diff --git a/src/App.jsx b/src/App.jsx
-index 71745a5..1581075 100644
+index 71745a5..f6329b0 100644
 --- a/src/App.jsx
 +++ b/src/App.jsx
-@@ -1489,37 +1489,12 @@ export default function App({ edpFetch }) {
+@@ -1489,37 +1489,19 @@ export default function App({ edpFetch }) {
      }
  
      async function setupGtkToken() {
@@ -19,7 +19,14 @@ index 71745a5..1581075 100644
 -                    }
 -                }
 -            }
--
++        // Self-hosted build: the official EDP Unblock extension only runs on
++        // ecole-directe.plus, so do not wait for its handshake. The GTK
++        // request is still issued through the reverse proxy, and any
++        // Set-Cookie is rewritten to the proxy host by the server.
++        await fetch(`https://api.ecoledirecte.com/v3/login.awp?gtk=1&v=${apiVersion}`)
++            .catch(() => { });
++    }
+ 
 -            window.addEventListener("message", handleMessage);
 -            fetch(`https://api.ecoledirecte.com/v3/login.awp?gtk=1&v=${apiVersion}`)
 -                .then(() => {
@@ -37,15 +44,45 @@ index 71745a5..1581075 100644
 -            console.error(error);
 -            throw error;
 -        });
-+        // Self-hosted build: the official EDP Unblock extension only runs on
-+        // ecole-directe.plus, so do not wait for its handshake. The GTK
-+        // request is still issued through the reverse proxy, and any
-+        // Set-Cookie is rewritten to the proxy host by the server.
-+        await fetch(`https://api.ecoledirecte.com/v3/login.awp?gtk=1&v=${apiVersion}`)
-+            .catch(() => { });
++    // Self-hosted build: profile picture servers reject requests whose
++    // Origin is not the official website, so route them through the
++    // reverse proxy like the extension does for image requests.
++    function selfhostPhotoProxyUrl(url) {
++        return url.replace(/^(?:https?:)?\/\/([a-z0-9.-]+\.ecoledirecte\.com)/i, "/edp-proxy/img/$1");
      }
  
      async function fetchLogin(username, password, keepLoggedIn, callback, controller = (new AbortController())) {
+@@ -1612,7 +1594,7 @@ export default function App({ edpFetch }) {
+                         firstName: accounts.prenom, // prénom de l'élève
+                         lastName: accounts.nom, // nom de famille de l'élève
+                         email: accounts.email, // email du compte
+-                        picture: accounts.profile.photo, // url de la photo
++                        picture: selfhostPhotoProxyUrl(accounts.profile.photo), // url de la photo
+                         schoolName: accounts.profile.nomEtablissement, // nom de l'établissement
+                         class: (accounts.profile.classe ? [accounts.profile.classe.code, accounts.profile.classe.libelle] : ["inconnu", "inconnu"]), // classe de l'élève, code : 1G4, libelle : Première G4
+                         modules: accounts.modules
+@@ -1629,7 +1611,7 @@ export default function App({ edpFetch }) {
+                             firstName: account.prenom,
+                             lastName: account.nom,
+                             email: email,
+-                            picture: account.photo,
++                            picture: selfhostPhotoProxyUrl(account.photo),
+                             schoolName: account.nomEtablissement,
+                             class: (account.classe ? [account.classe.code, account.classe.libelle] : ["inconnu", "inconnu"]), // classe de l'élève, code : 1G4, libelle : Première G4
+                             modules: account.modules.concat(accounts.modules) // merge modules with those of parents
+diff --git a/src/components/app/Account/Account.jsx b/src/components/app/Account/Account.jsx
+index deb54a9..c8a47fe 100644
+--- a/src/components/app/Account/Account.jsx
++++ b/src/components/app/Account/Account.jsx
+@@ -111,7 +111,7 @@ export default function Account({ schoolLife, fetchSchoolLife, fetchAdministrati
+                         <img
+                             ref={(el) => (profilePictureRefs.current[0] = el)}
+                             className="profile-picture"
+-                            src={(settings.get("isStreamerModeEnabled") ? "/images/scholar-canardman.png" : ((accountsListState[activeAccount].firstName !== "Guest") ? "https:" + accountsListState[activeAccount].picture : accountsListState[activeAccount].picture))}
++                            src={(settings.get("isStreamerModeEnabled") ? "/images/scholar-canardman.png" : ((accountsListState[activeAccount].firstName !== "Guest") ? accountsListState[activeAccount].picture : accountsListState[activeAccount].picture))}
+                             alt={"Photo de profil de " + accountsListState[activeAccount].firstName}
+                         />
+                     </div>
 diff --git a/src/index.jsx b/src/index.jsx
 index 428b04e..4a1d8d2 100644
 --- a/src/index.jsx

@@ -186,6 +186,19 @@ in
         ami {file.${config.age.secrets.webguest.path}}
       }
 
+      @edpimg path_regexp edpimg ^/edp-proxy/img/([a-z0-9.-]+\.ecoledirecte\.com)(/.*)$
+      handle @edpimg {
+        rewrite * /{re.edpimg.2}
+        reverse_proxy {re.edpimg.1}:443 {
+          transport http {
+            tls
+            tls_server_name {re.edpimg.1}
+          }
+          header_up Origin "https://www.ecoledirecte.com"
+          header_up Referer "https://www.ecoledirecte.com/"
+        }
+      }
+
       handle_path /edp-proxy/* {
         reverse_proxy https://api.ecoledirecte.com {
           header_up Origin "https://www.ecoledirecte.com"
