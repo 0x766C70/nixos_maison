@@ -12,31 +12,72 @@
       url = "github:mistralai/mistral-vibe";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-  };
-
-  outputs = inputs@{ nixpkgs, home-manager, agenix, mistral-vibe, ... }: {
-    nixosConfigurations = {
-      maison = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        modules = [
-          ./configuration.nix
-          agenix.nixosModules.default
-          {
-            environment.systemPackages = [ agenix.packages.x86_64-linux.default ];
-          }
-          home-manager.nixosModules.home-manager
-          {
-            nixpkgs.overlays = [
-              (_: prev: {
-                mistral-vibe = mistral-vibe.packages.${prev.system}.default;
-              })
-            ];
-            home-manager.useGlobalPkgs = true;
-            home-manager.useUserPackages = true;
-            home-manager.users.vlp = import ./home.nix;
-          }
-        ];
-      };
+    edp = {
+      url = "github:Magic-Fish-Labs/Ecole-Directe-Plus";
+      flake = false;
     };
   };
+
+  outputs =
+    inputs@{
+      nixpkgs,
+      home-manager,
+      agenix,
+      mistral-vibe,
+      ...
+      }:
+    let
+      system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
+
+      # Ecole Directe Plus web client, built with Vite from the pinned
+      # upstream source. API calls to api.ecoledirecte.com are rewritten to
+      # the local /edp-proxy endpoint served by Caddy, because the official
+      # EDP Unblock browser extension only works on ecole-directe.plus.
+      edp = pkgs.buildNpmPackage {
+        pname = "ecole-directe-plus";
+        version = "0.5.0";
+        src = inputs.edp;
+        nodejs = pkgs.nodejs_22;
+        npmDepsHash = "sha256-TE7FMkGxI1GaCv8aUpUgK6ZEUu6P113+5LiM49/rcOE=";
+        postBuild = ''
+          find dist/assets -type f -name "*.js" -exec sed -i 's#https://api\.ecoledirecte\.com#/edp-proxy#g' {} +
+        '';
+        installPhase = ''
+          runHook preInstall
+          cp -r dist $out
+          runHook postInstall
+        '';
+      };
+    in
+    {
+      packages.${system}.edp = edp;
+
+      nixosConfigurations = {
+        maison = nixpkgs.lib.nixosSystem {
+          inherit system;
+          specialArgs = {
+            inherit inputs edp;
+          };
+          modules = [
+            ./configuration.nix
+            agenix.nixosModules.default
+            {
+              environment.systemPackages = [ agenix.packages.${system}.default ];
+            }
+            home-manager.nixosModules.home-manager
+            {
+              nixpkgs.overlays = [
+                (_: prev: {
+                  mistral-vibe = mistral-vibe.packages.${prev.system}.default;
+                })
+              ];
+              home-manager.useGlobalPkgs = true;
+              home-manager.useUserPackages = true;
+              home-manager.users.vlp = import ./home.nix;
+            }
+          ];
+        };
+      };
+    };
 }

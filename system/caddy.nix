@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, edp, ... }:
 let
   start_fqdn = "start.766c70.com";
   start_folder = "/var/www/Minimal-Startpage";
@@ -18,6 +18,7 @@ let
   rss_port = "8080";
   share_fqdn = "share.766c70.com";
   share_port = "8097";
+  edp_fqdn = "edp.766c70.com";
   local_ip = "127.0.0.1";
   azul_ip = "192.168.2.17";
 in
@@ -172,6 +173,39 @@ in
         Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
         X-Content-Type-Options "nosniff"
         X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+      }
+    '';
+    virtualHosts.${edp_fqdn}.extraConfig = ''
+      log {
+        output stdout
+        format json
+      }
+
+      basic_auth {
+        ami {file.${config.age.secrets.webguest.path}}
+      }
+
+      handle_path /edp-proxy/* {
+        reverse_proxy https://api.ecoledirecte.com {
+          header_up Origin "https://www.ecoledirecte.com"
+          header_up Referer "https://www.ecoledirecte.com/"
+          header_up -X-Forwarded-For
+          header_up -X-Forwarded-Proto
+          header_up -X-Forwarded-Host
+        }
+      }
+
+      handle {
+        root * ${edp}
+        try_files {path} /index.html
+        file_server
+      }
+
+      header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "SAMEORIGIN"
         Referrer-Policy "strict-origin-when-cross-origin"
       }
     '';
