@@ -1,4 +1,7 @@
-{ pkgs, lib, ... }:
+{ pkgs
+, lib
+, ...
+}:
 let
   settings = {
     ip = "127.0.0.1";
@@ -39,11 +42,11 @@ in
     isSystemUser = true;
     group = "etherpad-lite";
     home = "/var/lib/etherpad-lite";
-    createHome = true;
   };
 
   systemd.services.etherpad-lite = {
     description = "Etherpad Lite collaborative editor";
+    documentation = [ "https://github.com/ether/etherpad-lite" ];
     wantedBy = [ "multi-user.target" ];
     wants = [ "network-online.target" ];
     after = [ "network-online.target" ];
@@ -62,9 +65,43 @@ in
       User = "etherpad-lite";
       Group = "etherpad-lite";
       StateDirectory = "etherpad-lite";
+      StateDirectoryMode = "0700";
       Environment = "NODE_ENV=production";
       Restart = "on-failure";
       RestartSec = "5s";
+
+      # Sandbox, modelled on the cryptpad NixOS module (an equivalent
+      # Node.js collaborative editor). Protector set intentionally omits
+      # MemoryDenyWriteExecute and SystemCallFilter: Node's JIT and
+      # syscall profile need careful tuning for those (cryptpad needs
+      # extra @pkey etc.), not worth the breakage risk untested.
+      CapabilityBoundingSet = "";
+      LockPersonality = true;
+      NoNewPrivileges = true;
+      PrivateDevices = true;
+      PrivateTmp = true;
+      ProtectClock = true;
+      ProtectControlGroups = true;
+      ProtectHome = true;
+      ProtectHostname = true;
+      ProtectKernelLogs = true;
+      ProtectKernelModules = true;
+      ProtectKernelTunables = true;
+      ProtectProc = "invisible";
+      ProtectSystem = "strict";
+      RemoveIPC = true;
+      RestrictAddressFamilies = [
+        "AF_INET"
+        "AF_INET6"
+        "AF_UNIX"
+      ];
+      RestrictNamespaces = true;
+      RestrictRealtime = true;
+      RestrictSUIDSGID = true;
+      SocketBindAllow = [ "tcp:3000" ];
+      SocketBindDeny = "any";
+      SystemCallArchitectures = "native";
+      UMask = "0077";
     };
   };
 }
