@@ -46,3 +46,46 @@ index 71745a5..1581075 100644
      }
  
      async function fetchLogin(username, password, keepLoggedIn, callback, controller = (new AbortController())) {
+diff --git a/src/index.jsx b/src/index.jsx
+index 428b04e..4a1d8d2 100644
+--- a/src/index.jsx
++++ b/src/index.jsx
+@@ -9,6 +9,31 @@ import { getOS } from "./utils/utils";
+ // import { HelmetProvider } from 'react-helmet';
+ 
+ 
++// Self-hosted build: replicate what the EDP Unblock browser extension does
++// on the official website. The extension only runs on ecole-directe.plus, so
++// add the X-GTK request header (mirroring the GTK cookie value) to every
++// POST sent to the EcoleDirecte API through the reverse proxy. Cookies are
++// attached automatically by the browser at this same-origin proxy endpoint,
++// including the httponly session cookie set alongside GTK.
++const originalFetch = window.fetch;
++window.fetch = (input, init) => {
++    try {
++        const url = typeof input === "string" ? input : input?.url;
++        const method = (init?.method ?? (typeof input === "object" ? input.method : null) ?? "GET").toString().toUpperCase();
++        if (method === "POST" && url?.includes("/edp-proxy/")) {
++            const gtk = document.cookie.match(/(?:^|;\s*)GTK=([^;]+)/)?.[1];
++            if (gtk) {
++                const headers = new Headers(init?.headers ?? undefined);
++                headers.set("X-GTK", gtk);
++                init = { ...(init ?? {}), headers: headers };
++            }
++        }
++    } catch (error) {
++        console.error("self-host fetch wrapper error", error);
++    }
++    return originalFetch(input, init);
++};
++
+ const splashScreen = document.getElementById("loading-start");
+ const iframeRequest = new IframeRequestLinker()
+ 
+@@ -34,4 +59,4 @@ createRoot(document.getElementById("root")).render(
+     </StrictMode>
+ );
+ 
+-// reportWebVitals(console.log);
+\ No newline at end of file
++// reportWebVitals(console.log);
