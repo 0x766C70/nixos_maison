@@ -41,7 +41,11 @@
         nodejs = pkgs.nodejs_22;
         npmDepsHash = "sha256-TE7FMkGxI1GaCv8aUpUgK6ZEUu6P113+5LiM49/rcOE=";
         postBuild = ''
-          find dist/assets -type f -name "*.js" -exec sed -i 's#https://api\.ecoledirecte\.com#/edp-proxy#g' {} +
+          find dist/assets -type f -name "*.js" -exec sed -i \
+            -e 's#https://api\.ecoledirecte\.com#/edp-proxy#g' \
+            -e 's#https://dev\.ecole-directe\.plus/?verifiedOrigin=true#/?verifiedOrigin=true#g' \
+            -e 's#https://ecole-directe\.plus/?verifiedOrigin=true#/?verifiedOrigin=true#g' \
+            {} +
         '';
         installPhase = ''
           runHook preInstall
