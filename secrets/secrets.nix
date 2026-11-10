@@ -17,4 +17,5 @@ in
   "miniflux_admin.age".publicKeys = [ user1 ];
   "syncthing.age".publicKeys = [ user1 ];
   "webguest.age".publicKeys = [ user1 ];
+  "murmur.age".publicKeys = [ user1 ];
 }

@@ -76,4 +76,10 @@
     group = "caddy";
     mode = "0400";
   };
+  age.secrets.murmur = {
+    file = ./murmur.age;
+    owner = "murmur";
+    group = "murmur";
+    mode = "0400";
+  };
 }
