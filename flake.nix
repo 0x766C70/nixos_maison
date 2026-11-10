@@ -74,7 +74,9 @@
             {
               nixpkgs.overlays = [
                 (_: prev: {
-                  mistral-vibe = mistral-vibe.packages.${prev.system}.default;
+                  # pkgs.system is a deprecated alias in nixpkgs 26.05;
+                  # stdenv.hostPlatform.system is the supported spelling.
+                  mistral-vibe = mistral-vibe.packages.${prev.stdenv.hostPlatform.system}.default;
                 })
               ];
               home-manager.useGlobalPkgs = true;
