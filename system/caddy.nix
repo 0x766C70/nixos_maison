@@ -199,6 +199,7 @@ in
 
       handle {
         root * ${edp}
+        header Cache-Control "no-cache"
         try_files {path} /index.html
         file_server
       }
