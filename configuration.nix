@@ -24,7 +24,7 @@ in
       ./system/fail2ban.nix
       ./system/samba.nix
       ./system/scan.nix
-      # service apps configuratioi
+      # service apps configuration
       ./services/ha.nix
       ./services/syncthing.nix
       ./services/servarr.nix
@@ -103,7 +103,11 @@ in
 
   users.users.immich.extraGroups = [ "video" "render" ];
 
-  # Owner of the /mnt/media folder sync with NAS gid
+  # Legacy bulk account from the pre-per-service-user era: no process
+  # runs as this user anymore (each stack member has its own user below
+  # and the servarr GROUP is what services use as primary group). Keep
+  # it declared so uid 985 stays pinned and cannot be silently reused
+  # by a future nixpkgs reservation.
   users.users."servarr" = {
     group = "users";
     isSystemUser = true;
@@ -157,6 +161,9 @@ in
 
   # Flakes setup
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  # Hardlink-identical store paths as they are added: pure disk space
+  # win on a long-lived machine, no effect on correctness.
+  nix.settings.auto-optimise-store = true;
 
   hardware.sane.extraBackends = [ pkgs.epkowa ];
 
@@ -170,9 +177,11 @@ in
       UseDns = true;
       X11Forwarding = false;
       PermitRootLogin = "prohibit-password";
-      # Required so azul can maintain a reverse SSH tunnel to expose its port 22
-      # on maison's localhost:2222 for the remote backup job.
-      # AllowTcpForwarding = "yes";
+      # Default AllowTcpForwarding=yes is what azul's reverse tunnel (and
+      # any ad-hoc -L/-R port forward) relies on; keep it spelled out so
+      # it does not drift with a future default change. The remote backup
+      # itself goes azul directly over tailscale (remote_backup_data).
+      AllowTcpForwarding = "yes";
     };
   };
 
@@ -188,9 +197,6 @@ in
 
   # Incus configuration
   virtualisation.incus.enable = true;
-
-  # Containers configuration
-  boot.enableContainers = true;
   virtualisation.containers.enable = true;
 
   # gpg
