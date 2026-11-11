@@ -41,11 +41,29 @@ in
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  boot.kernel.sysctl = { "net.ipv4.tcp_congestion_control" = "bbr"; };
+  # Forwarding moved here from hardware-configuration.nix (a generated
+  # file that nixos-generate-config may overwrite at any time): the
+  # Incus bridge NAT depends on it (networking.nat is off; incus
+  # manages its own iptables-nft rules) and dropping it silently would
+  # break container connectivity.
+  boot.kernel.sysctl = {
+    "net.ipv4.tcp_congestion_control" = "bbr";
+    "net.ipv4.conf.all.forwarding" = true;
+    "net.ipv6.conf.all.forwarding" = true;
+  };
   networking = {
     hostName = "maison";
     networkmanager.enable = true;
+    # The wired uplink is configured by the scripted static block below
+    # (network-addresses-eno1.service), NOT by NetworkManager: declare
+    # it unmanaged so no stray profile (like the dormant DHCP "Wired
+    # connection 1") can ever stack a second address on it. NM stays in
+    # charge of the wifi interface only.
+    networkmanager.unmanaged = [ "eno1" ];
     defaultGateway = "192.168.1.1";
+    # Shadowed while tailscale MagicDNS is active (resolv.conf ends up
+    # pointing at 100.100.100.100); kept as the fallback resolver if
+    # tailscale is ever disabled or removed.
     nameservers = [ "1.1.1.1" ];
     interfaces = {
       eno1.ipv4.addresses = [{
