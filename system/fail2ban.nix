@@ -1,7 +1,22 @@
-{ config, pkgs, ... }:
-
+{ lib, ... }:
+let
+  # One jail per Caddy vhost that can answer 401/403. The access log is
+  # one JSON object per request: remote_ip sits at the head of the
+  # "request" object and the status is a top-level field, so a single
+  # failregex per host is enough. Validated against real journal lines,
+  # IPv4 and IPv6 (the v6 requests from the local hairpin included).
+  caddyJail = fqdn: {
+    settings = {
+      enabled = true;
+      backend = "systemd";
+      journalmatch = "_SYSTEMD_UNIT=caddy.service";
+      port = "http,https";
+      findtime = "10m";
+      failregex = ''^.*"request":\{"remote_ip":"<HOST>".*"host":"${lib.escapeRegex fqdn}".*\}.*"status":(401|403).*$'';
+    };
+  };
+in
 {
-  # fail2ban configuration for SSH, Caddy basic auth, and Nextcloud brute force prevention
   services.fail2ban = {
     enable = true;
 
@@ -11,10 +26,27 @@
     # How long an IP stays banned (global default: 1 hour)
     bantime = "1h";
 
-    # Ban action to use (nftables-multiport works with networking.nftables.enable = true)
+    # nftables-multiport works with networking.nftables.enable = true
     banaction = "nftables-multiport";
 
-    # Configure jails
+    # Repeat offenders get exponentially longer bans instead of cycling
+    # through the same hour forever.
+    bantime-increment.enable = true;
+
+    # Never ban our own networks: a typo on a password from a home or
+    # Tailscale client must not lock the household out. Local services
+    # also reach Caddy through the FDN tunnel v6 prefix (hairpin), so
+    # ignore it too. Not jailed on purpose: ntfy (transient 401s from
+    # the phone app on a public IP would ban its owner), start and rss
+    # (no authentication at all).
+    ignoreIP = [
+      "127.0.0.0/8"
+      "::1"
+      "192.168.1.0/24"
+      "100.64.0.0/10"
+      "<PUBLIC_IPV6_PREFIX>"
+    ];
+
     jails = {
       sshd = {
         settings = {
@@ -25,50 +57,18 @@
           findtime = "10m";
         };
       };
-      caddy-azul = {
-        settings = {
-          enabled = true;
-          backend = "systemd";
-          journalmatch = "_SYSTEMD_UNIT=caddy.service";
-          port = "http,https";
-          findtime = "10m";
-          maxretry = 5;
-          failregex = ''^.*"request":{"remote_ip":"<HOST>".*"host":"azul\.766c70\.com".*}.*"status":(401|403).*$'';
-        };
-      };
-      caddy-maison = {
-        settings = {
-          enabled = true;
-          backend = "systemd";
-          journalmatch = "_SYSTEMD_UNIT=caddy.service";
-          port = "http,https";
-          findtime = "10m";
-          maxretry = 5;
-          failregex = ''^.*"request":{"remote_ip":"<HOST>".*"host":"maison\.766c70\.com".*}.*"status":(401|403).*$'';
-        };
-      };
-      caddy-dav = {
-        settings = {
-          enabled = true;
-          backend = "systemd";
-          journalmatch = "_SYSTEMD_UNIT=caddy.service";
-          port = "http,https";
-          findtime = "10m";
-          maxretry = 5;
-          failregex = ''^.*"request":{"remote_ip":"<HOST>".*"host":"dav\.766c70\.com".*}.*"status":(401|403).*$'';
-        };
-      };
-      caddy-pictures = {
-        settings = {
-          enabled = true;
-          backend = "systemd";
-          journalmatch = "_SYSTEMD_UNIT=caddy.service";
-          port = "http,https";
-          findtime = "10m";
-          maxretry = 5;
-          failregex = ''^.*"request":{"remote_ip":"<HOST>".*"host":"pictures\.766c70\.com".*}.*"status":(401|403).*$'';
-        };
-      };
+
+      # vhosts protected by Caddy basic auth (the "ami" account) - see caddy.nix
+      caddy-pad = caddyJail "pad.766c70.com";
+      caddy-share = caddyJail "share.766c70.com";
+      caddy-edp = caddyJail "edp.766c70.com";
+
+      # vhosts whose upstream application authenticates by itself
+      # (Home Assistant, Immich, Radicale)
+      caddy-azul = caddyJail "azul.766c70.com";
+      caddy-maison = caddyJail "maison.766c70.com";
+      caddy-pictures = caddyJail "pictures.766c70.com";
+      caddy-dav = caddyJail "dav.766c70.com";
     };
   };
 }
