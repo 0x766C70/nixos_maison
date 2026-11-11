@@ -6,7 +6,11 @@
 {
   services.syncthing = {
     enable = true;
-    openDefaultPorts = true;
+    # openDefaultPorts=true opens 22000 and the local-discovery ports on
+    # ALL interfaces (Incus bridge and FDN VPN public IP included). The
+    # ports are scoped to eno1 and tailscale0 in system/firewall.nix;
+    # remote sync falls back to relays if direct connection is blocked.
+    openDefaultPorts = false;
     guiAddress = "${tailscaleIP}:8384";
     dataDir = "/mnt/data";
     guiPasswordFile = config.age.secrets.syncthing.path;
