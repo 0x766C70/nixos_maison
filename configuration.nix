@@ -147,6 +147,10 @@ in
   users.users.cross-seed.uid = 988;
   users.users.seerr.uid = 982;
   users.users.servarr.uid = 985;
+  # Local state only (calendars/contacts in /var/lib/radicale), pinned so
+  # restored backups keep coherent ownership.
+  users.users.radicale.uid = 981;
+  users.groups.radicale.gid = 980;
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;

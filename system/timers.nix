@@ -85,10 +85,16 @@
       ${pkgs.rsync}/bin/rsync -a --delete \
         /mnt/data/ \
         /home/vlp/backup/data/
-      
+      # Radicale collections (calendars/contacts) live on the local disk,
+      # unlike the NAS-backed data above; snapshot them too.
+      ${pkgs.rsync}/bin/rsync -a --delete \
+        /var/lib/radicale/ \
+        /home/vlp/backup/radicale/
+
       echo "Fixing ownership of /home/vlp/backup/data/ to vlp:vlp"
       chown -R vlp:syncthing /home/vlp/backup/data/
       chown -R vlp:immich /home/vlp/backup/pictures_backup/
+      chown -R vlp:radicale /home/vlp/backup/radicale/
 
       echo "Data backup completed successfully at $(date)"
     '';
@@ -125,6 +131,8 @@
       LOCAL_SRC1="/home/vlp/backup/data/"
       REMOTE_DEST2="/home/vlp/backup_maison/pictures"
       LOCAL_SRC2="/home/vlp/backup/pictures_backup/"
+      REMOTE_DEST3="/home/vlp/backup_maison/radicale"
+      LOCAL_SRC3="/home/vlp/backup/radicale/"
 
       echo "Starting remote data backup to azul ($REMOTE_HOST) at $(date)"
 
@@ -136,6 +144,10 @@
         -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
         "$LOCAL_SRC2" \
         "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST2"
+      ${pkgs.rsync}/bin/rsync -a --delete \
+        -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
+        "$LOCAL_SRC3" \
+        "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST3"
 
       echo "Remote data backup completed successfully at $(date)"
     '';
