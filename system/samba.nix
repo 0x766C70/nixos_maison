@@ -33,6 +33,10 @@
         "smb ports" = "445";
       };
       "Music" = {
+        # Sonos speakers on the LAN stream the music library from here,
+        # connecting anonymously over port 445 (SMB2). That is why the
+        # share is guest-readable and read-only: "guest ok" maps the
+        # speaker to nobody, and nobody never has write access anywhere.
         "path" = "/mnt/media/library/audio/";
         "browseable" = "yes";
         "read only" = "yes";
