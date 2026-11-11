@@ -190,9 +190,12 @@ in
     useRoutingFeatures = "client";
   };
 
-  # Openvpn static conf
+  # Openvpn static conf: the full FDN client configuration (certificates
+  # and credentials included) lives in the agenix secret fdn_vpn - the
+  # old plaintext /root/fdn.conf was invisible to the flake and would
+  # be missing on a fresh machine.
   services.openvpn.servers = {
-    officeVPN = { config = '' config /root/fdn.conf ''; };
+    officeVPN.config = "config ${config.age.secrets.fdn_vpn.path}";
   };
 
   # Incus configuration
