@@ -3,14 +3,16 @@
 , ...
 }:
 {
-  # Package definition
+  # Interactive admin tooling for root and vlp. Service dependencies
+  # do not belong here: each service module pulls what it needs itself
+  # (sane/epkowa for the scanner, caddy, cryptsetup, ...). Anything
+  # added to this list should be a tool you actually type by hand.
   environment.systemPackages = with pkgs; [
 
     # Core CLI tools kept for interactive admin work.
     eza
     fzf
     git
-    neovim
     nnn
     ripgrep
     tig
@@ -30,7 +32,6 @@
     dnsutils
     ipcalc
     iperf3
-    ldns
     lynx
     mtr
     nmap
@@ -62,7 +63,6 @@
     dmidecode
 
     # Hardware, storage, and virtualization admin tools.
-    epsonscan2
     ethtool
     incus
     lm_sensors
