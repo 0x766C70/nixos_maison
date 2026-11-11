@@ -96,12 +96,22 @@
       ${pkgs.rsync}/bin/rsync -a --delete \
         /var/lib/hass/ \
         /home/vlp/backup/hass/
+      # Miniflux state lives in PostgreSQL; rsyncing a live cluster is not
+      # a usable backup. Dump the database instead, as the postgres
+      # superuser over the local socket. Restore on a fresh install:
+      #   runuser -u postgres -- psql miniflux < miniflux.sql
+      mkdir -p /home/vlp/backup/miniflux/
+      ${pkgs.util-linux}/sbin/runuser -u postgres -- \
+        ${config.services.postgresql.package}/bin/pg_dump miniflux \
+        | ${pkgs.gzip}/bin/gzip \
+        > /home/vlp/backup/miniflux/miniflux.sql.gz
 
       echo "Fixing ownership of /home/vlp/backup/data/ to vlp:vlp"
       chown -R vlp:syncthing /home/vlp/backup/data/
       chown -R vlp:immich /home/vlp/backup/pictures_backup/
       chown -R vlp:radicale /home/vlp/backup/radicale/
       chown -R vlp:users /home/vlp/backup/hass/
+      chown -R vlp:miniflux /home/vlp/backup/miniflux/
 
       echo "Data backup completed successfully at $(date)"
     '';
@@ -142,6 +152,8 @@
       LOCAL_SRC3="/home/vlp/backup/radicale/"
       REMOTE_DEST4="/home/vlp/backup_maison/hass"
       LOCAL_SRC4="/home/vlp/backup/hass/"
+      REMOTE_DEST5="/home/vlp/backup_maison/miniflux"
+      LOCAL_SRC5="/home/vlp/backup/miniflux/"
 
       echo "Starting remote data backup to azul ($REMOTE_HOST) at $(date)"
 
@@ -161,6 +173,10 @@
         -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
         "$LOCAL_SRC4" \
         "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST4"
+      ${pkgs.rsync}/bin/rsync -a --delete \
+        -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
+        "$LOCAL_SRC5" \
+        "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST5"
 
       echo "Remote data backup completed successfully at $(date)"
     '';
