@@ -89,7 +89,28 @@ in
       rpc-bind-address = "0.0.0.0";
       rpc-host-whitelist = "maison.vlpnet.hs.766c70.com";
       rpc-whitelist = "127.0.0.1,100.64.0.*";
+      # The daemon default is true: transmission looks for a UPnP IGD (the
+      # ISP box) and asks it to forward the peer port. Useless here — peers
+      # must arrive through the VPN, and the firewall drops 51413 on eno1 —
+      # and it would leave a NAT mapping on the box.
+      port-forwarding-enabled = false;
     };
+  };
+
+  # Kill-switch: OpenVPN installs two /1 routes that shadow the LAN default
+  # route, so tracker announces and peer traffic leave through tun0. If the
+  # VPN goes down, those routes vanish and the traffic would silently fall
+  # back to eno1, exposing the ISP IP. Fail closed instead: drop every
+  # packet the transmission user sends outside lo (systemd-resolved),
+  # tailscale0 (RPC/web UI replies) and tun0 (trackers and peers).
+  networking.nftables.tables.transmission-lock = {
+    family = "inet";
+    content = ''
+      chain output {
+        type filter hook output priority filter; policy accept;
+        meta skuid ${toString config.users.users.transmission.uid} oifname != { "lo", "tun0", "tailscale0" } counter drop comment "transmission kill-switch: VPN only"
+      }
+    '';
   };
 
   services.seerr = {
