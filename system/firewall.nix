@@ -14,6 +14,7 @@ let
     64738 # Murmur
   ];
   vpnUDPPorts = [
+    51413 # Transmission (uTP/pairs)
     64738 # Murmur
   ];
 
