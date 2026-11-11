@@ -34,7 +34,11 @@
 
   services.samba-wsdd = {
     enable = true;
-    openFirewall = true;
+    # Discovery only matters on the LAN: the module's openFirewall=true
+    # would expose 5357/tcp and 3702/udp on ALL interfaces (including
+    # the Incus container bridge and the FDN VPN public IP). The ports
+    # are scoped to eno1 in system/firewall.nix instead.
+    openFirewall = false;
   };
 
 }
