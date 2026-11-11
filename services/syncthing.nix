@@ -8,7 +8,7 @@
     enable = true;
     openDefaultPorts = true;
     guiAddress = "${tailscaleIP}:8384";
-    dataDir = "/mnt/data/";
+    dataDir = "/mnt/data";
     guiPasswordFile = config.age.secrets.syncthing.path;
     settings = {
       gui.user = "vlp";
@@ -28,6 +28,28 @@
           devices = [ "maison" "pixel" "laptop" "mifa" ];
         };
       };
+    };
+  };
+
+  # Syncthing keeps everything on the NAS: the synced folders, and also the
+  # config and index database (dataDir/.config/syncthing, see the module's
+  # configDir default). Bind the NFS mount into both units so they wait for
+  # the export at start and cannot silently fall back to writing to the
+  # local mountpoint directory while the NAS is down.
+  systemd.services = {
+    syncthing = {
+      serviceConfig = {
+        BindPaths = [ "/mnt/data" ];
+        # Defense in depth on top of the module's hardening (PrivateUsers,
+        # MemoryDenyWriteExecute, PrivateDevices, ...): the only writable
+        # path left is the mount.
+        ProtectSystem = "strict";
+        ReadWritePaths = [ "/mnt/data" ];
+        ProtectHome = true;
+      };
+    };
+    syncthing-init = {
+      serviceConfig.BindPaths = [ "/mnt/data" ];
     };
   };
 }
