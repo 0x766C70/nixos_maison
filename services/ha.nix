@@ -33,6 +33,7 @@
       default_config = { };
       homeassistant = {
         external_url = "https://maison.766c70.com";
+        # LAN-facing address; firewall.nix opens 8123 on eno1 for it.
         internal_url = "http://192.168.1.42:8123";
         name = "Paris";
         latitude = "48.88";
@@ -45,12 +46,13 @@
       };
       http = {
         use_x_forwarded_for = true;
+        # Only the local Caddy reverse proxy actually forwards requests;
+        # trusting whole network ranges here only widened the
+        # X-Forwarded-For spoofing surface (any LAN client could claim
+        # another origin in logs and ban logic).
         trusted_proxies = [
-          "127.0.0.1" # localhost (Caddy reverse proxy)
-          "::1" # localhost IPv6
-          "192.168.1.0/24" # Paris network
-          "192.168.2.0/24" # Azul network
-          "100.64.0.0/10" # Tailscale CGNAT range
+          "127.0.0.1"
+          "::1"
         ];
       };
     };

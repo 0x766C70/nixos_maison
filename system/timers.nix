@@ -90,11 +90,18 @@
       ${pkgs.rsync}/bin/rsync -a --delete \
         /var/lib/radicale/ \
         /home/vlp/backup/radicale/
+      # Home Assistant state (automations live in .storage; the sqlite
+      # recorder db is copied while HA runs so it can be slightly fuzzy,
+      # .storage is plain JSON and restores reliably).
+      ${pkgs.rsync}/bin/rsync -a --delete \
+        /var/lib/hass/ \
+        /home/vlp/backup/hass/
 
       echo "Fixing ownership of /home/vlp/backup/data/ to vlp:vlp"
       chown -R vlp:syncthing /home/vlp/backup/data/
       chown -R vlp:immich /home/vlp/backup/pictures_backup/
       chown -R vlp:radicale /home/vlp/backup/radicale/
+      chown -R vlp:users /home/vlp/backup/hass/
 
       echo "Data backup completed successfully at $(date)"
     '';
@@ -133,6 +140,8 @@
       LOCAL_SRC2="/home/vlp/backup/pictures_backup/"
       REMOTE_DEST3="/home/vlp/backup_maison/radicale"
       LOCAL_SRC3="/home/vlp/backup/radicale/"
+      REMOTE_DEST4="/home/vlp/backup_maison/hass"
+      LOCAL_SRC4="/home/vlp/backup/hass/"
 
       echo "Starting remote data backup to azul ($REMOTE_HOST) at $(date)"
 
@@ -148,6 +157,10 @@
         -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
         "$LOCAL_SRC3" \
         "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST3"
+      ${pkgs.rsync}/bin/rsync -a --delete \
+        -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
+        "$LOCAL_SRC4" \
+        "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST4"
 
       echo "Remote data backup completed successfully at $(date)"
     '';
