@@ -105,6 +105,15 @@
         ${config.services.postgresql.package}/bin/pg_dump miniflux \
         | ${pkgs.gzip}/bin/gzip \
         > /home/vlp/backup/miniflux/miniflux.sql.gz
+      # Same treatment for the immich database (the second cluster user
+      # database). Photos themselves are already backed up as
+      # pictures_backup; this dump preserves albums, users and metadata.
+      # The vectors extension must be available on the restore host.
+      mkdir -p /home/vlp/backup/immich/
+      ${pkgs.util-linux}/sbin/runuser -u postgres -- \
+        ${config.services.postgresql.package}/bin/pg_dump immich \
+        | ${pkgs.gzip}/bin/gzip \
+        > /home/vlp/backup/immich/immich.sql.gz
 
       echo "Fixing ownership of /home/vlp/backup/data/ to vlp:vlp"
       chown -R vlp:syncthing /home/vlp/backup/data/
@@ -112,6 +121,7 @@
       chown -R vlp:radicale /home/vlp/backup/radicale/
       chown -R vlp:users /home/vlp/backup/hass/
       chown -R vlp:miniflux /home/vlp/backup/miniflux/
+      chown -R vlp:immich /home/vlp/backup/immich/
 
       echo "Data backup completed successfully at $(date)"
     '';
@@ -154,6 +164,8 @@
       LOCAL_SRC4="/home/vlp/backup/hass/"
       REMOTE_DEST5="/home/vlp/backup_maison/miniflux"
       LOCAL_SRC5="/home/vlp/backup/miniflux/"
+      REMOTE_DEST6="/home/vlp/backup_maison/immich-db"
+      LOCAL_SRC6="/home/vlp/backup/immich/"
 
       echo "Starting remote data backup to azul ($REMOTE_HOST) at $(date)"
 
@@ -177,6 +189,10 @@
         -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
         "$LOCAL_SRC5" \
         "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST5"
+      ${pkgs.rsync}/bin/rsync -a --delete \
+        -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
+        "$LOCAL_SRC6" \
+        "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST6"
 
       echo "Remote data backup completed successfully at $(date)"
     '';
