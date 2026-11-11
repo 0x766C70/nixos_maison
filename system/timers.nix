@@ -212,7 +212,10 @@
   systemd.timers."my_ip" = {
     wantedBy = [ "timers.target" ];
     timerConfig = {
-      OnCalendar = "*-*-* */2:00:00"; # Every 2 hours
+      # "*-*-* */2:00:00" is not a valid systemd calendar spec: the timer
+      # silently failed to load ("bad unit file setting") and never fired.
+      # "00/2" steps through the hours 0,2,4,...,22.
+      OnCalendar = "*-*-* 00/2:00:00"; # Every 2 hours
       Persistent = true;
       Unit = "my_ip.service";
     };
