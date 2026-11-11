@@ -22,6 +22,7 @@ let
     445 # samba
     8096 # jellyfin pour acces mipad et Switch
     5055 # seerr pour le mipad
+    8123 # home-assistant (internal_url LAN)
   ];
 
   # Ports accessible only via Tailscale (tailscale0)
