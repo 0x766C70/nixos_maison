@@ -1,191 +1,75 @@
 { config, edp, ... }:
 let
-  start_fqdn = "start.766c70.com";
-  start_folder = "/var/www/Minimal-Startpage";
-  azul_fqdn = "azul.766c70.com";
-  azul_port = "8123";
-  maison_fqdn = "maison.766c70.com";
-  maison_port = "8123";
-  ntfy_fqdn = "ntfy.766c70.com";
-  ntfy_port = "2586";
-  pictures_fqdn = "pictures.766c70.com";
-  pictures_port = "2283";
-  pad_fqdn = "pad.766c70.com";
-  pad_port = "3000";
-  radicale_fqdn = "dav.766c70.com";
-  radicale_port = "5232";
-  rss_fqdn = "rss.766c70.com";
-  rss_port = "8080";
-  share_fqdn = "share.766c70.com";
-  share_port = "8097";
-  edp_fqdn = "edp.766c70.com";
   local_ip = "127.0.0.1";
   azul_ip = "192.168.2.17";
+
+  # One JSON access line per request on stdout: fail2ban's caddy jails
+  # match these lines in the journal (see system/fail2ban.nix).
+  accessLog = ''
+    log {
+      output stdout
+      format json
+    }
+  '';
+
+  # The header set applied to every vhost. Only the framing policy
+  # differs: interactive apps that may embed each other keep
+  # SAMEORIGIN (start page, pad, edp), everything else is DENY.
+  securityHeaders = frame: ''
+    header {
+      Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+      X-Content-Type-Options "nosniff"
+      X-Frame-Options "${frame}"
+      Referrer-Policy "strict-origin-when-cross-origin"
+    }
+  '';
+
+  # Shared "ami" account: bcrypt hash pulled from the age secret.
+  amiAuth = ''
+    basic_auth {
+      ami {file.${config.age.secrets.webguest.path}}
+    }
+  '';
+
+  # A plain proxy vhost: json log, upstream, security headers.
+  proxyVhost = frame: target: accessLog + ''
+    reverse_proxy ${target}
+  '' + securityHeaders frame;
+
+  # Same with the "ami" basic auth in front.
+  authProxyVhost = frame: target: accessLog + amiAuth + ''
+    reverse_proxy ${target}
+  '' + securityHeaders frame;
 in
 {
   services.caddy = {
     enable = true;
-    virtualHosts.${start_fqdn}.extraConfig = ''
-      log {
-        output stdout
-        format json
-      }
-      
-      root * ${start_folder}
+    # ACME account contact: certificate problem and expiry notices.
+    email = "contact@766c70.com";
+
+    virtualHosts."start.766c70.com".extraConfig = accessLog + ''
+      root * /var/www/Minimal-Startpage
       file_server
+    '' + securityHeaders "SAMEORIGIN";
 
-      header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-        X-Content-Type-Options "nosniff"
-        X-Frame-Options "SAMEORIGIN"
-        Referrer-Policy "strict-origin-when-cross-origin"
-      }
-    '';
-    virtualHosts.${ntfy_fqdn}.extraConfig = ''
-      log {
-        output stdout
-        format json
-      }
-      
-      reverse_proxy http://${local_ip}:${ntfy_port}
+    virtualHosts."azul.766c70.com".extraConfig = proxyVhost "DENY" "http://${azul_ip}:8123";
+    virtualHosts."maison.766c70.com".extraConfig = proxyVhost "DENY" "http://${local_ip}:8123";
+    virtualHosts."ntfy.766c70.com".extraConfig = proxyVhost "DENY" "http://${local_ip}:2586";
+    virtualHosts."rss.766c70.com".extraConfig = proxyVhost "DENY" "http://${local_ip}:8080";
+    virtualHosts."pictures.766c70.com".extraConfig = proxyVhost "DENY" "http://${local_ip}:2283";
+    virtualHosts."dav.766c70.com".extraConfig = proxyVhost "DENY" "http://${local_ip}:5232";
+    virtualHosts."share.766c70.com".extraConfig = authProxyVhost "DENY" "http://${local_ip}:8097";
 
-      header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-        X-Content-Type-Options "nosniff"
-        X-Frame-Options "DENY"
-        Referrer-Policy "strict-origin-when-cross-origin"
-      }
-    '';
-    virtualHosts.${azul_fqdn}.extraConfig = ''
-      log {
-        output stdout
-        format json
-      }
+    # Etherpad behind the shared basic auth. Note: the old explicit
+    # "header { header_up ... }" block here was dead code - header_up
+    # is only valid inside reverse_proxy, and caddy adapt turned it
+    # into a response-header named "header_up" that never reached the
+    # app. Removed; reverse_proxy already forwards X-Forwarded-For and
+    # X-Forwarded-Proto from the client, which is what etherpad actually
+    # runs on (and trusts, from 127.0.0.1).
+    virtualHosts."pad.766c70.com".extraConfig = authProxyVhost "SAMEORIGIN" "http://${local_ip}:3000";
 
-      reverse_proxy http://${azul_ip}:${azul_port}
-
-      header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-        X-Content-Type-Options "nosniff"
-        X-Frame-Options "DENY"
-        Referrer-Policy "strict-origin-when-cross-origin"
-      }
-    '';
-    virtualHosts.${maison_fqdn}.extraConfig = ''
-      log {
-        output stdout
-        format json
-      }
-
-      reverse_proxy http://${local_ip}:${maison_port}
-
-      header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-        X-Content-Type-Options "nosniff"
-        X-Frame-Options "DENY"
-        Referrer-Policy "strict-origin-when-cross-origin"
-      }
-    '';
-    virtualHosts.${rss_fqdn}.extraConfig = ''
-      log {
-        output stdout
-        format json
-      }
-
-      reverse_proxy http://${local_ip}:${rss_port}
-
-      header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-        X-Content-Type-Options "nosniff"
-        X-Frame-Options "DENY"
-        Referrer-Policy "strict-origin-when-cross-origin"
-      }
-    '';
-    virtualHosts.${pictures_fqdn}.extraConfig = ''
-      log {
-        output stdout
-        format json
-      }
-      
-      reverse_proxy http://${local_ip}:${pictures_port}
-
-      header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-        X-Content-Type-Options "nosniff"
-        X-Frame-Options "DENY"
-        Referrer-Policy "strict-origin-when-cross-origin"
-      }
-    '';
-    virtualHosts.${pad_fqdn}.extraConfig = ''
-      log {
-        output stdout
-        format json
-      }
-
-      basic_auth {
-        ami {file.${config.age.secrets.webguest.path}}
-      }	
-      
-      reverse_proxy http://${local_ip}:${pad_port}
-      
-      header {
-        header_up Host {host}
-        header_up X-Forwarded-For {remote_host}
-        header_up X-Forwarded-Host {host}
-        header_up X-Forwarded-Proto {scheme}
-      }
-
-      header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-        X-Content-Type-Options "nosniff"
-        X-Frame-Options "SAMEORIGIN"
-        Referrer-Policy "strict-origin-when-cross-origin"
-      }
-    '';
-    virtualHosts.${radicale_fqdn}.extraConfig = ''
-      log {
-        output stdout
-        format json
-      }
-      
-      reverse_proxy http://${local_ip}:${radicale_port}
-
-      header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-        X-Content-Type-Options "nosniff"
-        X-Frame-Options "DENY"
-        Referrer-Policy "strict-origin-when-cross-origin"
-      }
-    '';
-    virtualHosts.${share_fqdn}.extraConfig = ''
-      log {
-        output stdout
-        format json
-      }
-
-      basic_auth {
-        ami {file.${config.age.secrets.webguest.path}}
-      }	
-
-      reverse_proxy http://${local_ip}:${share_port}
-
-      header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-        X-Content-Type-Options "nosniff"
-        X-Frame-Options "DENY"
-        Referrer-Policy "strict-origin-when-cross-origin"
-      }
-    '';
-    virtualHosts.${edp_fqdn}.extraConfig = ''
-      log {
-        output stdout
-        format json
-      }
-
-      basic_auth {
-        ami {file.${config.age.secrets.webguest.path}}
-      }
-
+    virtualHosts."edp.766c70.com".extraConfig = accessLog + amiAuth + ''
       @edpimg path_regexp edpimg ^/edp-proxy/img/([a-z0-9.-]+\.ecoledirecte\.com)(/.*)$
       handle @edpimg {
         rewrite * /{re.edpimg.2}
@@ -206,7 +90,7 @@ in
           header_up -X-Forwarded-For
           header_up -X-Forwarded-Proto
           header_up -X-Forwarded-Host
-          header_down Set-Cookie "domain=ecoledirecte\.com" "domain=edp.766c70.com"
+          header_down Set-Cookie "domain=ecoledirecte\\.com" "domain=edp.766c70.com"
         }
       }
 
@@ -216,13 +100,6 @@ in
         try_files {path} /index.html
         file_server
       }
-
-      header {
-        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-        X-Content-Type-Options "nosniff"
-        X-Frame-Options "SAMEORIGIN"
-        Referrer-Policy "strict-origin-when-cross-origin"
-      }
-    '';
+    '' + securityHeaders "SAMEORIGIN";
   };
 }
