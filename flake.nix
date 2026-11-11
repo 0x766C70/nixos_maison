@@ -19,13 +19,12 @@
   };
 
   outputs =
-    inputs@{
-      nixpkgs,
-      home-manager,
-      agenix,
-      mistral-vibe,
-      ...
-      }:
+    inputs@{ nixpkgs
+    , home-manager
+    , agenix
+    , mistral-vibe
+    , ...
+    }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
