@@ -36,6 +36,9 @@
         # LAN-facing address; firewall.nix opens 8123 on eno1 for it.
         internal_url = "http://192.168.1.42:8123";
         name = "Paris";
+        # Rounded to ~1 km on purpose: Home Assistant only needs this for
+        # sun elevation and weather; the repository is public, the exact
+        # street address location is nobody's business.
         latitude = "48.88";
         longitude = "2.38";
         elevation = 35;

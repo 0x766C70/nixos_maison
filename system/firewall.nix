@@ -14,7 +14,7 @@ let
   #   niveau racine, ou un module avec openFirewall=true) sauf acces
   #   public deliberement voulu: les ouvertures globales fuitent aussi
   #   sur incusbr1 (le bridge des conteneurs Incus) et sur l'IP publique
-  #   du VPN FDN (REDACTED).
+  #   l'adresse publique du VPN FDN.
   # - Inutile de binder un service sur l'IP Tailscale fixe : le bind
   #   echoue au demarrage si tailscaled n'a pas encore attribue l'IP
   #   (voir l'incident "100.64.0.*"); preferer 0.0.0.0 + firewall.
