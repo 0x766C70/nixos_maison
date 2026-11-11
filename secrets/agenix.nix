@@ -8,7 +8,10 @@
   };
   age.secrets.mail_infomaniak = {
     file = ./mail_infomaniak.age;
-    owner = "vlp";
+    # Read by root-run msmtp units only (see system/msmtp.nix); it must
+    # not be readable by the interactive user.
+    owner = "root";
+    group = "root";
   };
   age.secrets.luks_sdb1 = {
     file = ./luks_sdb1.age;
