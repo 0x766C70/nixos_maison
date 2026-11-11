@@ -85,4 +85,13 @@
     group = "murmur";
     mode = "0400";
   };
+  # OpenVPN FDN client configuration, read by the root-run
+  # openvpn-officeVPN service (configuration.nix). Replaces the
+  # plaintext /root/fdn.conf that a fresh machine would not have.
+  age.secrets.fdn_vpn = {
+    file = ./fdn_vpn.age;
+    owner = "root";
+    group = "root";
+    mode = "0400";
+  };
 }
