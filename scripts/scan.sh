@@ -52,7 +52,7 @@ else
   JPEG_QUALITY="${JPEG_QUALITY:-85}"
 fi
 
-#mkdir -p "$OUTPUT_DIR"
+mkdir -p "$OUTPUT_DIR"
 
 if command -v magick >/dev/null 2>&1; then
   IMAGE_CONVERTER="magick"
@@ -80,12 +80,12 @@ if [ "$MODE" = "hd" ]; then
   PNG_OUTPUT_FILE="${OUTPUT_DIR}/${SCAN_NAME}_${DATE}.png"
   mv "$TMP_PNG" "$PNG_OUTPUT_FILE"
   chown syncthing:syncthing "$PNG_OUTPUT_FILE"
-  chmod 775 "$PNG_OUTPUT_FILE"
+  chmod 664 "$PNG_OUTPUT_FILE"
 fi
 
 mv "$TMP_JPG" "$JPG_OUTPUT_FILE"
 chown syncthing:syncthing "$JPG_OUTPUT_FILE"
-chmod 775 "$JPG_OUTPUT_FILE"
+chmod 664 "$JPG_OUTPUT_FILE"
 
 trap - EXIT INT TERM
 
