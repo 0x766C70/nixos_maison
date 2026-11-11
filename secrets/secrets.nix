@@ -18,4 +18,7 @@ in
   "syncthing.age".publicKeys = [ user1 ];
   "webguest.age".publicKeys = [ user1 ];
   "murmur.age".publicKeys = [ user1 ];
+  # OpenVPN FDN configuration (fdn.conf): contains the account
+  # credentials, hence root-only like the other root-read secrets.
+  "fdn_vpn.age".publicKeys = [ user1 ];
 }
