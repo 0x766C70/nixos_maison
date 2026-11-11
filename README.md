@@ -8,6 +8,8 @@ This repository defines a flake-based NixOS host with modular configuration for:
 
 - Media automation and streaming: Jellyfin, Transmission, SABnzbd, Prowlarr, Radarr, Sonarr, Lidarr, Seerr, and cross-seed
 - Photo management with Immich
+- Home automation with Home Assistant (LAN and Tailscale)
+- RSS reading with Miniflux (`rss.766c70.com`)
 - File sync with Syncthing (maison, pixel, laptop)
 - Calendar and contacts sync with Radicale (`dav.766c70.com`)
 - Collaborative editing with Etherpad Lite
@@ -32,9 +34,11 @@ This repository defines a flake-based NixOS host with modular configuration for:
 ├── home.nix
 ├── apps.nix
 ├── services/
-│   ├── immich.nix
-│   ├── filebrowser.nix
 │   ├── etherpad-lite.nix
+│   ├── filebrowser.nix
+│   ├── ha.nix
+│   ├── immich.nix
+│   ├── miniflux.nix
 │   ├── mqtt.nix
 │   ├── murmur.nix
 │   ├── ntfy.nix
@@ -66,11 +70,13 @@ This repository defines a flake-based NixOS host with modular configuration for:
 
 ### Network exposure
 
+No port is opened globally except SSH (`1337`, keys only, fail2ban). Everything else is scoped per interface:
+
 - Public interfaces: SSH (`1337`) only
-- OpenVPN only: Caddy (`80`, `443`), Mosquitto (`1883`), Transmission peer traffic (`51413`)
-- Tailscale only: Immich (`2283`), ntfy (`2586`), Seerr (`5055`), Radicale (`5232`, also reverse proxied as `dav.766c70.com`), Murmur (`64738` TCP/UDP), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`)
-- Etherpad Lite runs on localhost (`127.0.0.1:3000`) and is exposed through Caddy (`80/443` on `tun0`)
-- File Browser runs on localhost (`127.0.0.1:8097`) and is exposed only through Caddy (`80/443` on `tun0`)
+- Local LAN (`eno1`) only: Samba (`445`), Home Assistant (`8123`), Jellyfin (`8096`) for tablets and consoles, Seerr (`5055`), Syncthing direct sync (`22000`), wsdd discovery (`5357`)
+- OpenVPN only: Caddy (`80`, `443`), Mosquitto (`1883`), Transmission peer traffic (`51413`), Murmur (`64738`)
+- Tailscale only: Immich (`2283`), ntfy (`2586`), Seerr (`5055`), Radicale (`5232`, also reverse proxied as `dav.766c70.com`), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`), Syncthing direct sync (`22000`)
+- Localhost only: Etherpad Lite (`127.0.0.1:3000`), File Browser (`127.0.0.1:8097`), Miniflux (`127.0.0.1:8080`), Prometheus and its node exporter — all reached through Caddy or an ssh tunnel
 
 That split is deliberate. Exposing everything to the open internet would be a bit too Death Star exhaust port for my taste.
 
@@ -112,31 +118,39 @@ Current encrypted secrets cover:
 - Grafana Cloud remote write credentials
 - SMTP credentials for notifications
 - LUKS unlock material
+- The OpenVPN client configuration (certificates and credentials inline)
 - Mosquitto credentials
 - Meshtastic bridge configuration
 - cross-seed settings
 - Radicale htpasswd users
 - Syncthing GUI credentials
-- Caddy basic-auth users for File Browser
+- Caddy basic-auth users (shared `ami` account for pad, share and edp)
+- Murmur server password
+- Miniflux admin credentials
 
 ## Reverse-proxied endpoints
 
 Caddy currently handles:
 
 - `start.766c70.com` → static start page
+- `maison.766c70.com` → Home Assistant on this host
+- `azul.766c70.com` → Home Assistant on the secondary host
 - `ntfy.766c70.com` → ntfy push notification service (auth-gated, `127.0.0.1:2586`)
-- `pad.766c70.com` → Etherpad Lite collaborative editor (`127.0.0.1:3000` behind Caddy)
-- `dav.766c70.com` → Radicale calendar/contact sync service (reverse proxied by Caddy to the service on port `5232`)
-- `share.766c70.com` → File Browser read-only sharing UI (`127.0.0.1:8097`, Caddy basic-auth protected)
+- `rss.766c70.com` → Miniflux (`127.0.0.1:8080`)
+- `pictures.766c70.com` → Immich (`2283`, also reachable directly over Tailscale)
+- `pad.766c70.com` → Etherpad Lite collaborative editor (`127.0.0.1:3000`, basic-auth protected)
+- `dav.766c70.com` → Radicale calendar/contact sync service
+- `share.766c70.com` → File Browser read-only sharing UI (`127.0.0.1:8097`, basic-auth protected)
+- `edp.766c70.com` → EcoleDirecte proxy for the kids' homework app (basic-auth protected)
 
 ## Operational notes
 
 ### Backups
 
-- `backup_data`: daily local backup of `/mnt/pictures/` and `/mnt/data/` to `/home/vlp/backup/`
+- `backup_data`: daily local backup to the LUKS-encrypted `/home/vlp/backup` — `/mnt/pictures/`, `/mnt/data/`, Radicale collections, Home Assistant state, plus `pg_dump`s of the Miniflux and Immich databases
 - `remote_backup_data`: daily rsync copy of the local backup set to `azul` over Tailscale
-- `backup-failure-notification@.service`: sends failure alerts via `msmtp`
-- `luks-sdb1-unlock` must succeed before writing to `/home/vlp/backup`
+- `backup-failure-notification@.service`: sends failure alerts via `msmtp` (authenticated, STARTTLS on 587 with certificate verification)
+- `luks-sdb1-unlock` must succeed before writing to `/home/vlp/backup`; a present-but-unopenable disk fails the unit and triggers the mail alert rather than silently passing
 
 ### Monitoring and alerts
 
@@ -146,21 +160,26 @@ Caddy currently handles:
 
 ### Storage and sharing
 
-- Samba exports `/mnt/media/library/audio/` as the `Music` share
+- Samba exports `/mnt/media/library/audio/` as the `Music` share (guest-readable for the Sonos speakers, read-only) and `/mnt/share` as `Share` (authenticated write, guest read)
 - Several media services bind `/mnt/media/` into their service sandboxes
 - Immich stores data under `/mnt/pictures/` — `exiftool`, `ffmpeg`, and `imagemagick` are installed globally as system packages to support its metadata extraction, video transcoding, and preview generation pipelines
 - Syncthing uses `/mnt/data/` as its data directory and syncs the `Documents` and `Documents_mifa` folders across three peers: `maison`, `pixel`, and `laptop`
 - File Browser serves `/mnt/data/` for share links and is bound read-only by systemd
+- NFS exports from the NAS are mounted on demand (automount, pinned NFSv3, 15s mount timeout with the NAS down)
 
 ### Voice chat
 
-- Murmur (Mumble server) is enabled with default service settings and is reachable only on Tailscale (`64738` TCP/UDP)
+- Murmur (Mumble server) is reachable only on the VPN and Tailscale (`64738` TCP/UDP); its password lives in an agenix secret
 
 ### Security
 
-- SSH key-based auth only
-- nftables firewall with interface-specific exposure rules
-- fail2ban jails protect SSH, Caddy auth failures, and Nextcloud-related login abuse rules that remain available if that service returns later
+- SSH key-based auth only, fail2ban on top
+- nftables firewall with interface-specific exposure rules — the doctrine is written into `system/firewall.nix`
+- fail2ban covers SSH plus every Caddy vhost that answers 401/403 (the three basic-auth vhosts and the self-authenticating apps), with the home networks whitelisted and incremental ban times
+- Transmission is VPN-only by design: a nftables kill-switch drops all its traffic that does not leave through the OpenVPN tunnel, so a VPN outage fails closed instead of leaking through the ISP
+- Service uid/gid are pinned where identity must survive a reinstall (NFSv3 `sec=sys` checks numbers, the NAS ACLs reference them)
+- Secrets stay out of the store: agenix everywhere, including the OpenVPN client configuration
+- The Home Assistant coordinates are rounded on purpose; the box has no other identifying data worth scrubbing — the git history was filtered before the repository went public
 
 ## License
 
