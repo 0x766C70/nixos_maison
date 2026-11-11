@@ -90,7 +90,14 @@ in
           header_up -X-Forwarded-For
           header_up -X-Forwarded-Proto
           header_up -X-Forwarded-Host
-          header_down Set-Cookie "domain=ecoledirecte\\.com" "domain=edp.766c70.com"
+          # The search pattern uses a [.] character class instead of a
+          # backslash-escaped dot: at least twice in this file's history
+          # a stray escaping level (Nix string -> Caddyfile -> regexp)
+          # turned "\." into a never-matching "\\." and silently killed
+          # the rewrite, which the browser then reports as cookies
+          # "rejected for invalid domain". A character class has no
+          # escaping at any layer and cannot regress this way.
+          header_down Set-Cookie "domain=ecoledirecte[.]com" "domain=edp.766c70.com"
         }
       }
 
