@@ -21,4 +21,7 @@ in
   # OpenVPN FDN configuration (fdn.conf): contains the account
   # credentials, hence root-only like the other root-read secrets.
   "fdn_vpn.age".publicKeys = [ user1 ];
+  # botbot_news config.json (LLM api keys, ntfy password, Miniflux
+  # token): read by the system botbot user only.
+  "botbot.age".publicKeys = [ user1 ];
 }

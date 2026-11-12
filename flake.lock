@@ -21,6 +21,22 @@
         "type": "github"
       }
     },
+    "botbotNews": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793272969,
+        "narHash": "sha256-7NrUNPfkaux1qIdgmmtkSTiTniSgvwcKzQdR/rSHeTU=",
+        "owner": "0x766C70",
+        "repo": "botbot_news",
+        "rev": "4723d6b44997fe8e144ec9019768e13f11281a64",
+        "type": "github"
+      },
+      "original": {
+        "owner": "0x766C70",
+        "repo": "botbot_news",
+        "type": "github"
+      }
+    },
     "crane": {
       "locked": {
         "lastModified": 1790899423,
@@ -225,6 +241,7 @@
     "root": {
       "inputs": {
         "agenix": "agenix",
+        "botbotNews": "botbotNews",
         "edp": "edp",
         "home-manager": "home-manager_2",
         "mistral-vibe": "mistral-vibe",

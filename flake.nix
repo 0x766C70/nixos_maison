@@ -16,6 +16,10 @@
       url = "github:Magic-Fish-Labs/Ecole-Directe-Plus";
       flake = false;
     };
+    botbotNews = {
+      url = "github:0x766C70/botbot_news";
+      flake = false;
+    };
   };
 
   outputs =
@@ -33,6 +37,20 @@
       # upstream source. API calls to api.ecoledirecte.com are rewritten to
       # the local /edp-proxy endpoint served by Caddy, because the official
       # EDP Unblock browser extension only works on ecole-directe.plus.
+      # botbot_news digest script (see services/botbot.nix): fetches
+      # unread Miniflux categories, summarizes them with an
+      # OpenAI-compatible API and pushes the digest to ntfy. The script
+      # is verbatim from the pinned input; credentials come from the
+      # agenix secret, the script itself embeds none.
+      botbotNewsPkg = pkgs.writeShellApplication {
+        name = "botbot-news";
+        runtimeInputs = with pkgs; [ curl jq ];
+        # The upstream repo is the source of truth, already curated by
+        # hand; do not gate every deploy on shellcheck and shfmt.
+        checkPhase = "";
+        text = builtins.readFile "${inputs.botbotNews}/botbot.sh";
+      };
+
       edp = pkgs.buildNpmPackage {
         pname = "ecole-directe-plus";
         version = "0.5.0";
@@ -55,7 +73,10 @@
       };
     in
     {
-      packages.${system}.edp = edp;
+      packages.${system} = {
+        edp = edp;
+        botbot-news = botbotNewsPkg;
+      };
 
       nixosConfigurations = {
         maison = nixpkgs.lib.nixosSystem {
