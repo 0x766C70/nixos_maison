@@ -94,4 +94,12 @@
     group = "root";
     mode = "0400";
   };
+  # botbot_news config.json (LLM api keys, ntfy password, Miniflux
+  # token), bind-mounted read-only into the botbot-news@ services.
+  age.secrets.botbot = {
+    file = ./botbot.age;
+    owner = "botbot";
+    group = "botbot";
+    mode = "0400";
+  };
 }

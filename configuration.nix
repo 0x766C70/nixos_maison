@@ -36,6 +36,7 @@ in
       ./services/filebrowser.nix
       ./services/etherpad-lite.nix
       ./services/murmur.nix
+      ./services/botbot.nix
     ];
 
   # Bootloader.
