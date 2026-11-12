@@ -13,7 +13,8 @@
   boot.initrd.kernelModules = [ ];
   boot.kernelModules = [ "kvm-intel" ];
   boot.extraModulePackages = [ ];
-
+  boot.loader.systemd-boot.editor = false;
+  
   fileSystems."/" =
     {
       device = "/dev/disk/by-uuid/16ca5598-4fe9-4ef7-85ce-ba588fe377c1";
