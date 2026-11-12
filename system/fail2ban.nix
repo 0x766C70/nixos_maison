@@ -69,6 +69,22 @@ in
       caddy-maison = caddyJail "maison.766c70.com";
       caddy-pictures = caddyJail "pictures.766c70.com";
       caddy-dav = caddyJail "dav.766c70.com";
+
+      # MQTT credential brute force: port 1883 is reachable through the
+      # VPN and gets continuously probed by internet scanners (five
+      # distinct source IPs in one week of journal). Mosquitto logs
+      # the client IP on the rejection line, which fail2ban matches
+      # directly - validated 112/112 against the live journal.
+      mosquitto = {
+        settings = {
+          enabled = true;
+          backend = "systemd";
+          journalmatch = "_SYSTEMD_UNIT=mosquitto.service";
+          port = "1883";
+          findtime = "10m";
+          failregex = ''^.* Client \S+ \[<HOST>:\d+\] disconnected: not authorised\.$'';
+        };
+      };
     };
   };
 }
