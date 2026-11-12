@@ -53,6 +53,11 @@ in
       Type = "oneshot";
       User = "botbot";
       Group = "botbot";
+      # %i (the instance name = the Miniflux category) is only
+      # expanded by systemd in ExecStart itself, never inside script
+      # blocks - using script= passed a literal "%i" to botbot-news.
+      # -d skips the internal randomized sleep; systemd handles randomization.
+      ExecStart = "${botbotNewsPkg}/bin/botbot-news -d %i";
       # The script resolves ${HOME}/.config/botbot/config.json.
       # Mount the agenix secret there, read-only, instead of copying
       # it around: one source of truth, no world-readable copies.
@@ -66,12 +71,6 @@ in
       RestrictAddressFamilies = [ "AF_INET" "AF_INET6" ];
       CapabilityBoundingSet = "";
     };
-
-    # -d skips the internal randomized sleep; systemd handles randomization.
-    scriptArgs = "";
-    script = ''
-      exec ${botbotNewsPkg}/bin/botbot-news -d %i
-    '';
   };
 
   systemd.timers = builtins.listToAttrs (builtins.map
