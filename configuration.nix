@@ -196,14 +196,15 @@ in
     settings = {
       PasswordAuthentication = false;
       AllowUsers = [ "vlp" ];
-      UseDns = true;
+      #UseDns = true;
       X11Forwarding = false;
-      PermitRootLogin = "prohibit-password";
+      PermitRootLogin = "no";
       # Default AllowTcpForwarding=yes is what azul's reverse tunnel (and
       # any ad-hoc -L/-R port forward) relies on; keep it spelled out so
       # it does not drift with a future default change. The remote backup
       # itself goes azul directly over tailscale (remote_backup_data).
       AllowTcpForwarding = "yes";
+      KbdInteractiveAuthentication = false;
     };
   };
 
