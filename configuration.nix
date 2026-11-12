@@ -120,6 +120,9 @@ in
     linger = true;
   };
 
+  # configuration.nix
+  nix.settings.allowed-users = [ "root" "@wheel" ];
+
   users.users.immich.extraGroups = [ "video" "render" ];
 
   # Legacy bulk account from the pre-per-service-user era: no process
