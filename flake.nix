@@ -82,7 +82,7 @@
         maison = nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = {
-            inherit inputs edp;
+            inherit inputs edp botbotNewsPkg;
           };
           modules = [
             ./configuration.nix
