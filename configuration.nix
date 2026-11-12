@@ -197,7 +197,6 @@ in
     settings = {
       PasswordAuthentication = false;
       AllowUsers = [ "vlp" ];
-      #UseDns = true;
       X11Forwarding = false;
       PermitRootLogin = "no";
       # Default AllowTcpForwarding=yes is what azul's reverse tunnel (and
