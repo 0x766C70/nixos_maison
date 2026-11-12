@@ -19,7 +19,7 @@
       
             # Send email notification - don't use set -e to ensure we always attempt to send
             if echo "Subject: Backup Failed on Maison - $FAILED_SERVICE
-      From: monitoring@fdn.fr
+      From: monitoring@766c70.com
       To: $MONITORING_EMAIL
 
       Backup Failure Alert
