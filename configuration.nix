@@ -42,6 +42,7 @@ in
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  boot.loader.systemd-boot.editor = false;
   # Forwarding moved here from hardware-configuration.nix (a generated
   # file that nixos-generate-config may overwrite at any time): the
   # Incus bridge NAT depends on it (networking.nat is off; incus
