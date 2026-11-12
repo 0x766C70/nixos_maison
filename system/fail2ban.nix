@@ -5,14 +5,21 @@ let
   # "request" object and the status is a top-level field, so a single
   # failregex per host is enough. Validated against real journal lines,
   # IPv4 and IPv6 (the v6 requests from the local hairpin included).
+  # fail2ban requires a filter.d/<jail>.conf for every jail, even when the
+  # failregex lives in the jail settings: no filter file means the whole
+  # jail is skipped at startup with "Unable to read the filter". The NixOS
+  # module's jails.<name>.filter option generates that file for us.
   caddyJail = fqdn: {
+    filter = {
+      Definition = {
+        failregex = ''^.*"request":\{"remote_ip":"<HOST>".*"host":"${lib.escapeRegex fqdn}".*\}.*"status":(401|403).*$'';
+      };
+    };
     settings = {
-      enabled = true;
       backend = "systemd";
       journalmatch = "_SYSTEMD_UNIT=caddy.service";
       port = "http,https";
       findtime = "10m";
-      failregex = ''^.*"request":\{"remote_ip":"<HOST>".*"host":"${lib.escapeRegex fqdn}".*\}.*"status":(401|403).*$'';
     };
   };
 in
@@ -76,13 +83,16 @@ in
       # the client IP on the rejection line, which fail2ban matches
       # directly - validated 112/112 against the live journal.
       mosquitto = {
+        filter = {
+          Definition = {
+            failregex = ''^.* Client \S+ \[<HOST>:\d+\] disconnected: not authorised\.$'';
+          };
+        };
         settings = {
-          enabled = true;
           backend = "systemd";
           journalmatch = "_SYSTEMD_UNIT=mosquitto.service";
           port = "1883";
           findtime = "10m";
-          failregex = ''^.* Client \S+ \[<HOST>:\d+\] disconnected: not authorised\.$'';
         };
       };
     };
