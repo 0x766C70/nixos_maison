@@ -24,6 +24,7 @@ in
       ./system/fail2ban.nix
       ./system/samba.nix
       ./system/scan.nix
+      ./system/pentest.nix
       # service apps configuration
       ./services/ha.nix
       ./services/syncthing.nix
