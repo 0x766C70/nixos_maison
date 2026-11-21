@@ -62,13 +62,35 @@ let
     }
   '';
 
-  # A plain proxy vhost: json log, upstream, robots.txt, security headers.
-  proxyVhost = frame: target: accessLog + robotsTxt + ''
+  # RFC 9116 security.txt, missing on both recon rounds of 2026-11-21
+  # ("absent" each time). It tells anyone probing the host where a
+  # report belongs: monitoring@766c70.com, the mailbox pentest-fetch
+  # already watches. Served by Caddy like robots.txt: respond sorts
+  # before basic_auth and reverse_proxy, so every vhost - including
+  # the ami-protected ones - answers with this exact 200 and the
+  # upstream never sees the request. Expires is mandatory per the
+  # RFC: bump it yearly along the way - a stale date makes tools
+  # assume the file is abandoned.
+  securityTxt = ''
+    @sectxt path /.well-known/security.txt
+    respond @sectxt 200 {
+      close
+      body <<EOT
+      Contact: mailto:monitoring@766c70.com
+      Expires: 2027-11-21T17:00:00.000Z
+      Preferred-Languages: fr, en
+      EOT
+    }
+  '';
+
+  # A plain proxy vhost: json log, upstream, well-known files,
+  # security headers.
+  proxyVhost = frame: target: accessLog + robotsTxt + securityTxt + ''
     reverse_proxy ${target}
   '' + securityHeaders frame;
 
   # Same with the "ami" basic auth in front.
-  authProxyVhost = frame: target: accessLog + robotsTxt + amiAuth + ''
+  authProxyVhost = frame: target: accessLog + robotsTxt + securityTxt + amiAuth + ''
     reverse_proxy ${target}
   '' + securityHeaders frame;
 in
@@ -93,7 +115,7 @@ in
       }
     '';
 
-    virtualHosts."start.766c70.com".extraConfig = accessLog + robotsTxt + ''
+    virtualHosts."start.766c70.com".extraConfig = accessLog + robotsTxt + securityTxt + ''
       root * /var/www/Minimal-Startpage
       file_server
     '' + securityHeaders "SAMEORIGIN";
@@ -115,7 +137,7 @@ in
     # runs on (and trusts, from 127.0.0.1).
     virtualHosts."pad.766c70.com".extraConfig = authProxyVhost "SAMEORIGIN" "http://${local_ip}:3000";
 
-    virtualHosts."edp.766c70.com".extraConfig = accessLog + robotsTxt + amiAuth + ''
+    virtualHosts."edp.766c70.com".extraConfig = accessLog + robotsTxt + securityTxt + amiAuth + ''
       @edpimg path_regexp edpimg ^/edp-proxy/img/([a-z0-9.-]+\.ecoledirecte\.com)(/.*)$
       handle @edpimg {
         rewrite * /{re.edpimg.2}
