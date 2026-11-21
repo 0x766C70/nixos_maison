@@ -104,9 +104,10 @@
   };
   # ntfy credentials for this host's notification identity (user
   # "maison", one ntfy topic per alert type so the phone can filter
-  # them). Currently used by the root-run pentest-fetch service to
-  # publish on the pentest_report topic; other root-run services can
-  # reuse it for their own topics.
+  # them). Currently consumed by systemd (LoadCredential of
+  # pentest-analyze.service, which pings the pentest_report topic only
+  # when a remediation PR is actually opened); other consumers can
+  # reuse the same credential mechanism for their own topics.
   age.secrets.ntfy_maison = {
     file = ./ntfy_maison.age;
     owner = "root";
