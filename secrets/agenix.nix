@@ -102,4 +102,12 @@
     group = "botbot";
     mode = "0400";
   };
+  # ntfy credentials for the pentest-fetch service: publish access to
+  # the pentest_report topic, so a new recon report pings the admin.
+  age.secrets.pentest = {
+    file = ./pentest.age;
+    owner = "root";
+    group = "root";
+    mode = "0400";
+  };
 }
