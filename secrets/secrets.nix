@@ -24,7 +24,8 @@ in
   # botbot_news config.json (LLM api keys, ntfy password, Miniflux
   # token): read by the system botbot user only.
   "botbot.age".publicKeys = [ user1 ];
-  # ntfy credentials (pentest user, publish on the pentest_report
-  # topic), read by the root-run pentest-fetch service only.
-  "pentest.age".publicKeys = [ user1 ];
+  # ntfy credentials for this host's notification identity ("maison"
+  # user, one topic per alert type), read by root-run services only:
+  # currently pentest-fetch publishing on the pentest_report topic.
+  "ntfy_maison.age".publicKeys = [ user1 ];
 }
