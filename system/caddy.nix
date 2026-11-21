@@ -12,15 +12,24 @@ let
     }
   '';
 
-  # The header set applied to every vhost. Only the framing policy
-  # differs: interactive apps that may embed each other keep
-  # SAMEORIGIN (start page, pad, edp), everything else is DENY.
+  # ===== Pentest remediation (recon report of 2026-11-21) =====
+  #
+  # The recon of maison.766c70.com found duplicated and contradictory
+  # security headers (X-Frame-Options DENY *and* SAMEORIGIN, doubled
+  # X-Content-Type-Options and Referrer-Policy). Root cause: Caddy's
+  # "header" directive APPENDS to what the upstream already sent
+  # instead of replacing it - Home Assistant sets its own
+  # X-Frame-Options: SAMEORIGIN, and our DENY got stacked on top.
+  # The ">" prefix switches each field to REPLACE semantics: whatever
+  # the upstream claims, Caddy's policy is the only value that
+  # leaves. One value per header, deterministic. Verified live with
+  # caddy 2.11.3 against an upstream that mimics Home Assistant.
   securityHeaders = frame: ''
     header {
-      Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
-      X-Content-Type-Options "nosniff"
-      X-Frame-Options "${frame}"
-      Referrer-Policy "strict-origin-when-cross-origin"
+      >Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+      >X-Content-Type-Options "nosniff"
+      >X-Frame-Options "${frame}"
+      >Referrer-Policy "strict-origin-when-cross-origin"
     }
   '';
 
@@ -31,13 +40,35 @@ let
     }
   '';
 
-  # A plain proxy vhost: json log, upstream, security headers.
-  proxyVhost = frame: target: accessLog + ''
+  # A fixed "disallow everything" robots.txt, answered by Caddy
+  # itself on every public vhost. The recon probed /robots.txt as an
+  # information source: whatever the upstream serves there (its own
+  # robots, a 404, or something with hints in it) is now irrelevant.
+  # The directive order does the work: "respond" sorts before
+  # basic_auth, reverse_proxy and file_server, so this exact 200 hits
+  # first without the request ever reaching the upstream - and bots
+  # (which never authenticate) get it even on the ami-protected
+  # vhosts. The heredoc syntax is used because a quoted "\n" stays
+  # literal in a Caddyfile: tested, the body would render with
+  # backslash-n characters.
+  robotsTxt = ''
+    @robots path /robots.txt
+    respond @robots 200 {
+      close
+      body <<EOT
+      User-agent: *
+      Disallow: /
+      EOT
+    }
+  '';
+
+  # A plain proxy vhost: json log, upstream, robots.txt, security headers.
+  proxyVhost = frame: target: accessLog + robotsTxt + ''
     reverse_proxy ${target}
   '' + securityHeaders frame;
 
   # Same with the "ami" basic auth in front.
-  authProxyVhost = frame: target: accessLog + amiAuth + ''
+  authProxyVhost = frame: target: accessLog + robotsTxt + amiAuth + ''
     reverse_proxy ${target}
   '' + securityHeaders frame;
 in
@@ -47,7 +78,22 @@ in
     # ACME account contact: certificate problem and expiry notices.
     email = "contact@766c70.com";
 
-    virtualHosts."start.766c70.com".extraConfig = accessLog + ''
+    # Caddy answers every HTTPS response with "alt-svc: h3=\":443\"",
+    # telling clients and scanners to try HTTP/3 over QUIC/UDP 443 -
+    # a port the firewall deliberately does not open (doctrine: no
+    # port without a reason). Result: QUIC attempts time out and fall
+    # back, pure latency noise plus a phantom surface the recon
+    # flagged as "to scan separately". Restricting the protocols to
+    # h1/h2 removes both the alt-svc advertisement and the UDP
+    # listener. If HTTP/3 is ever wanted: open UDP 443 in the
+    # firewall AND delete this block.
+    globalConfig = ''
+      servers {
+        protocols h1 h2
+      }
+    '';
+
+    virtualHosts."start.766c70.com".extraConfig = accessLog + robotsTxt + ''
       root * /var/www/Minimal-Startpage
       file_server
     '' + securityHeaders "SAMEORIGIN";
@@ -69,7 +115,7 @@ in
     # runs on (and trusts, from 127.0.0.1).
     virtualHosts."pad.766c70.com".extraConfig = authProxyVhost "SAMEORIGIN" "http://${local_ip}:3000";
 
-    virtualHosts."edp.766c70.com".extraConfig = accessLog + amiAuth + ''
+    virtualHosts."edp.766c70.com".extraConfig = accessLog + robotsTxt + amiAuth + ''
       @edpimg path_regexp edpimg ^/edp-proxy/img/([a-z0-9.-]+\.ecoledirecte\.com)(/.*)$
       handle @edpimg {
         rewrite * /{re.edpimg.2}
