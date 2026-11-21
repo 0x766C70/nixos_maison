@@ -17,6 +17,8 @@ This repository defines a flake-based NixOS host with modular configuration for:
 - Murmur voice server
 - Push notifications with ntfy (self-hosted, auth-gated)
 - Read-only direct media sharing with File Browser behind Caddy basic auth
+- News digests with botbot_news: Miniflux categories summarized by an LLM and pushed to ntfy on a schedule
+- An automated pentest loop: recon reports from the agentlab agent are fetched from the monitoring mailbox, analyzed by a mistral-vibe one-shot run, and turned into an assigned remediation PR — silently skipped when there is nothing to fix
 - Prometheus node monitoring with Grafana Cloud remote write
 - Local and remote backup timers with email failure notifications
 - Samba file sharing, OpenVPN, Tailscale, and Incus
@@ -34,6 +36,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 ├── home.nix
 ├── apps.nix
 ├── services/
+│   ├── botbot.nix
 │   ├── etherpad-lite.nix
 │   ├── filebrowser.nix
 │   ├── ha.nix
@@ -52,12 +55,14 @@ This repository defines a flake-based NixOS host with modular configuration for:
 │   ├── luks-sdb1.nix
 │   ├── msmtp.nix
 │   ├── nfs-mounts.nix
+│   ├── pentest.nix
 │   ├── prom.nix
 │   ├── samba.nix
 │   ├── scan.nix
 │   ├── timers.nix
 │   └── vim.nix
-├── scripts/
+├── scripts/        # scan.sh, pentest_fetch.py — sourced by their NixOS modules
+├── vibe/agents/    # mistral-vibe agent profiles (pentest-pr), deployed by home-manager
 └── secrets/
 ```
 
@@ -116,7 +121,7 @@ echo -n "hash_with_\_before_$" | agenix -e secrets/<name>.age
 Current encrypted secrets cover:
 
 - Grafana Cloud remote write credentials
-- SMTP credentials for notifications
+- SMTP/IMAP credentials for the monitoring mailbox (msmtp notifications and the pentest report fetcher)
 - LUKS unlock material
 - The OpenVPN client configuration (certificates and credentials inline)
 - Mosquitto credentials
@@ -127,6 +132,8 @@ Current encrypted secrets cover:
 - Caddy basic-auth users (shared `ami` account for pad, share and edp)
 - Murmur server password
 - Miniflux admin credentials
+- botbot_news LLM/Miniflux/ntfy configuration
+- The host's ntfy notification identity (`maison`, one topic per alert type) — consumed by `pentest-analyze.service` through a systemd credential, never through the Nix store
 
 ## Reverse-proxied endpoints
 
@@ -143,6 +150,8 @@ Caddy currently handles:
 - `share.766c70.com` → File Browser read-only sharing UI (`127.0.0.1:8097`, basic-auth protected)
 - `edp.766c70.com` → EcoleDirecte proxy for the kids' homework app (basic-auth protected)
 
+Caddy is also the security-policy owner of every vhost, a lesson from the pentest rounds: security headers use the replace modifier (`>`), so an upstream that already sets `X-Frame-Options` cannot stack a contradictory value on top of ours; every vhost answers `/robots.txt` (fixed disallow-all) and `/.well-known/security.txt` (RFC 9116, contact = the monitoring mailbox served into the pentest loop) itself, before any auth or proxying; and HTTP/3 is not advertised since the firewall deliberately keeps UDP 443 closed — no phantom QUIC surface for scanners or clients to waste time on.
+
 ## Operational notes
 
 ### Backups
@@ -157,6 +166,32 @@ Caddy currently handles:
 - Prometheus scrapes the local node exporter on port `9000`
 - Metrics are forwarded to Grafana Cloud via `remoteWrite`
 - `my_ip` checks the public IP every 2 hours and emails on change
+
+### News digests
+
+`botbot-news@.service` + timer pairs (one per Miniflux category) fetch unread entries, summarize them with an LLM and push a digest to the `botbot_talk` ntfy topic. Tech runs every two hours from 8:00 to 22:00, News every two hours from 9:00 to 19:00, each with a systemd-side randomized delay so arrivées feel less metronomic on the phone. A failed digest sends the usual failure mail.
+
+### Pentest reconnaissance loop
+
+The [agentlab](https://github.com/0x766C70/agentlab) recon agent mails its reports to `monitoring@766c70.com` with the host name in the subject; the full chain runs without a human:
+
+```text
+recon (agentlab) ──► mail ──► pentest-fetch (daily 9h ±30m, IMAPS to Infomaniak)
+                                    │  reports land in /var/lib/pentest-fetch/reports/
+                                    ▼
+                     pentest-report.path (PathChanged on the reports dir)
+                                    ▼
+                     pentest-analyze.service — one-shot mistral-vibe run
+                       (vibe -p --agent pentest-pr)
+                                    ▼
+           fixable findings ──► fix/* branch + assigned PR + ntfy ping
+           nothing to fix  ──► silence (verdict in the service journal)
+```
+
+- The fetcher deduplicates by `Message-ID` (marked processed only after the body is on disk), opens the mailbox read-only, and derives its topic filter from `networking.hostName`
+- The agent profile (`vibe/agents/pentest-pr.toml`, deployed by home-manager) carries the whole audit discipline — live verification over diffs, build validation before commit, the commit conventions — plus hard rules: no sudo, no `nixos-rebuild`, no push to main, no force-push; its permissions are allowlists, not a blanket bypass
+- Policy: the phone is pinged and a PR is opened only when the report actually requires a remediation; a run that ends without anything to do leaves no trace outside the journal
+- Every PR is assigned to the owner (GitHub notification), and an analysis crash sends the standard failure mail — nothing fails silently
 
 ### Storage and sharing
 
@@ -175,7 +210,7 @@ Caddy currently handles:
 
 - SSH key-based auth only, fail2ban on top
 - nftables firewall with interface-specific exposure rules — the doctrine is written into `system/firewall.nix`
-- fail2ban covers SSH plus every Caddy vhost that answers 401/403 (the three basic-auth vhosts and the self-authenticating apps), with the home networks whitelisted and incremental ban times
+- fail2ban covers SSH, every Caddy vhost that answers 401/403 (the three basic-auth vhosts and the self-authenticating apps), and Mosquitto auth failures on the VPN-exposed port 1883 — with the home networks whitelisted and incremental ban times; each jail ships its `filter.d` file through the NixOS module (a jail without its filter file is silently skipped at startup)
 - Transmission is VPN-only by design: a nftables kill-switch drops all its traffic that does not leave through the OpenVPN tunnel, so a VPN outage fails closed instead of leaking through the ISP
 - Service uid/gid are pinned where identity must survive a reinstall (NFSv3 `sec=sys` checks numbers, the NAS ACLs reference them)
 - Secrets stay out of the store: agenix everywhere, including the OpenVPN client configuration
