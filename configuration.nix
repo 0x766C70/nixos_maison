@@ -64,15 +64,52 @@ in
     # charge of the wifi interface only.
     networkmanager.unmanaged = [ "eno1" ];
     defaultGateway = "192.168.1.1";
-    # Shadowed while tailscale MagicDNS is active (resolv.conf ends up
-    # pointing at 100.100.100.100); kept as the fallback resolver if
-    # tailscale is ever disabled or removed.
-    nameservers = [ "1.1.1.1" ];
+    # DNS: everything goes to the FDN resolvers, encrypted with
+    # DNS-over-TLS (https://www.fdn.fr/actions/dns/). The "ip#name"
+    # form is what makes the certificate validatable: resolved checks
+    # the TLS certificate against that name (ns0 = 80.67.169.12 /
+    # 2001:910:800::12, ns1 = 80.67.169.40 / 2001:910:800::40 - both
+    # reached, certificate-verified and query-tested from this host).
+    # This list feeds services.resolved (below) through its DNS
+    # default; the old bare "1.1.1.1" entry silently bypassed DoT.
+    nameservers = [
+      "80.67.169.12#ns0.fdn.fr"
+      "80.67.169.40#ns1.fdn.fr"
+      "2001:910:800::12#ns0.fdn.fr"
+      "2001:910:800::40#ns1.fdn.fr"
+    ];
     interfaces = {
       eno1.ipv4.addresses = [{
         address = "192.168.1.42";
         prefixLength = 24;
       }];
+    };
+  };
+
+  services.resolved = {
+    enable = true;
+    settings.Resolve = {
+      # "opportunistic" rather than "strict": if DoT ever fails - FDN
+      # outage on 853 from a freshly rebuilt machine, captive network,
+      # anything - resolution degrades to plain DNS to the SAME FDN
+      # servers instead of hard-failing. That is the from-scratch
+      # guarantee: a redeployed host can always resolve github.com and
+      # cache.nixos.org to fix itself. Flip to "strict" if you prefer
+      # fail-closed over availability.
+      DNSOverTLS = "opportunistic";
+      # Explicit last-resort fallback to Cloudflare. The FDN resolvers
+      # only answer from FDN IPs, and this host reaches them through
+      # the FDN VPN - which is NOT up during the first minutes of a
+      # fresh reinstall, precisely when DNS is first needed. On such
+      # a machine the chain degrades: DoT to FDN fails, plain 53 to
+      # FDN fails, and this fallback (reachable from any network,
+      # DoT-capable since it carries a #name) keeps resolution alive
+      # until the tunnel is up. Deliberately replacing the compiled-in
+      # systemd fallback with these same explicit servers.
+      FallbackDNS = [
+        "1.1.1.1#cloudflare-dns.com"
+        "1.0.0.1#cloudflare-dns.com"
+      ];
     };
   };
 
