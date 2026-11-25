@@ -64,15 +64,45 @@ in
     # charge of the wifi interface only.
     networkmanager.unmanaged = [ "eno1" ];
     defaultGateway = "192.168.1.1";
-    # Shadowed while tailscale MagicDNS is active (resolv.conf ends up
-    # pointing at 100.100.100.100); kept as the fallback resolver if
-    # tailscale is ever disabled or removed.
-    nameservers = [ "1.1.1.1" ];
+    # DNS: everything goes to the FDN resolvers, encrypted with
+    # DNS-over-TLS (https://www.fdn.fr/actions/dns/). The "ip#name"
+    # form is what makes the certificate validatable: resolved checks
+    # the TLS certificate against that name (ns0 = 80.67.169.12 /
+    # 2001:910:800::12, ns1 = 80.67.169.40 / 2001:910:800::40 - both
+    # reached, certificate-verified and query-tested from this host).
+    # This list feeds services.resolved (below) through its DNS
+    # default; the old bare "1.1.1.1" entry silently bypassed DoT.
+    nameservers = [
+      "80.67.169.12#ns0.fdn.fr"
+      "80.67.169.40#ns1.fdn.fr"
+      "2001:910:800::12#ns0.fdn.fr"
+      "2001:910:800::40#ns1.fdn.fr"
+    ];
     interfaces = {
       eno1.ipv4.addresses = [{
         address = "192.168.1.42";
         prefixLength = 24;
       }];
+    };
+  };
+
+  services.resolved = {
+    enable = true;
+    settings.Resolve = {
+      # "opportunistic" rather than "strict": if DoT ever fails - FDN
+      # outage on 853 from a freshly rebuilt machine, captive network,
+      # anything - resolution degrades to plain DNS to the SAME FDN
+      # servers instead of hard-failing. That is the from-scratch
+      # guarantee: a redeployed host can always resolve github.com and
+      # cache.nixos.org to fix itself. Flip to "strict" if you prefer
+      # fail-closed over availability.
+      DNSOverTLS = "opportunistic";
+      # Explicit fallback to the same FDN servers (plain 53): without
+      # this the compiled-in systemd fallback (Cloudflare, Google)
+      # would silently take over if both primary servers vanished.
+      # Servers without a #name never qualify for DoT, so these stay
+      # the last-resort plain path and nothing else.
+      FallbackDNS = [ "80.67.169.12" "80.67.169.40" ];
     };
   };
 
