@@ -97,12 +97,19 @@ in
       # cache.nixos.org to fix itself. Flip to "strict" if you prefer
       # fail-closed over availability.
       DNSOverTLS = "opportunistic";
-      # Explicit fallback to the same FDN servers (plain 53): without
-      # this the compiled-in systemd fallback (Cloudflare, Google)
-      # would silently take over if both primary servers vanished.
-      # Servers without a #name never qualify for DoT, so these stay
-      # the last-resort plain path and nothing else.
-      FallbackDNS = [ "80.67.169.12" "80.67.169.40" ];
+      # Explicit last-resort fallback to Cloudflare. The FDN resolvers
+      # only answer from FDN IPs, and this host reaches them through
+      # the FDN VPN - which is NOT up during the first minutes of a
+      # fresh reinstall, precisely when DNS is first needed. On such
+      # a machine the chain degrades: DoT to FDN fails, plain 53 to
+      # FDN fails, and this fallback (reachable from any network,
+      # DoT-capable since it carries a #name) keeps resolution alive
+      # until the tunnel is up. Deliberately replacing the compiled-in
+      # systemd fallback with these same explicit servers.
+      FallbackDNS = [
+        "1.1.1.1#cloudflare-dns.com"
+        "1.0.0.1#cloudflare-dns.com"
+      ];
     };
   };
 
