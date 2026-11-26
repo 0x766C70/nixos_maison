@@ -1,10 +1,75 @@
 { config, pkgs, ... }:
-{
-  # State directory for storing the last known IP
-  systemd.tmpfiles.rules = [
-    "d /var/lib/my_ip 0755 root root - -"
-  ];
 
+let
+  # Port of azul's ip_monitor (nixos_azul, system/timers.nix): check
+  # the public IP at boot then every two hours, and fire a ntfy
+  # notification only when it changed since the last successful
+  # check. It replaces the email-based my_ip monitor - the mail path
+  # was the pre-ntfy era; the phone pings better than an inbox.
+  #
+  # The ntfy credentials come from the shared host identity secret
+  # (ntfy_maison.age, JSON {url, topic, user, password}) handed over
+  # by systemd as a credential: url/user/password from the JSON, but
+  # the topic is per-alert (ip_monitor here, pentest_report in
+  # pentest.nix) - the one-topic-per-alert doctrine.
+  ipMonitorScript = pkgs.writeShellScript "ip-monitor" ''
+    set -euo pipefail
+
+    HOST="${config.networking.hostName}"
+    TOPIC="ip_monitor"
+    CRED_DIR="''${CREDENTIALS_DIRECTORY:-/run/credentials/ip_monitor.service}"
+    CRED="$CRED_DIR/ntfy"
+    NTFY_URL="$(sed -n 's/.*"url": *"\([^"]*\)".*/\1/p' "$CRED")"
+    NTFY_USER="$(sed -n 's/.*"user": *"\([^"]*\)".*/\1/p' "$CRED")"
+    NTFY_PASS="$(sed -n 's/.*"password": *"\([^"]*\)".*/\1/p' "$CRED")"
+    # netrc matches on the host name, not the port: strip both
+    NTFY_HOST="$(printf '%s' "$NTFY_URL" | sed -n 's#.*://\([^:/]*\).*#\1#p')"
+
+    if ! CURRENT_IP="$(curl -sf --max-time 10 https://api.ipify.org)"; then
+      echo "ip-monitor: failed to fetch public IP, skipping" >&2
+      exit 1
+    fi
+
+    PREVIOUS_IP=""
+    if [ -f /var/lib/ip-monitor/last_ip ]; then
+      PREVIOUS_IP="$(cat /var/lib/ip-monitor/last_ip)"
+    fi
+
+    if [ "$CURRENT_IP" = "$PREVIOUS_IP" ]; then
+      echo "IP unchanged ($CURRENT_IP)"
+      exit 0
+    fi
+
+    # Keep the password out of the curl process argv (readable via
+    # /proc/<pid>/cmdline while curl runs): pass it through a private
+    # netrc file instead. PrivateTmp makes mktemp land in the
+    # service's own tmpfs, wiped when the service stops.
+    NETRC="$(mktemp)"
+    trap 'rm -f "$NETRC"' EXIT
+    chmod 0600 "$NETRC"
+    printf 'machine %s login %s password %s\n' "$NTFY_HOST" "$NTFY_USER" "$NTFY_PASS" > "$NETRC"
+
+    # Send the notification first; only persist the new IP on success
+    # so that a failed notification is retried on the next run.
+    if ! curl -sf --max-time 10 --netrc-file "$NETRC" \
+        -H "Title: $HOST - IP changed" \
+        -H "Tags: warning,globe_with_meridians" \
+        -d "Public IP changed from ''${PREVIOUS_IP:-unknown} to $CURRENT_IP" \
+        "''${NTFY_URL%/}/$TOPIC"
+    then
+      echo "ip-monitor: ntfy notification failed for IP $CURRENT_IP" >&2
+      exit 1
+    fi
+
+    mkdir -p /var/lib/ip-monitor
+    echo "$CURRENT_IP" > /var/lib/ip-monitor/last_ip
+    echo "ip-monitor: notified, state saved ($CURRENT_IP)"
+  '';
+in
+
+# The old /var/lib/my_ip state directory (email-based my_ip monitor)
+# is gone from the configuration; remove it once by hand if it exists.
+{
   # ===========================
   # Backup Failure Notification
   # ===========================
@@ -208,88 +273,54 @@
   # IP Address Monitor
   # ===========================
 
-  # Check IP every 2 hours instead of once a day for more responsiveness
-  systemd.timers."my_ip" = {
+  # Dedicated unprivileged user: the service needs no root - systemd
+  # hands over the credential and the state directory is its own.
+  users.groups.ip-monitor = { };
+  users.users.ip-monitor = {
+    isSystemUser = true;
+    group = "ip-monitor";
+    description = "ip-monitor systemd service user";
+  };
+
+  # Run at boot, then every 120 minutes (same schedule as azul).
+  systemd.timers."ip_monitor" = {
+    description = "Check the public IP every two hours";
     wantedBy = [ "timers.target" ];
     timerConfig = {
-      # "*-*-* */2:00:00" is not a valid systemd calendar spec: the timer
-      # silently failed to load ("bad unit file setting") and never fired.
-      # "00/2" steps through the hours 0,2,4,...,22.
-      OnCalendar = "*-*-* 00/2:00:00"; # Every 2 hours
-      Persistent = true;
-      Unit = "my_ip.service";
+      OnBootSec = "1min";
+      OnUnitActiveSec = "120min";
+      # Spread the load instead of firing exactly on the minute
+      AccuracySec = "1min";
+      RandomizedDelaySec = "5min";
     };
   };
 
-  systemd.services."my_ip" = {
-    description = "Monitor public IP and send email on change";
-    script = ''
-            set -e  # Exit immediately on error
-      
-            STATE_FILE="/var/lib/my_ip/last_ip"
-      
-            echo "Checking public IP at $(date)"
-      
-            # Fetch current public IP
-            CURRENT_IP=$(${pkgs.curl}/bin/curl -s https://api.ipify.org?format=json | ${pkgs.jq}/bin/jq -r '.ip')
-      
-            if [ -z "$CURRENT_IP" ]; then
-              echo "ERROR: Failed to fetch public IP"
-              exit 1
-            fi
-      
-            echo "Current IP: $CURRENT_IP"
-      
-            # Check if we have a previous IP
-            if [ -f "$STATE_FILE" ]; then
-              LAST_IP=$(cat "$STATE_FILE")
-              echo "Last known IP: $LAST_IP"
-        
-              # Only send email if IP has changed
-              if [ "$CURRENT_IP" != "$LAST_IP" ]; then
-                echo "IP has changed from $LAST_IP to $CURRENT_IP - sending notification"
-          
-                # Send email notification
-                echo "Subject: Maison IP Changed
-      From: monitoring@766c70.com
-      To: contact@766c70.com
-
-      Maison IP Address Changed
-      ==========================
-
-      Previous IP: $LAST_IP
-      New IP: $CURRENT_IP
-      Changed at: $(date)
-      " | ${pkgs.msmtp}/bin/msmtp contact@766c70.com
-          
-                # Update state file
-                echo "$CURRENT_IP" > "$STATE_FILE"
-                echo "Email sent and state file updated"
-              else
-                echo "IP unchanged - no notification sent"
-              fi
-            else
-              # First run - save IP and send initial notification
-              echo "First run - saving initial IP and sending notification"
-              echo "$CURRENT_IP" > "$STATE_FILE"
-        
-              echo "Subject: Maison IP Initial Check
-      From: monitoring@766c70.com
-      To: contact@766c70.com
-
-      Maison IP Address Monitoring Started
-      =====================================
-
-      Initial IP: $CURRENT_IP
-      Started at: $(date)
-      " | ${pkgs.msmtp}/bin/msmtp contact@766c70.com
-        
-              echo "Initial IP saved and notification sent"
-            fi
-    '';
+  systemd.services."ip_monitor" = {
+    description = "Check public IP and send ntfy notification on change";
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+    path = [ pkgs.curl pkgs.gnused ];
+    script = "${ipMonitorScript}";
     serviceConfig = {
       Type = "oneshot";
-      User = "root";
+      User = "ip-monitor";
+      Group = "ip-monitor";
+      # StateDirectory is automatically added to ReadWritePaths when
+      # ProtectSystem = "strict".
+      StateDirectory = "ip-monitor";
+      StateDirectoryMode = "0700";
+      UMask = "0077";
+      # Same credential mechanism as pentest-analyze: PID1 reads the
+      # root-only agenix secret and hands its copy to this service.
+      LoadCredential =
+        "ntfy:${config.age.secrets.ntfy_maison.path}";
+      # Hardening: the service only needs the network and its state dir
+      NoNewPrivileges = true;
+      PrivateTmp = true;
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      CapabilityBoundingSet = "";
+      RestrictAddressFamilies = [ "AF_INET" "AF_INET6" ];
     };
   };
 }
