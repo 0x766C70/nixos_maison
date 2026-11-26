@@ -38,6 +38,7 @@ in
       ./services/etherpad-lite.nix
       ./services/murmur.nix
       ./services/botbot.nix
+      ./services/vaultwarden.nix
     ];
 
   # Bootloader.

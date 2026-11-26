@@ -114,4 +114,12 @@
     group = "root";
     mode = "0400";
   };
+  # Vaultwarden environment file (ADMIN_TOKEN in argon2 PHC form):
+  # read by the vaultwarden service user only.
+  age.secrets.vaultwarden = {
+    file = ./vaultwarden.age;
+    owner = "vaultwarden";
+    group = "vaultwarden";
+    mode = "0400";
+  };
 }

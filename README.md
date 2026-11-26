@@ -16,6 +16,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 - Mosquitto MQTT with Meshtastic bridges
 - Murmur voice server
 - Push notifications with ntfy (self-hosted, auth-gated)
+- Password management with Vaultwarden (Bitwarden-compatible, `pass.766c70.com`, loopback-only behind Caddy, snapshot-backed daily)
 - Read-only direct media sharing with File Browser behind Caddy basic auth
 - News digests with botbot_news: Miniflux categories summarized by an LLM and pushed to ntfy on a schedule
 - An automated pentest loop: recon reports from the agentlab agent are fetched from the monitoring mailbox, analyzed by a mistral-vibe one-shot run, and turned into an assigned remediation PR — silently skipped when there is nothing to fix
@@ -148,6 +149,7 @@ Caddy currently handles:
 - `pad.766c70.com` → Etherpad Lite collaborative editor (`127.0.0.1:3000`, basic-auth protected)
 - `dav.766c70.com` → Radicale calendar/contact sync service
 - `share.766c70.com` → File Browser read-only sharing UI (`127.0.0.1:8097`, basic-auth protected)
+- `pass.766c70.com` → Vaultwarden password vault (`127.0.0.1:8222`, the app authenticates its users)
 - `edp.766c70.com` → EcoleDirecte proxy for the kids' homework app (basic-auth protected)
 
 Caddy is also the security-policy owner of every vhost, a lesson from the pentest rounds: security headers use the replace modifier (`>`), so an upstream that already sets `X-Frame-Options` cannot stack a contradictory value on top of ours; every vhost answers `/robots.txt` (fixed disallow-all) and `/.well-known/security.txt` (RFC 9116, contact = the monitoring mailbox served into the pentest loop) itself, before any auth or proxying; and HTTP/3 is not advertised since the firewall deliberately keeps UDP 443 closed — no phantom QUIC surface for scanners or clients to waste time on.
@@ -157,6 +159,7 @@ Caddy is also the security-policy owner of every vhost, a lesson from the pentes
 ### Backups
 
 - `backup_data`: daily local backup to the LUKS-encrypted `/home/vlp/backup` — `/mnt/pictures/`, `/mnt/data/`, Radicale collections, Home Assistant state, plus `pg_dump`s of the Miniflux and Immich databases
+- Vaultwarden (the password vault) has its own crash-consistency layer: `backup-vaultwarden` snapshots the sqlite database with `sqlite3 .backup` every day at 23:00 plus attachments/sends/keys into `/var/backups/vaultwarden`, which `backup_data` then carries to the LUKS disk — restore procedure documented in `services/vaultwarden.nix`
 - `remote_backup_data`: daily rsync copy of the local backup set to `azul` over Tailscale
 - `backup-failure-notification@.service`: sends failure alerts via `msmtp` (authenticated, STARTTLS on 587 with certificate verification)
 - `luks-sdb1-unlock` must succeed before writing to `/home/vlp/backup`; a present-but-unopenable disk fails the unit and triggers the mail alert rather than silently passing

@@ -28,4 +28,7 @@ in
   # user, one topic per alert type), read by root-run services only:
   # currently pentest-fetch publishing on the pentest_report topic.
   "ntfy_maison.age".publicKeys = [ user1 ];
+  # Vaultwarden environment file (ADMIN_TOKEN, argon2 PHC form):
+  # read by the vaultwarden service user only.
+  "vaultwarden.age".publicKeys = [ user1 ];
 }

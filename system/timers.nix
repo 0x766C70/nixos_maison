@@ -180,6 +180,15 @@ in
         | ${pkgs.gzip}/bin/gzip \
         > /home/vlp/backup/immich/immich.sql.gz
 
+      # Vaultwarden (password vault): the module's backup-vaultwarden
+      # service (23:00) already produces the crash-consistent snapshot
+      # at /var/backups/vaultwarden - sqlite3 .backup plus
+      # attachments/sends/keys. Pull it into the set that reaches the
+      # LUKS disk here, and azul via remote_backup_data below.
+      ${pkgs.rsync}/bin/rsync -a --delete \\
+        /var/backups/vaultwarden/ \\
+        /home/vlp/backup/vaultwarden/
+
       echo "Fixing ownership of /home/vlp/backup/data/ to vlp:vlp"
       chown -R vlp:syncthing /home/vlp/backup/data/
       chown -R vlp:immich /home/vlp/backup/pictures_backup/
@@ -231,6 +240,8 @@ in
       LOCAL_SRC5="/home/vlp/backup/miniflux/"
       REMOTE_DEST6="/home/vlp/backup_maison/immich-db"
       LOCAL_SRC6="/home/vlp/backup/immich/"
+      REMOTE_DEST7="/home/vlp/backup_maison/vaultwarden"
+      LOCAL_SRC7="/home/vlp/backup/vaultwarden/"
 
       echo "Starting remote data backup to azul ($REMOTE_HOST) at $(date)"
 
@@ -258,6 +269,12 @@ in
         -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
         "$LOCAL_SRC6" \
         "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST6"
+      # Vaultwarden snapshot off-machine: a password vault must
+      # survive the loss of this entire machine, not just a disk.
+      ${pkgs.rsync}/bin/rsync -a --delete \
+        -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
+        "$LOCAL_SRC7" \
+        "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST7"
 
       echo "Remote data backup completed successfully at $(date)"
     '';
