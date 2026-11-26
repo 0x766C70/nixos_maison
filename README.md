@@ -165,7 +165,7 @@ Caddy is also the security-policy owner of every vhost, a lesson from the pentes
 
 - Prometheus scrapes the local node exporter on port `9000`
 - Metrics are forwarded to Grafana Cloud via `remoteWrite`
-- `my_ip` checks the public IP every 2 hours and emails on change
+- `ip_monitor` checks the public IP at boot and every two hours, and pings the ntfy `ip_monitor` topic on change (unprivileged service user, same design as azul; state is persisted only after a successful notification)
 
 ### News digests
 
