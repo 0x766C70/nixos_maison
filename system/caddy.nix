@@ -127,6 +127,9 @@ in
     virtualHosts."pictures.766c70.com".extraConfig = proxyVhost "DENY" "http://${local_ip}:2283";
     virtualHosts."dav.766c70.com".extraConfig = proxyVhost "DENY" "http://${local_ip}:5232";
     virtualHosts."share.766c70.com".extraConfig = authProxyVhost "DENY" "http://${local_ip}:8097";
+    # Password vault: Caddy is the only door to the loopback-bound
+    # vaultwarden (see services/vaultwarden.nix for the backup chain).
+    virtualHosts."pass.766c70.com".extraConfig = proxyVhost "DENY" "http://${local_ip}:8222";
 
     # Etherpad behind the shared basic auth. Note: the old explicit
     # "header { header_up ... }" block here was dead code - header_up
