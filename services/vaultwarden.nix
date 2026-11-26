@@ -15,10 +15,12 @@
       rocketAddress = "127.0.0.1";
       rocketPort = 8222;
 
-      # Open while the family creates its accounts, then flip to
-      # false and rebuild: a password vault must not let strangers
-      # self-register on a public URL.
-      signupsAllowed = true;
+      # Closed: the family accounts exist, and a password vault must
+      # not let strangers self-register on a public URL. To let a new
+      # family member in, either flip this back to true temporarily
+      # and rebuild, or (better, once SMTP is configured) invite
+      # them from the /admin panel.
+      signupsAllowed = false;
     };
 
     # ============================================================
