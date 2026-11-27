@@ -3,6 +3,13 @@
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+    # Second nixpkgs, only used to pull packages newer than the 26.05
+    # stable pin. Currently only vaultwarden (see services/vaultwarden.nix):
+    # Bitwarden mobile/desktop clients 2026.x need server responses that
+    # vaultwarden only learned in 1.37.0 (dani-garcia/vaultwarden#7361),
+    # and 26.05 ships 1.36.0. Keep this input as narrow as possible:
+    # never switch the whole system to it.
+    nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
