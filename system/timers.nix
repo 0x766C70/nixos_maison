@@ -185,9 +185,7 @@ in
       # at /var/backups/vaultwarden - sqlite3 .backup plus
       # attachments/sends/keys. Pull it into the set that reaches the
       # LUKS disk here, and azul via remote_backup_data below.
-      ${pkgs.rsync}/bin/rsync -a --delete \\
-        /var/backups/vaultwarden/ \\
-        /home/vlp/backup/vaultwarden/
+      ${pkgs.rsync}/bin/rsync -a --delete /var/backups/vaultwarden/ /home/vlp/backup/vaultwarden/
 
       echo "Fixing ownership of /home/vlp/backup/data/ to vlp:vlp"
       chown -R vlp:syncthing /home/vlp/backup/data/
