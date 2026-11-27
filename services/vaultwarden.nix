@@ -1,7 +1,17 @@
-{ config, ... }:
+{ config, inputs, ... }:
 {
   services.vaultwarden = {
     enable = true;
+
+    # Bitwarden clients 2026.x (mobile apps in particular) send API
+    # requests whose responses vaultwarden only got right in 1.37.0
+    # (see dani-garcia/vaultwarden#7361: against 1.36, saving an item
+    # from the mobile app dies with a JsonDecodingException). The 26.05
+    # pin ships 1.36.0, so pull the binary from nixpkgs-unstable
+    # (flake input "nixpkgs-unstable") instead of building the whole
+    # system on it. When 26.05 reaches 1.37+, drop this override and
+    # the unstable input.
+    package = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.vaultwarden;
 
     config = {
       # What the Bitwarden clients connect to: this drives websocket
