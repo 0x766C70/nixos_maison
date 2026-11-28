@@ -194,6 +194,11 @@ in
       chown -R vlp:users /home/vlp/backup/hass/
       chown -R vlp:miniflux /home/vlp/backup/miniflux/
       chown -R vlp:immich /home/vlp/backup/immich/
+      # The vaultwarden snapshot lands with its source ownership
+      # (vaultwarden:vaultwarden, mode 770): remote_backup_data runs
+      # as vlp and cannot even change_dir into it. Hand it to vlp
+      # like every other backup set.
+      chown -R vlp:users /home/vlp/backup/vaultwarden/
 
       echo "Data backup completed successfully at $(date)"
     '';
