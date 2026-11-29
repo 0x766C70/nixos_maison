@@ -66,6 +66,7 @@ let
     7878 # radarr
     8085 # SABnzbd
     8096 # jellyfin
+    8222 # vaultwarden (http, clients still use the https domain)
     8384 # syncthing (GUI)
     8686 # lidarr
     8989 # sonarr
