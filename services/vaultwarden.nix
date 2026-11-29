@@ -18,11 +18,16 @@
       # origins, email links and attachment URLs.
       domain = "https://pass.766c70.com";
 
-      # Doctrine: bind loopback, Caddy is the only door. There is
-      # deliberately NOTHING to open in system/firewall.nix - the
-      # public path is Caddy 443 (already open on tun0) and the app
-      # never listens on anything but 127.0.0.1.
-      rocketAddress = "127.0.0.1";
+      # Caddy stays the only PUBLIC door (pass.766c70.com via tun0:443
+      # -> 127.0.0.1:8222). The socket is now bound to 0.0.0.0 so the
+      # tailnet can reach the default port directly (http://100.64.0.14:8222,
+      # WireGuard-encrypted transport): the firewall is the enforcement
+      # layer, like for immich - 8222 is open on tailscale0 only, never
+      # on eno1 (LAN) or tun0 (public). Bitwarden official clients
+      # refuse plain http:// for non-localhost servers, so the tailnet
+      # port serves curl/health/internal use; clients keep using the
+      # https domain.
+      rocketAddress = "0.0.0.0";
       rocketPort = 8222;
 
       # Closed: the family accounts exist, and a password vault must
