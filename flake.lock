@@ -24,11 +24,11 @@
     "botbotNews": {
       "flake": false,
       "locked": {
-        "lastModified": 1793272969,
-        "narHash": "sha256-7NrUNPfkaux1qIdgmmtkSTiTniSgvwcKzQdR/rSHeTU=",
+        "lastModified": 1796161316,
+        "narHash": "sha256-m69su8Jx8L4PMHZfSn7BGh07l35IcUw6M6xaY4baIIM=",
         "owner": "0x766C70",
         "repo": "botbot_news",
-        "rev": "4723d6b44997fe8e144ec9019768e13f11281a64",
+        "rev": "59bb5261dc4bbc6236b6645ba97845832d8d69b4",
         "type": "github"
       },
       "original": {
