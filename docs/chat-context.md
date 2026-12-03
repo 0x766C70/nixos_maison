@@ -53,7 +53,9 @@ commentaires de config sont en anglais.
 ## Services et automatisations
 
 - Stack média (*arr + Transmission VPN-only avec kill-switch nftables :
-  jamais de trafic hors tun0), Immich, Home Assistant, Syncthing, MQTT
+  jamais de trafic hors tun0 ; Cleanuparr nettoie les queues des clients de
+  téléchargement et les fichiers orphelins sous /mnt/media/downloads, UI sur
+  le port 11011 en Tailscale only), Immich, Home Assistant, Syncthing, MQTT
   (Mosquitto + bridges Meshtastic), ntfy (auth réelle, un user ntfy par
   host, un topic par type d'alerte), Etherpad, botbot_news (digests LLM
   vers ntfy), Prometheus → Grafana Cloud.

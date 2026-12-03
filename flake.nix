@@ -58,6 +58,11 @@
         text = builtins.readFile "${inputs.botbotNews}/botbot.sh";
       };
 
+      # Cleanuparr has no nixpkgs package: we package the official
+      # self-contained linux-amd64 release zip (see packages/cleanuparr.nix)
+      # and consume it from services/cleanuparr.nix.
+      cleanuparr = pkgs.callPackage ./packages/cleanuparr.nix { };
+
       edp = pkgs.buildNpmPackage {
         pname = "ecole-directe-plus";
         version = "0.5.0";
@@ -83,13 +88,14 @@
       packages.${system} = {
         edp = edp;
         botbot-news = botbotNewsPkg;
+        inherit cleanuparr;
       };
 
       nixosConfigurations = {
         maison = nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = {
-            inherit inputs edp botbotNewsPkg;
+            inherit inputs edp botbotNewsPkg cleanuparr;
           };
           modules = [
             ./configuration.nix
