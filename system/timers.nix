@@ -186,6 +186,14 @@ in
       # attachments/sends/keys. Pull it into the set that reaches the
       # LUKS disk here, and azul via remote_backup_data below.
       ${pkgs.rsync}/bin/rsync -a --delete /var/backups/vaultwarden/ /home/vlp/backup/vaultwarden/
+      # Cleanuparr state (SQLite DBs + jwt key under /var/lib/cleanuparr).
+      # Copied live like hass above: the DBs run in WAL mode, so the
+      # -wal/-shm sidecars ride along and the restored set stays
+      # recoverable; a crash-consistent snapshot would need a service
+      # stop we don't want at 4 AM.
+      ${pkgs.rsync}/bin/rsync -a --delete \
+        /var/lib/cleanuparr/ \
+        /home/vlp/backup/cleanuparr/
 
       echo "Fixing ownership of /home/vlp/backup/data/ to vlp:vlp"
       chown -R vlp:syncthing /home/vlp/backup/data/
@@ -199,6 +207,8 @@ in
       # as vlp and cannot even change_dir into it. Hand it to vlp
       # like every other backup set.
       chown -R vlp:users /home/vlp/backup/vaultwarden/
+      # Same for the cleanuparr state (cleanuparr:servarr by default).
+      chown -R vlp:users /home/vlp/backup/cleanuparr/
 
       echo "Data backup completed successfully at $(date)"
     '';
@@ -245,6 +255,8 @@ in
       LOCAL_SRC6="/home/vlp/backup/immich/"
       REMOTE_DEST7="/home/vlp/backup_maison/vaultwarden"
       LOCAL_SRC7="/home/vlp/backup/vaultwarden/"
+      REMOTE_DEST8="/home/vlp/backup_maison/cleanuparr"
+      LOCAL_SRC8="/home/vlp/backup/cleanuparr/"
 
       echo "Starting remote data backup to azul ($REMOTE_HOST) at $(date)"
 
@@ -278,6 +290,12 @@ in
         -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
         "$LOCAL_SRC7" \
         "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST7"
+      # Cleanuparr config (which *arrs/clients it manages, blocklists,
+      # feature toggles) lives only in its SQLite DBs.
+      ${pkgs.rsync}/bin/rsync -a --delete \
+        -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
+        "$LOCAL_SRC8" \
+        "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST8"
 
       echo "Remote data backup completed successfully at $(date)"
     '';
