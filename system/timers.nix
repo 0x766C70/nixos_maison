@@ -19,7 +19,25 @@ let
     cleanuparr = "/var/lib/${config.systemd.services.cleanuparr.serviceConfig.StateDirectory}";
   };
 
-  # One snapshot block per service, generated from servarrState. Plain
+  # Other services with local state worth restoring - the gaps that
+  # docs/disaster-recovery.md used to list. Same sources of truth:
+  # StateDirectory for ntfy-sh/filebrowser/etherpad-lite, the module's
+  # stateDir for murmur (its db is <stateDir>/murmur.sqlite).
+  extraState = {
+    # auth.db holds the ntfy access tokens; cache.db is only a message
+    # cache, rebuilt on demand - excluded from the db scan below.
+    ntfy = "/var/lib/${config.systemd.services.ntfy-sh.serviceConfig.StateDirectory}";
+    filebrowser = "/var/lib/${config.systemd.services.filebrowser.serviceConfig.StateDirectory}";
+    etherpad-lite = "/var/lib/${config.systemd.services.etherpad-lite.serviceConfig.StateDirectory}";
+    murmur = config.services.murmur.stateDir;
+  };
+
+  # The snapshot dir is named /var/backups/servarr for historical reasons
+  # (the first version only covered the *arr stack); it now holds the
+  # local state of all these services.
+  localState = servarrState // extraState;
+
+  # One snapshot block per service, generated from localState. Plain
   # config files go through rsync (logs and in-progress downloads
   # excluded); every sqlite *.db goes through `sqlite3 .backup`, which is
   # crash-consistent on a LIVE WAL database - a plain file copy of a db
@@ -35,7 +53,9 @@ let
           --exclude 'logs/' --exclude '*.log' --exclude 'Downloads/' \
           --exclude '*.db' --exclude '*.db-wal' --exclude '*.db-shm' \
           "${dir}/" "$DEST/${name}/"
-        ${pkgs.findutils}/bin/find "${dir}" -maxdepth 3 -name '*.db' | while read -r db; do
+        # cache.db excluded: ntfy's message cache is rebuildable and can
+        # be large; only auth.db (tokens) matters for a restore.
+        ${pkgs.findutils}/bin/find "${dir}" -maxdepth 3 -name '*.db' ! -name 'cache.db' | while read -r db; do
           rel="''${db#${dir}/}"
           mkdir -p "$DEST/${name}/$(dirname "$rel")"
           # ProtectSystem=strict mounts /var/lib READ-ONLY for this unit,
@@ -61,7 +81,7 @@ let
       else
         echo "${dir} absent (service never ran) - skipping ${name}"
       fi
-    '') servarrState
+    '') localState
   );
 
   # Port of azul's ip_monitor (nixos_azul, system/timers.nix): check
@@ -375,9 +395,10 @@ in
   # Servarr config snapshot
   # ===========================
 
-  # Crash-consistent snapshot of every *arr-stack member's state into
-  # /var/backups/servarr, which backup_data (4 AM) then carries to the
-  # LUKS disk and remote_backup_data to azul. Runs at 2 AM on purpose:
+  # Crash-consistent snapshot of the local state of the *arr stack AND the
+  # other stateful services (ntfy auth.db, filebrowser, etherpad-lite,
+  # murmur) into /var/backups/servarr, which backup_data (4 AM) then
+  # carries to the LUKS disk and remote_backup_data to azul. Runs at 2 AM on purpose:
   # 23:30 was rejected because the media stack is still busy then
   # (grabs, imports, cleanup jobs); at 2 AM nothing moves, and the
   # snapshot still lands well before the 4 AM carry.
@@ -408,7 +429,7 @@ in
   ];
 
   systemd.services."backup_servarr" = {
-    description = "Crash-consistent snapshot of the *arr configs to /var/backups/servarr";
+    description = "Crash-consistent snapshot of the services' local state to /var/backups/servarr";
     script = ''
       set -euo pipefail
       DEST=/var/backups/servarr
