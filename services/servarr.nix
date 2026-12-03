@@ -17,6 +17,7 @@ let
     "sonarr"
     "lidarr"
     "cross-seed"
+    "cleanuparr"
     "jellyfin"
   ];
 in

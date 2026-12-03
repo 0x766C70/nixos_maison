@@ -29,6 +29,7 @@ in
       ./services/ha.nix
       ./services/syncthing.nix
       ./services/servarr.nix
+      ./services/cleanuparr.nix
       ./services/mqtt.nix
       ./services/radicale.nix
       ./services/immich.nix
@@ -191,6 +192,15 @@ in
     extraGroups = [ "servarr" ];
   };
 
+  users.users.cleanuparr = {
+    # Hand-rolled unit in services/cleanuparr.nix (no nixpkgs module).
+    # Primary group servarr (gid 102) like the other *arr members, so
+    # /mnt/media access comes from the group itself.
+    isSystemUser = true;
+    group = "servarr";
+    description = "Cleanuparr download cleanup";
+  };
+
   users.users.filebrowser = {
     extraGroups = [ "servarr" ];
   };
@@ -213,6 +223,7 @@ in
   users.users.cross-seed.uid = 988;
   users.users.seerr.uid = 982;
   users.users.servarr.uid = 985;
+  users.users.cleanuparr.uid = 986;
   # Local state only (calendars/contacts in /var/lib/radicale), pinned so
   # restored backups keep coherent ownership.
   users.users.radicale.uid = 981;

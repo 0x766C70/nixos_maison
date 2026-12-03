@@ -72,6 +72,7 @@ let
     8989 # sonarr
     9091 # transmission
     9696 # prowlarr
+    11011 # cleanuparr
     22000 # syncthing - sync directe Tailscale
   ];
   tailscaleUDPPorts = [
