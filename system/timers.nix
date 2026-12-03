@@ -24,22 +24,28 @@ let
   # excluded); every sqlite *.db goes through `sqlite3 .backup`, which is
   # crash-consistent on a LIVE WAL database - a plain file copy of a db
   # being written is how you end up with a corrupt restore.
+  # A data dir that does not exist yet (service never ran) is skipped,
+  # not fatal: rsync/find would fail on a missing source under set -e.
   snapshotServarr = lib.concatStringsSep "\n" (
     lib.mapAttrsToList (name: dir: ''
-      echo "snapshotting ${name} (${dir})"
-      mkdir -p "$DEST/${name}"
-      ${pkgs.rsync}/bin/rsync -a --delete \
-        --exclude 'logs/' --exclude '*.log' --exclude 'Downloads/' \
-        --exclude '*.db' --exclude '*.db-wal' --exclude '*.db-shm' \
-        "${dir}/" "$DEST/${name}/"
-      find "${dir}" -maxdepth 3 -name '*.db' | while read -r db; do
-        rel="''${db#${dir}/}"
-        mkdir -p "$DEST/${name}/$(dirname "$rel")"
-        ${pkgs.sqlite}/bin/sqlite3 "$db" ".backup '$DEST/${name}/$rel'"
-        # config.db holds the *arr API keys: never leave the snapshot
-        # world-readable.
-        chmod 0600 "$DEST/${name}/$rel"
-      done
+      if [ -d "${dir}" ]; then
+        echo "snapshotting ${name} (${dir})"
+        mkdir -p "$DEST/${name}"
+        ${pkgs.rsync}/bin/rsync -a --delete \
+          --exclude 'logs/' --exclude '*.log' --exclude 'Downloads/' \
+          --exclude '*.db' --exclude '*.db-wal' --exclude '*.db-shm' \
+          "${dir}/" "$DEST/${name}/"
+        ${pkgs.findutils}/bin/find "${dir}" -maxdepth 3 -name '*.db' | while read -r db; do
+          rel="''${db#${dir}/}"
+          mkdir -p "$DEST/${name}/$(dirname "$rel")"
+          ${pkgs.sqlite}/bin/sqlite3 "$db" ".backup '$DEST/${name}/$rel'"
+          # config.db holds the *arr API keys: never leave the snapshot
+          # world-readable.
+          chmod 0600 "$DEST/${name}/$rel"
+        done
+      else
+        echo "${dir} absent (service never ran) - skipping ${name}"
+      fi
     '') servarrState
   );
 
@@ -375,6 +381,17 @@ in
     };
   };
 
+  # /var/backups/servarr must exist BEFORE the unit starts, not inside its
+  # script: with ProtectSystem=strict + ReadWritePaths, systemd sets up
+  # the mount namespace before ExecStart, and a missing ReadWritePaths
+  # entry fails the unit at NAMESPACE (status 226) — observed live on
+  # 2026-12-03, the in-script mkdir -p runs far too late. tmpfiles creates
+  # the directory at boot instead (same reason /home/vlp/backup is a
+  # tmpfiles rule in system/luks-sdb1.nix).
+  systemd.tmpfiles.rules = [
+    "d /var/backups/servarr 0750 root root - -"
+  ];
+
   systemd.services."backup_servarr" = {
     description = "Crash-consistent snapshot of the *arr configs to /var/backups/servarr";
     script = ''
@@ -384,11 +401,9 @@ in
       ${snapshotServarr}
       echo "Servarr snapshot completed at $(date)"
     '';
-    path = [
-      pkgs.findutils
-      pkgs.rsync
-      pkgs.sqlite
-    ];
+    # No `path =` override on purpose: like backup_data, rely on the
+    # default system PATH for coreutils (mkdir/chmod/dirname/date) and
+    # call the heavier tools by absolute store path in the script.
     serviceConfig = {
       Type = "oneshot";
       User = "root";
