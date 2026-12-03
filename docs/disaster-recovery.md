@@ -71,7 +71,7 @@ Sources: `/home/vlp/backup` (LUKS disk) or, if that disk is gone,
 
 | State | Backup location | Restore |
 | --- | --- | --- |
-| *arr + cleanuparr configs | `servarr/` (snapshot by `backup_servarr`, 2 AM) | per service: `systemctl stop <svc>`, `rsync -a servarr/<svc>/ <dataDir>/`, `chown -R <user>:<group> <dataDir>`, `systemctl start <svc>` |
+| *arr + cleanuparr configs, ntfy `auth.db`, filebrowser, etherpad-lite, murmur | `servarr/` (snapshot by `backup_servarr`, 2 AM — the dir name is historical, it covers all local service state) | per service: `systemctl stop <svc>`, `rsync -a servarr/<svc>/ <dataDir>/`, `chown -R <user>:<group> <dataDir>`, `systemctl start <svc>` |
 | Home Assistant | `hass/` | `rsync -a hass/ /var/lib/hass/` then `chown -R vlp:users /var/lib/hass` |
 | Radicale | `radicale/` | `rsync -a radicale/ /var/lib/radicale/` then `chown -R vlp:radicale /var/lib/radicale` |
 | Miniflux DB | `miniflux/miniflux.sql.gz` | `runuser -u postgres -- psql miniflux < miniflux.sql.gz` |
@@ -82,7 +82,7 @@ The *arr data directories are not hardcoded anywhere — read them from the
 evaluated config, e.g. `nix eval .#nixosConfigurations.maison.config.services.sonarr.dataDir`
 (sonarr lives in `/var/lib/sonarr/.config/NzbDrone`, seerr in
 `/var/lib/jellyseerr`, ...). `system/timers.nix` has the same mapping in
-`servarrState`.
+`localState`.
 
 ## Phase 4 — the steps that cannot be declarative
 
@@ -101,16 +101,10 @@ evaluated config, e.g. `nix eval .#nixosConfigurations.maison.config.services.so
 
 ## Known gaps — local state that is NOT backed up
 
-Recreating these is possible but manual:
-
-- ntfy: `auth.db` (access tokens) and `cache.db` in `/var/lib/ntfy-sh` —
-  users/tokens are re-created with the `ntfy` CLI, but every consumer
-  token changes.
-- filebrowser: `database.db` in `/var/lib/filebrowser` — share links and
-  users.
-- etherpad-lite: database in `/var/lib/etherpad-lite` — pads' content.
-- murmur: sqlite db under `/var/lib/murmur` — users and channels.
-- caddy: `/var/lib/caddy` — ACME account/certs, auto-regenerated.
+- caddy: `/var/lib/caddy` — ACME account/certs, auto-regenerated on first
+  request (watch Let's Encrypt rate limits on repeated rebuilds).
+- ntfy `cache.db` — message cache only, rebuilt on demand; `auth.db` (the
+  access tokens) IS backed up via `servarr/ntfy`.
 
 Syncthing needs nothing: its dataDir is `/mnt/data` on the NAS and the
 peers' device IDs are pinned in `services/syncthing.nix`.
