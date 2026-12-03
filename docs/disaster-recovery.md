@@ -27,10 +27,15 @@ passphrase, all MQTT credentials, the Miniflux admin, the Syncthing GUI
 password, the ntfy host identity, the Vaultwarden ADMIN_TOKEN, the
 cross-seed settings, and more.
 
-**If this key is lost, every secret is lost.** It must be backed up
-outside this repository (password manager, USB key, laptop `~/.ssh`).
-Losing it does not block the rebuild — `nixos-rebuild` works without it —
-but every service that needs a secret then has to be reconfigured by hand.
+**If this key is lost, every secret is lost.** It is backed up manually
+outside this repository (confirmed by the owner, dec. 2026) — password
+manager, USB key, laptop `~/.ssh`, wherever. Two corollaries: the backup
+location itself must be written down somewhere that survives the host
+loss (a note stored only on `maison` is useless in a DR scenario), and the
+backup must be refreshed whenever the root key is rotated.
+Losing the key does not block the rebuild — `nixos-rebuild` works without
+it — but every service that needs a secret then has to be reconfigured by
+hand.
 
 ## Phase 1 — reinstall the OS and the configuration
 
@@ -43,8 +48,9 @@ but every service that needs a secret then has to be reconfigured by hand.
 3. Clone the repository (HTTPS works, the repo is public):
    `git clone https://github.com/0x766C70/nixos_maison.git /home/vlp/nixos_maison`
 4. Restore the root SSH private key to `/root/.ssh/id_ed25519`
-   (`chmod 600`). This is also the age identity: agenix decrypts all
-   secrets into `/run/agenix/` during activation.
+   (`chmod 600`) from the manual off-repo backup (see the SPOF section
+   above). This is also the age identity: agenix decrypts all secrets
+   into `/run/agenix/` during activation.
 5. Deploy: `nixos-rebuild switch --flake /home/vlp/nixos_maison#maison`
    Everything declarative comes up: network, firewall, all services, users
    with pinned uid/gid (so NFSv3 `sec=sys` and the NAS per-uid ACLs keep
