@@ -1,6 +1,48 @@
-{ config, pkgs, ... }:
+{ config, pkgs, lib, ... }:
 
 let
+  # Real data directories of every *arr-stack member, read from the
+  # evaluated config instead of hardcoded: the nixpkgs *arr modules
+  # expose services.<name>.dataDir (e.g. sonarr lives in
+  # /var/lib/sonarr/.config/NzbDrone, not /var/lib/sonarr), the
+  # StateDirectory-based units expose their StateDirectory (seerr's is
+  # "jellyseerr", not "seerr"). If nixpkgs ever moves a dataDir, the
+  # backup follows automatically.
+  servarrState = {
+    radarr = config.services.radarr.dataDir;
+    sonarr = config.services.sonarr.dataDir;
+    lidarr = config.services.lidarr.dataDir;
+    prowlarr = config.services.prowlarr.dataDir;
+    seerr = "/var/lib/${config.systemd.services.seerr.serviceConfig.StateDirectory}";
+    sabnzbd = "/var/lib/${config.systemd.services.sabnzbd.serviceConfig.StateDirectory}";
+    cross-seed = "/var/lib/${config.systemd.services.cross-seed.serviceConfig.StateDirectory}";
+    cleanuparr = "/var/lib/${config.systemd.services.cleanuparr.serviceConfig.StateDirectory}";
+  };
+
+  # One snapshot block per service, generated from servarrState. Plain
+  # config files go through rsync (logs and in-progress downloads
+  # excluded); every sqlite *.db goes through `sqlite3 .backup`, which is
+  # crash-consistent on a LIVE WAL database - a plain file copy of a db
+  # being written is how you end up with a corrupt restore.
+  snapshotServarr = lib.concatStringsSep "\n" (
+    lib.mapAttrsToList (name: dir: ''
+      echo "snapshotting ${name} (${dir})"
+      mkdir -p "$DEST/${name}"
+      ${pkgs.rsync}/bin/rsync -a --delete \
+        --exclude 'logs/' --exclude '*.log' --exclude 'Downloads/' \
+        --exclude '*.db' --exclude '*.db-wal' --exclude '*.db-shm' \
+        "${dir}/" "$DEST/${name}/"
+      find "${dir}" -maxdepth 3 -name '*.db' | while read -r db; do
+        rel="''${db#${dir}/}"
+        mkdir -p "$DEST/${name}/$(dirname "$rel")"
+        ${pkgs.sqlite}/bin/sqlite3 "$db" ".backup '$DEST/${name}/$rel'"
+        # config.db holds the *arr API keys: never leave the snapshot
+        # world-readable.
+        chmod 0600 "$DEST/${name}/$rel"
+      done
+    '') servarrState
+  );
+
   # Port of azul's ip_monitor (nixos_azul, system/timers.nix): check
   # the public IP at boot then every two hours, and fire a ntfy
   # notification only when it changed since the last successful
@@ -186,14 +228,13 @@ in
       # attachments/sends/keys. Pull it into the set that reaches the
       # LUKS disk here, and azul via remote_backup_data below.
       ${pkgs.rsync}/bin/rsync -a --delete /var/backups/vaultwarden/ /home/vlp/backup/vaultwarden/
-      # Cleanuparr state (SQLite DBs + jwt key under /var/lib/cleanuparr).
-      # Copied live like hass above: the DBs run in WAL mode, so the
-      # -wal/-shm sidecars ride along and the restored set stays
-      # recoverable; a crash-consistent snapshot would need a service
-      # stop we don't want at 4 AM.
+      # *arr configs (indexers + API keys, quality profiles, custom
+      # formats, library, download clients): crash-consistent snapshots
+      # produced by backup_servarr (2 AM) in /var/backups/servarr, carried
+      # to the LUKS disk here - same pattern as the vaultwarden snapshot.
       ${pkgs.rsync}/bin/rsync -a --delete \
-        /var/lib/cleanuparr/ \
-        /home/vlp/backup/cleanuparr/
+        /var/backups/servarr/ \
+        /home/vlp/backup/servarr/
 
       echo "Fixing ownership of /home/vlp/backup/data/ to vlp:vlp"
       chown -R vlp:syncthing /home/vlp/backup/data/
@@ -207,8 +248,9 @@ in
       # as vlp and cannot even change_dir into it. Hand it to vlp
       # like every other backup set.
       chown -R vlp:users /home/vlp/backup/vaultwarden/
-      # Same for the cleanuparr state (cleanuparr:servarr by default).
-      chown -R vlp:users /home/vlp/backup/cleanuparr/
+      # Same for the servarr snapshot (mixed owners, mode 0600 dbs):
+      # remote_backup_data runs as vlp and must be able to read it.
+      chown -R vlp:users /home/vlp/backup/servarr/
 
       echo "Data backup completed successfully at $(date)"
     '';
@@ -255,8 +297,8 @@ in
       LOCAL_SRC6="/home/vlp/backup/immich/"
       REMOTE_DEST7="/home/vlp/backup_maison/vaultwarden"
       LOCAL_SRC7="/home/vlp/backup/vaultwarden/"
-      REMOTE_DEST8="/home/vlp/backup_maison/cleanuparr"
-      LOCAL_SRC8="/home/vlp/backup/cleanuparr/"
+      REMOTE_DEST8="/home/vlp/backup_maison/servarr"
+      LOCAL_SRC8="/home/vlp/backup/servarr/"
 
       echo "Starting remote data backup to azul ($REMOTE_HOST) at $(date)"
 
@@ -290,8 +332,9 @@ in
         -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
         "$LOCAL_SRC7" \
         "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST7"
-      # Cleanuparr config (which *arrs/clients it manages, blocklists,
-      # feature toggles) lives only in its SQLite DBs.
+      # *arr configs off-machine: which indexers/clients, quality
+      # profiles, and the whole tracked library live only in the
+      # per-service sqlite DBs.
       ${pkgs.rsync}/bin/rsync -a --delete \
         -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
         "$LOCAL_SRC8" \
@@ -304,6 +347,56 @@ in
       User = "vlp";
     };
     # Send email notification on failure
+    onFailure = [ "backup-failure-notification@%n.service" ];
+  };
+
+  # ===========================
+  # Servarr config snapshot
+  # ===========================
+
+  # Crash-consistent snapshot of every *arr-stack member's state into
+  # /var/backups/servarr, which backup_data (4 AM) then carries to the
+  # LUKS disk and remote_backup_data to azul. Runs at 2 AM on purpose:
+  # 23:30 was rejected because the media stack is still busy then
+  # (grabs, imports, cleanup jobs); at 2 AM nothing moves, and the
+  # snapshot still lands well before the 4 AM carry.
+  #
+  # Restore on a fresh host, per service:
+  #   systemctl stop <svc>
+  #   rsync -a /home/vlp/backup/servarr/<svc>/ <dataDir>/
+  #   chown -R <svc-user>:<svc-group> <dataDir>
+  #   systemctl start <svc>
+  systemd.timers."backup_servarr" = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "*-*-* 2:00:00";
+      Persistent = true; # Run on boot if missed
+      Unit = "backup_servarr.service";
+    };
+  };
+
+  systemd.services."backup_servarr" = {
+    description = "Crash-consistent snapshot of the *arr configs to /var/backups/servarr";
+    script = ''
+      set -euo pipefail
+      DEST=/var/backups/servarr
+      mkdir -p "$DEST"
+      ${snapshotServarr}
+      echo "Servarr snapshot completed at $(date)"
+    '';
+    path = [
+      pkgs.findutils
+      pkgs.rsync
+      pkgs.sqlite
+    ];
+    serviceConfig = {
+      Type = "oneshot";
+      User = "root";
+      # Only the snapshot destination is writable; the source data dirs
+      # are read-only here (sqlite .backup only reads the live db).
+      ProtectSystem = "strict";
+      ReadWritePaths = [ "/var/backups/servarr" ];
+    };
     onFailure = [ "backup-failure-notification@%n.service" ];
   };
 
