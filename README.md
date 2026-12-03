@@ -6,7 +6,7 @@ Declarative NixOS + Home Manager configuration for the `maison` home server.
 
 This repository defines a flake-based NixOS host with modular configuration for:
 
-- Media automation and streaming: Jellyfin, Transmission, SABnzbd, Prowlarr, Radarr, Sonarr, Lidarr, Seerr, and cross-seed
+- Media automation and streaming: Jellyfin, Transmission, SABnzbd, Prowlarr, Radarr, Sonarr, Lidarr, Seerr, cross-seed, and Cleanuparr
 - Photo management with Immich
 - Home automation with Home Assistant (LAN and Tailscale)
 - RSS reading with Miniflux (`rss.766c70.com`)
@@ -38,6 +38,7 @@ This repository defines a flake-based NixOS host with modular configuration for:
 ├── apps.nix
 ├── services/
 │   ├── botbot.nix
+│   ├── cleanuparr.nix
 │   ├── etherpad-lite.nix
 │   ├── filebrowser.nix
 │   ├── ha.nix
@@ -81,7 +82,7 @@ No port is opened globally except SSH (`1337`, keys only, fail2ban). Everything 
 - Public interfaces: SSH (`1337`) only
 - Local LAN (`eno1`) only: Samba (`445`), Home Assistant (`8123`), Jellyfin (`8096`) for tablets and consoles, Seerr (`5055`), Syncthing direct sync (`22000`), wsdd discovery (`5357`)
 - OpenVPN only: Caddy (`80`, `443`), Mosquitto (`1883`), Transmission peer traffic (`51413`), Murmur (`64738`)
-- Tailscale only: Immich (`2283`), ntfy (`2586`), Seerr (`5055`), Radicale (`5232`, also reverse proxied as `dav.766c70.com`), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`), Syncthing direct sync (`22000`)
+- Tailscale only: Immich (`2283`), ntfy (`2586`), Seerr (`5055`), Radicale (`5232`, also reverse proxied as `dav.766c70.com`), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`), Cleanuparr (`11011`), Syncthing direct sync (`22000`)
 - Localhost only: Etherpad Lite (`127.0.0.1:3000`), File Browser (`127.0.0.1:8097`), Miniflux (`127.0.0.1:8080`), Prometheus and its node exporter — all reached through Caddy or an ssh tunnel
 
 That split is deliberate. Exposing everything to the open internet would be a bit too Death Star exhaust port for my taste.
@@ -158,7 +159,7 @@ Caddy is also the security-policy owner of every vhost, a lesson from the pentes
 
 ### Backups
 
-- `backup_data`: daily local backup to the LUKS-encrypted `/home/vlp/backup` — `/mnt/pictures/`, `/mnt/data/`, Radicale collections, Home Assistant state, plus `pg_dump`s of the Miniflux and Immich databases
+- `backup_data`: daily local backup to the LUKS-encrypted `/home/vlp/backup` — `/mnt/pictures/`, `/mnt/data/`, Radicale collections, Home Assistant state, Cleanuparr state (`/var/lib/cleanuparr`), plus `pg_dump`s of the Miniflux and Immich databases
 - Vaultwarden (the password vault) has its own crash-consistency layer: `backup-vaultwarden` snapshots the sqlite database with `sqlite3 .backup` every day at 23:00 plus attachments/sends/keys into `/var/backups/vaultwarden`, which `backup_data` then carries to the LUKS disk — restore procedure documented in `services/vaultwarden.nix`
 - `remote_backup_data`: daily rsync copy of the local backup set to `azul` over Tailscale
 - `backup-failure-notification@.service`: sends failure alerts via `msmtp` (authenticated, STARTTLS on 587 with certificate verification)
