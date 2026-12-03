@@ -87,6 +87,14 @@ No port is opened globally except SSH (`1337`, keys only, fail2ban). Everything 
 
 That split is deliberate. Exposing everything to the open internet would be a bit too Death Star exhaust port for my taste.
 
+## Disaster recovery
+
+`docs/disaster-recovery.md` is the runbook for rebuilding `maison` from
+scratch (host loss): what survives (the repo, the NAS, the LUKS backup disk,
+azul), the single point of failure (the root SSH key doubles as the age
+key for every agenix secret), and the phase-by-phase restore procedure with
+a verification checklist. Keep it in sync with the configuration.
+
 ## Build and deploy
 
 Preferred local aliases from `home.nix`:

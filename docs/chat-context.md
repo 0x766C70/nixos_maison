@@ -4,7 +4,10 @@ Ce fichier est le bloc de contexte à donner à Mistral Chat (paste en début
 de conversation, ou mémoire de projet) pour que les questions sur le code et
 les upgrades soient répondues en connaissance de l'infrastructure. Il évolue
 avec la configuration : quand une doctrine change ici, ce fichier change
-avec elle — c'est sa raison d'être versionnée.
+avec elle — c'est sa raison d'être versionnée. En cas de perte totale de la
+machine, le runbook de reconstruction from scratch est dans
+`docs/disaster-recovery.md` (SPOF : la clé SSH root = identité age de tous
+les secrets agenix).
 
 ---
 
