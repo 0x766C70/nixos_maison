@@ -38,7 +38,22 @@ let
         ${pkgs.findutils}/bin/find "${dir}" -maxdepth 3 -name '*.db' | while read -r db; do
           rel="''${db#${dir}/}"
           mkdir -p "$DEST/${name}/$(dirname "$rel")"
-          ${pkgs.sqlite}/bin/sqlite3 "$db" ".backup '$DEST/${name}/$rel'"
+          # ProtectSystem=strict mounts /var/lib READ-ONLY for this unit,
+          # and sqlite3 needs write access to open a live WAL database
+          # (it recovers the -wal through the -shm) - hence the live
+          # failure "unable to open database file" (2026-12-03 21:27).
+          # Copy db+wal+shm into the writable private-tmp staging first,
+          # then .backup from the copy: the trio is crash-consistent,
+          # .backup applies the WAL, and the live source is only read.
+          stage_rel="$STAGE/${name}/$rel"
+          mkdir -p "$(dirname "$stage_rel")"
+          cp -a "$db" "$stage_rel"
+          for side in wal shm; do
+            if [ -f "$db-$side" ]; then
+              cp -a "$db-$side" "$stage_rel-$side"
+            fi
+          done
+          ${pkgs.sqlite}/bin/sqlite3 "$stage_rel" ".backup '$DEST/${name}/$rel'"
           # config.db holds the *arr API keys: never leave the snapshot
           # world-readable.
           chmod 0600 "$DEST/${name}/$rel"
@@ -398,6 +413,10 @@ in
       set -euo pipefail
       DEST=/var/backups/servarr
       mkdir -p "$DEST"
+      # Writable staging for the db copies (PrivateTmp gives a private
+      # tmpfs even under ProtectSystem=strict); wiped on exit.
+      STAGE="$(mktemp -d)"
+      trap 'rm -rf "$STAGE"' EXIT
       ${snapshotServarr}
       echo "Servarr snapshot completed at $(date)"
     '';
@@ -408,8 +427,10 @@ in
       Type = "oneshot";
       User = "root";
       # Only the snapshot destination is writable; the source data dirs
-      # are read-only here (sqlite .backup only reads the live db).
+      # stay read-only (the sqlite copies go through the private /tmp
+      # staging, see the script).
       ProtectSystem = "strict";
+      PrivateTmp = true;
       ReadWritePaths = [ "/var/backups/servarr" ];
     };
     onFailure = [ "backup-failure-notification@%n.service" ];
