@@ -6,6 +6,12 @@
 
 let
   stateDir = "/var/lib/recyclarr";
+  # recyclarr's IAppPaths CREATES the config dir at startup (observed:
+  # read-only config dir -> Autofac activation crash of
+  # DeleteRepoDirMigrationStep -> IAppPaths), so the config dir cannot
+  # be the read-only store path: it lives under the StateDirectory and
+  # ExecStartPre installs the store yml there on every run.
+  configDir = "${stateDir}/config";
 
   # The recyclarr config itself contains NO secret: api keys are pulled
   # from the environment with !env_var tags and provided by the agenix
@@ -42,8 +48,8 @@ in
   #
   # RECYCLARR_STATE_DIR must persist (sync state, "already applied"
   # tracking): it lives under the StateDirectory and is backed up by
-  # backup_servarr in system/timers.nix. The config dir itself is a
-  # read-only store path because data/state are redirected elsewhere.
+  # backup_servarr in system/timers.nix. The config file itself is
+  # reproducible from the store (no secrets), so only state is backed up.
   systemd.services.recyclarr-sync = {
     description = "Recyclarr - sync indexers/settings to the *arr instances";
     after = [
@@ -56,7 +62,7 @@ in
     wants = [ "network-online.target" ];
 
     environment = {
-      RECYCLARR_CONFIG_DIR = "${recyclarrYml}";
+      RECYCLARR_CONFIG_DIR = configDir;
       RECYCLARR_DATA_DIR = "${stateDir}/data";
       RECYCLARR_STATE_DIR = "${stateDir}/state";
       # systemd strips TERM and there is no TTY: without it, the
@@ -71,6 +77,9 @@ in
       User = "recyclarr";
       Group = "recyclarr";
       EnvironmentFile = config.age.secrets.recyclarr-env.path;
+      # Runs as the service user; the StateDirectory is already created
+      # and owned by it at this point.
+      ExecStartPre = "${pkgs.coreutils}/bin/install -D -m 0640 ${recyclarrYml}/recyclarr.yml ${configDir}/recyclarr.yml";
       ExecStart = "${pkgs.recyclarr}/bin/recyclarr sync --log info";
       StateDirectory = "recyclarr";
       StateDirectoryMode = "0750";
