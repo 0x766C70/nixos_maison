@@ -22,9 +22,14 @@ let
   # Scope: recyclarr v8 only supports Radarr and Sonarr (the CLI rejects
   # any other service section). Prowlarr keeps syncing indexers to the
   # *arrs natively (its DB is backed up), and Lidarr is left manual.
-  # TRaSH custom formats / quality profiles are deliberately NOT enabled
-  # yet: they change scores on existing files and can trigger re-grabs -
-  # add them in a follow-up once reviewed.
+  #
+  # Radarr gets the TRaSH "[French MULTi.VF] HD Bluray + WEB" quality
+  # profile + the "[Unwanted] Unwanted Formats French" CF group.
+  # VF2 (trash_id 29b5f7b1...) is pinned to -10000 in that profile so it
+  # is never preferred, whatever the score set says. The profile is
+  # created alongside the existing one; movies must be reassigned to it
+  # in the Radarr UI. Scores only affect grabs/searches, existing files
+  # are not re-downloaded by themselves.
   recyclarrYml = pkgs.writeTextDir "recyclarr.yml" ''
     # yaml-language-server: $schema=https://schemas.recyclarr.dev/latest/config-schema.json
     # Instance names must be unique ACROSS services (a duplicate name is
@@ -33,6 +38,21 @@ let
       maison_radarr:
         base_url: http://localhost:7878
         api_key: !env_var RADARR_API_KEY
+        quality_definition:
+          type: movie
+        quality_profiles:
+          - trash_id: 500ecc23572575511fd81893777d1e06  # [French MULTi.VF] HD Bluray + WEB
+            reset_unmatched_scores:
+              enabled: true
+        custom_format_groups:
+          add:
+            - trash_id: 59f7ab9ff64d0026b011b985b1cc8670  # [Unwanted] Unwanted Formats French
+        custom_formats:
+          - trash_ids:
+              - 29b5f7b1a5f20f64228786c3ab1bdc7d  # VF2 - explicitly unwanted
+            assign_scores_to:
+              - name: "[French MULTi.VF] HD Bluray + WEB"
+                score: -10000
     sonarr:
       maison_sonarr:
         base_url: http://localhost:8989
