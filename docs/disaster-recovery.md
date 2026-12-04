@@ -8,6 +8,12 @@ secret or a backup changes, update this file in the same commit.
 ## What survives a host loss
 
 - The git repository (public on GitHub): the ENTIRE machine configuration.
+  The *arr runtime tuning (indexers synced from Prowlarr, TRaSH settings)
+  is applied declaratively by `recyclarr-sync.timer` from
+  `services/recyclarr.nix`; the *arr API keys it needs come from the
+  agenix secret `recyclarr-env.age` (decrypted at boot from the root SSH
+  key), so no *arr UI configuration step is needed beyond the admin
+  account.
 - The NAS (192.168.1.10): all media, data and pictures. `/mnt/media`,
   `/mnt/data`, `/mnt/pictures` (and Syncthing's dataDir, which is
   `/mnt/data`) are NFS mounts — nothing user-owned lives on the local disk.
