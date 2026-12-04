@@ -235,8 +235,11 @@ in
   users.users.seerr.uid = 982;
   users.users.servarr.uid = 985;
   users.users.cleanuparr.uid = 986;
-  users.users.recyclarr.uid = 989;
-  users.groups.recyclarr.gid = 989;
+  # 989 was already taken by wpa_supplicant on the running host (the
+  # collision only surfaced at runtime: the state dir showed up owned by
+  # wpa_supplicant) - 991 is free for both uid and gid.
+  users.users.recyclarr.uid = 991;
+  users.groups.recyclarr.gid = 991;
   # Local state only (calendars/contacts in /var/lib/radicale), pinned so
   # restored backups keep coherent ownership.
   users.users.radicale.uid = 981;
