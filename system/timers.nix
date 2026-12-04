@@ -19,11 +19,12 @@ let
     cleanuparr = "/var/lib/${config.systemd.services.cleanuparr.serviceConfig.StateDirectory}";
   };
 
-  # Other services with local state worth restoring - the gaps that
-  # docs/disaster-recovery.md used to list. Same sources of truth:
-  # StateDirectory for ntfy-sh/filebrowser/etherpad-lite, the module's
-  # stateDir for murmur (its db is <stateDir>/murmur.sqlite).
-  extraState = {
+  # Other stateful services, backed up by their OWN unit (backup_local,
+  # /var/backups/local): backup_servarr stays scoped to the *arr media
+  # stack. Same sources of truth: StateDirectory for
+  # ntfy-sh/filebrowser/etherpad-lite, the module's stateDir for murmur
+  # (its db is <stateDir>/murmur.sqlite).
+  miscState = {
     # auth.db holds the ntfy access tokens; cache.db is only a message
     # cache, rebuilt on demand - excluded from the db scan below.
     ntfy = "/var/lib/${config.systemd.services.ntfy-sh.serviceConfig.StateDirectory}";
@@ -32,20 +33,17 @@ let
     murmur = config.services.murmur.stateDir;
   };
 
-  # The snapshot dir is named /var/backups/servarr for historical reasons
-  # (the first version only covered the *arr stack); it now holds the
-  # local state of all these services.
-  localState = servarrState // extraState;
-
-  # One snapshot block per service, generated from localState. Plain
+  # One snapshot block per service of the given state set, shared by
+  # backup_servarr and backup_local so the two stay in lockstep. Plain
   # config files go through rsync (logs and in-progress downloads
   # excluded); every sqlite *.db goes through `sqlite3 .backup`, which is
   # crash-consistent on a LIVE WAL database - a plain file copy of a db
   # being written is how you end up with a corrupt restore.
   # A data dir that does not exist yet (service never ran) is skipped,
   # not fatal: rsync/find would fail on a missing source under set -e.
-  snapshotServarr = lib.concatStringsSep "\n" (
-    lib.mapAttrsToList (name: dir: ''
+  mkSnapshotBlocks = state:
+    lib.concatStringsSep "\n" (
+      lib.mapAttrsToList (name: dir: ''
       if [ -d "${dir}" ]; then
         echo "snapshotting ${name} (${dir})"
         mkdir -p "$DEST/${name}"
@@ -58,31 +56,54 @@ let
         ${pkgs.findutils}/bin/find "${dir}" -maxdepth 3 -name '*.db' ! -name 'cache.db' | while read -r db; do
           rel="''${db#${dir}/}"
           mkdir -p "$DEST/${name}/$(dirname "$rel")"
-          # ProtectSystem=strict mounts /var/lib READ-ONLY for this unit,
-          # and sqlite3 needs write access to open a live WAL database
-          # (it recovers the -wal through the -shm) - hence the live
-          # failure "unable to open database file" (2026-12-03 21:27).
-          # Copy db+wal+shm into the writable private-tmp staging first,
-          # then .backup from the copy: the trio is crash-consistent,
-          # .backup applies the WAL, and the live source is only read.
-          stage_rel="$STAGE/${name}/$rel"
-          mkdir -p "$(dirname "$stage_rel")"
-          cp -a "$db" "$stage_rel"
-          for side in wal shm; do
-            if [ -f "$db-$side" ]; then
-              cp -a "$db-$side" "$stage_rel-$side"
-            fi
-          done
-          ${pkgs.sqlite}/bin/sqlite3 "$stage_rel" ".backup '$DEST/${name}/$rel'"
-          # config.db holds the *arr API keys: never leave the snapshot
-          # world-readable.
-          chmod 0600 "$DEST/${name}/$rel"
+          if [ "$(head -c 15 "$db")" = "SQLite format 3" ]; then
+            # ProtectSystem=strict mounts /var/lib READ-ONLY for this
+            # unit, and sqlite3 needs write access to open a live WAL
+            # database (it recovers the -wal through the -shm) - hence
+            # the live failure "unable to open database file"
+            # (2026-12-03 21:27). Copy db+wal+shm into the writable
+            # private-tmp staging first, then .backup from the copy:
+            # the trio is crash-consistent, .backup applies the WAL,
+            # and the live source is only read.
+            stage_rel="$STAGE/${name}/$rel"
+            mkdir -p "$(dirname "$stage_rel")"
+            cp -a "$db" "$stage_rel"
+            for side in wal shm; do
+              if [ -f "$db-$side" ]; then
+                cp -a "$db-$side" "$stage_rel-$side"
+              fi
+            done
+            ${pkgs.sqlite}/bin/sqlite3 "$stage_rel" ".backup '$DEST/${name}/$rel'"
+            # the db holds API keys/tokens: never leave the snapshot
+            # world-readable.
+            chmod 0600 "$DEST/${name}/$rel"
+          else
+            # Not a sqlite file (empty db being created, or a non-sqlite
+            # db): sqlite3 dies with "file is not a database" (observed
+            # live 2026-12-04 02:00) - plain copy instead.
+            cp -a "$db" "$DEST/${name}/$rel"
+          fi
         done
       else
         echo "${dir} absent (service never ran) - skipping ${name}"
       fi
-    '') localState
-  );
+      '') state
+    );
+
+  # Full oneshot script for one snapshot unit: fixed DEST, private-tmp
+  # staging for the db copies (wiped on exit). No `path =` override on
+  # the units on purpose: like backup_data, rely on the default system
+  # PATH for coreutils (mkdir/head/chmod/dirname/date) and call the
+  # heavier tools by absolute store path in the generated blocks.
+  mkSnapshotScript = dest: state: ''
+    set -euo pipefail
+    DEST=${dest}
+    mkdir -p "$DEST"
+    STAGE="$(mktemp -d)"
+    trap 'rm -rf "$STAGE"' EXIT
+    ${mkSnapshotBlocks state}
+    echo "Snapshot of ${dest} completed at $(date)"
+  '';
 
   # Port of azul's ip_monitor (nixos_azul, system/timers.nix): check
   # the public IP at boot then every two hours, and fire a ntfy
@@ -276,6 +297,12 @@ in
       ${pkgs.rsync}/bin/rsync -a --delete \
         /var/backups/servarr/ \
         /home/vlp/backup/servarr/
+      # Misc local state (ntfy auth.db, filebrowser, etherpad-lite,
+      # murmur): snapshot by backup_local (2:05 AM) into /var/backups/local,
+      # carried to the LUKS disk here like the servarr snapshot above.
+      ${pkgs.rsync}/bin/rsync -a --delete \
+        /var/backups/local/ \
+        /home/vlp/backup/local/
 
       echo "Fixing ownership of /home/vlp/backup/data/ to vlp:vlp"
       chown -R vlp:syncthing /home/vlp/backup/data/
@@ -292,6 +319,7 @@ in
       # Same for the servarr snapshot (mixed owners, mode 0600 dbs):
       # remote_backup_data runs as vlp and must be able to read it.
       chown -R vlp:users /home/vlp/backup/servarr/
+      chown -R vlp:users /home/vlp/backup/local/
 
       echo "Data backup completed successfully at $(date)"
     '';
@@ -340,6 +368,8 @@ in
       LOCAL_SRC7="/home/vlp/backup/vaultwarden/"
       REMOTE_DEST8="/home/vlp/backup_maison/servarr"
       LOCAL_SRC8="/home/vlp/backup/servarr/"
+      REMOTE_DEST9="/home/vlp/backup_maison/local"
+      LOCAL_SRC9="/home/vlp/backup/local/"
 
       echo "Starting remote data backup to azul ($REMOTE_HOST) at $(date)"
 
@@ -380,6 +410,12 @@ in
         -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
         "$LOCAL_SRC8" \
         "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST8"
+      # Misc local state off-machine (ntfy tokens, filebrowser links,
+      # etherpad content, murmur users/channels).
+      ${pkgs.rsync}/bin/rsync -a --delete \
+        -e "${pkgs.openssh}/bin/ssh -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new -p 1337 " \
+        "$LOCAL_SRC9" \
+        "$REMOTE_USER@$REMOTE_HOST:$REMOTE_DEST9"
 
       echo "Remote data backup completed successfully at $(date)"
     '';
@@ -392,20 +428,22 @@ in
   };
 
   # ===========================
-  # Servarr config snapshot
+  # Local state snapshots (2 AM)
   # ===========================
 
-  # Crash-consistent snapshot of the local state of the *arr stack AND the
-  # other stateful services (ntfy auth.db, filebrowser, etherpad-lite,
-  # murmur) into /var/backups/servarr, which backup_data (4 AM) then
-  # carries to the LUKS disk and remote_backup_data to azul. Runs at 2 AM on purpose:
-  # 23:30 was rejected because the media stack is still busy then
-  # (grabs, imports, cleanup jobs); at 2 AM nothing moves, and the
-  # snapshot still lands well before the 4 AM carry.
+  # Crash-consistent snapshots of the services' local state, which
+  # backup_data (4 AM) then carries to the LUKS disk and
+  # remote_backup_data to azul. Split in two units because the scopes
+  # differ: backup_servarr covers the *arr media stack ONLY,
+  # backup_local the other stateful services (ntfy auth.db, filebrowser,
+  # etherpad-lite, murmur). Both run at 2 AM on purpose: 23:30 was
+  # rejected because the media stack is still busy then (grabs, imports,
+  # cleanup jobs); at 2 AM nothing moves, and the snapshots still land
+  # well before the 4 AM carry.
   #
   # Restore on a fresh host, per service:
   #   systemctl stop <svc>
-  #   rsync -a /home/vlp/backup/servarr/<svc>/ <dataDir>/
+  #   rsync -a /home/vlp/backup/<servarr|local>/<svc>/ <dataDir>/
   #   chown -R <svc-user>:<svc-group> <dataDir>
   #   systemctl start <svc>
   systemd.timers."backup_servarr" = {
@@ -417,42 +455,53 @@ in
     };
   };
 
-  # /var/backups/servarr must exist BEFORE the unit starts, not inside its
-  # script: with ProtectSystem=strict + ReadWritePaths, systemd sets up
+  systemd.timers."backup_local" = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      # 5 minutes after backup_servarr: same quiet window, no overlap.
+      OnCalendar = "*-*-* 2:05:00";
+      Persistent = true;
+      Unit = "backup_local.service";
+    };
+  };
+
+  # /var/backups/* must exist BEFORE the units start, not inside their
+  # scripts: with ProtectSystem=strict + ReadWritePaths, systemd sets up
   # the mount namespace before ExecStart, and a missing ReadWritePaths
   # entry fails the unit at NAMESPACE (status 226) — observed live on
   # 2026-12-03, the in-script mkdir -p runs far too late. tmpfiles creates
-  # the directory at boot instead (same reason /home/vlp/backup is a
+  # the directories at boot instead (same reason /home/vlp/backup is a
   # tmpfiles rule in system/luks-sdb1.nix).
   systemd.tmpfiles.rules = [
     "d /var/backups/servarr 0750 root root - -"
+    "d /var/backups/local 0750 root root - -"
   ];
 
   systemd.services."backup_servarr" = {
-    description = "Crash-consistent snapshot of the services' local state to /var/backups/servarr";
-    script = ''
-      set -euo pipefail
-      DEST=/var/backups/servarr
-      mkdir -p "$DEST"
-      # Writable staging for the db copies (PrivateTmp gives a private
-      # tmpfs even under ProtectSystem=strict); wiped on exit.
-      STAGE="$(mktemp -d)"
-      trap 'rm -rf "$STAGE"' EXIT
-      ${snapshotServarr}
-      echo "Servarr snapshot completed at $(date)"
-    '';
-    # No `path =` override on purpose: like backup_data, rely on the
-    # default system PATH for coreutils (mkdir/chmod/dirname/date) and
-    # call the heavier tools by absolute store path in the script.
+    description = "Crash-consistent snapshot of the *arr stack state to /var/backups/servarr";
+    script = mkSnapshotScript "/var/backups/servarr" servarrState;
     serviceConfig = {
       Type = "oneshot";
       User = "root";
       # Only the snapshot destination is writable; the source data dirs
       # stay read-only (the sqlite copies go through the private /tmp
-      # staging, see the script).
+      # staging, see mkSnapshotScript).
       ProtectSystem = "strict";
       PrivateTmp = true;
       ReadWritePaths = [ "/var/backups/servarr" ];
+    };
+    onFailure = [ "backup-failure-notification@%n.service" ];
+  };
+
+  systemd.services."backup_local" = {
+    description = "Crash-consistent snapshot of misc local state (ntfy, filebrowser, etherpad, murmur) to /var/backups/local";
+    script = mkSnapshotScript "/var/backups/local" miscState;
+    serviceConfig = {
+      Type = "oneshot";
+      User = "root";
+      ProtectSystem = "strict";
+      PrivateTmp = true;
+      ReadWritePaths = [ "/var/backups/local" ];
     };
     onFailure = [ "backup-failure-notification@%n.service" ];
   };
