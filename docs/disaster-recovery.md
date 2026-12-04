@@ -71,7 +71,8 @@ Sources: `/home/vlp/backup` (LUKS disk) or, if that disk is gone,
 
 | State | Backup location | Restore |
 | --- | --- | --- |
-| *arr + cleanuparr configs, ntfy `auth.db`, filebrowser, etherpad-lite, murmur | `servarr/` (snapshot by `backup_servarr`, 2 AM — the dir name is historical, it covers all local service state) | per service: `systemctl stop <svc>`, `rsync -a servarr/<svc>/ <dataDir>/`, `chown -R <user>:<group> <dataDir>`, `systemctl start <svc>` |
+| *arr stack + cleanuparr configs | `servarr/` (snapshot by `backup_servarr`, 2 AM) | per service: `systemctl stop <svc>`, `rsync -a servarr/<svc>/ <dataDir>/`, `chown -R <user>:<group> <dataDir>`, `systemctl start <svc>` |
+| ntfy `auth.db`, filebrowser, etherpad-lite, murmur | `local/` (snapshot by `backup_local`, 2:05 AM) | same procedure with `local/<svc>/` |
 | Home Assistant | `hass/` | `rsync -a hass/ /var/lib/hass/` then `chown -R vlp:users /var/lib/hass` |
 | Radicale | `radicale/` | `rsync -a radicale/ /var/lib/radicale/` then `chown -R vlp:radicale /var/lib/radicale` |
 | Miniflux DB | `miniflux/miniflux.sql.gz` | `runuser -u postgres -- psql miniflux < miniflux.sql.gz` |
@@ -81,8 +82,8 @@ Sources: `/home/vlp/backup` (LUKS disk) or, if that disk is gone,
 The *arr data directories are not hardcoded anywhere — read them from the
 evaluated config, e.g. `nix eval .#nixosConfigurations.maison.config.services.sonarr.dataDir`
 (sonarr lives in `/var/lib/sonarr/.config/NzbDrone`, seerr in
-`/var/lib/jellyseerr`, ...). `system/timers.nix` has the same mapping in
-`localState`.
+`/var/lib/jellyseerr`, ...). `system/timers.nix` has the same mappings in
+`servarrState` (→ `servarr/`) and `miscState` (→ `local/`).
 
 ## Phase 4 — the steps that cannot be declarative
 
