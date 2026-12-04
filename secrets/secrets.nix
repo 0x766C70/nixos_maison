@@ -31,4 +31,7 @@ in
   # Vaultwarden environment file (ADMIN_TOKEN, argon2 PHC form):
   # read by the vaultwarden service user only.
   "vaultwarden.age".publicKeys = [ user1 ];
+  # Recyclarr EnvironmentFile with the *arr API keys, read by the
+  # recyclarr-sync service user only.
+  "recyclarr-env.age".publicKeys = [ user1 ];
 }

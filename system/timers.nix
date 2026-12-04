@@ -17,6 +17,10 @@ let
     sabnzbd = "/var/lib/${config.systemd.services.sabnzbd.serviceConfig.StateDirectory}";
     cross-seed = "/var/lib/${config.systemd.services.cross-seed.serviceConfig.StateDirectory}";
     cleanuparr = "/var/lib/${config.systemd.services.cleanuparr.serviceConfig.StateDirectory}";
+    # recyclarr sync state (applied-resources tracking) - the config
+    # itself is declarative in services/recyclarr.nix, only the state
+    # needs backing up.
+    recyclarr = "/var/lib/${config.systemd.services.recyclarr-sync.serviceConfig.StateDirectory}/state";
   };
 
   # Other stateful services, backed up by their OWN unit (backup_local,

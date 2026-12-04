@@ -30,6 +30,7 @@ in
       ./services/syncthing.nix
       ./services/servarr.nix
       ./services/cleanuparr.nix
+      ./services/recyclarr.nix
       ./services/mqtt.nix
       ./services/radicale.nix
       ./services/immich.nix
@@ -205,6 +206,16 @@ in
     extraGroups = [ "servarr" ];
   };
 
+  users.groups.recyclarr = { };
+
+  users.users.recyclarr = {
+    # Hand-rolled unit in services/recyclarr.nix. Talks to the *arrs over
+    # localhost HTTP only: no media access, so no servarr group needed.
+    isSystemUser = true;
+    group = "recyclarr";
+    description = "Recyclarr *arr config sync";
+  };
+
   # Fixed uid/gid for services whose identity must survive a reinstall:
   # the NAS (192.168.1.10) checks uid/gid numbers in sec=sys NFSv3, and
   # per-uid ACLs on the media tree reference them (see
@@ -224,6 +235,8 @@ in
   users.users.seerr.uid = 982;
   users.users.servarr.uid = 985;
   users.users.cleanuparr.uid = 986;
+  users.users.recyclarr.uid = 989;
+  users.groups.recyclarr.gid = 989;
   # Local state only (calendars/contacts in /var/lib/radicale), pinned so
   # restored backups keep coherent ownership.
   users.users.radicale.uid = 981;

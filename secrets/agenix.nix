@@ -122,4 +122,13 @@
     group = "vaultwarden";
     mode = "0400";
   };
+  # Recyclarr environment file (RADARR_API_KEY, SONARR_API_KEY):
+  # consumed as EnvironmentFile by recyclarr-sync.service, so the *arr
+  # API keys never appear in the git-tracked recyclarr.yml.
+  age.secrets.recyclarr-env = {
+    file = ./recyclarr-env.age;
+    owner = "recyclarr";
+    group = "recyclarr";
+    mode = "0400";
+  };
 }
