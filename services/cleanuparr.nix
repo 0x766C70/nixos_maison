@@ -63,13 +63,20 @@ in
       RestartSec = "10s";
       UMask = "0027";
       # Hardening at the level of the other hand-rolled units (ip_monitor
-      # in system/timers.nix). StateDirectory is automatically added to
-      # ReadWritePaths under ProtectSystem=strict; /mnt/media arrives via
-      # BindPaths (read-write: orphan cleanup deletes files there).
+      # in system/timers.nix). /mnt/media arrives via BindPaths
+      # (read-write: orphan cleanup moves/deletes files there).
+      #
+      # ProtectSystem is "full", NOT "strict", on purpose: observed live
+      # (2026-12-04 12:00) the .NET runtime got EACCES ("file does not
+      # exist or insufficient permissions") on /mnt/media/downloads/...
+      # even though the BindPaths mount is rw in the unit's namespace and
+      # the same uid/gid can read+write there outside the sandbox
+      # (verified with runuser). "strict" breaks the NFS bind for this
+      # process; "full" still keeps /usr, /boot and /etc read-only.
       NoNewPrivileges = true;
       PrivateTmp = true;
       PrivateDevices = true;
-      ProtectSystem = "strict";
+      ProtectSystem = "full";
       ProtectHome = true;
       ProtectKernelTunables = true;
       ProtectControlGroups = true;
