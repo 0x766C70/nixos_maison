@@ -131,4 +131,12 @@
     group = "recyclarr";
     mode = "0400";
   };
+  # Maintainerr UI/API key: the interactive user logs into the web UI
+  # (port 6246) with it, so it is readable by vlp at runtime.
+  age.secrets.maintainerr-apikey = {
+    file = ./maintainerr-apikey.age;
+    owner = "vlp";
+    group = "users";
+    mode = "0400";
+  };
 }
