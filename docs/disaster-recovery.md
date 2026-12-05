@@ -114,7 +114,9 @@ evaluated config, e.g. `nix eval .#nixosConfigurations.maison.config.services.so
   Seerr UIs (admin account, API keys), then point Radarr/Sonarr/Lidarr at
   Prowlarr and the download clients at SABnzbd/Transmission. Same for
   Maintainerr (admin account, Jellyfin + Radarr/Sonarr keys, then the
-  cleanup rules) - its UI lives on port 6246 (tailscale0 only).
+  cleanup rules) - its UI lives on port 6246 (tailscale0 only). The UI
+  login is the app's API key, stored in `secrets/maintainerr-apikey.age`
+  (readable at runtime by vlp at `/run/agenix/maintainerr-apikey`).
 
 ## Known gaps — local state that is NOT backed up
 
