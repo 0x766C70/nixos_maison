@@ -63,6 +63,7 @@ let
     2586 # ntfy
     5055 # seerr
     5232 # radicale
+    6246 # maintainerr
     7878 # radarr
     8085 # SABnzbd
     8096 # jellyfin

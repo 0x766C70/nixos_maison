@@ -77,7 +77,7 @@ Sources: `/home/vlp/backup` (LUKS disk) or, if that disk is gone,
 
 | State | Backup location | Restore |
 | --- | --- | --- |
-| *arr stack + cleanuparr configs | `servarr/` (snapshot by `backup_servarr`, 2 AM) | per service: `systemctl stop <svc>`, `rsync -a servarr/<svc>/ <dataDir>/`, `chown -R <user>:<group> <dataDir>`, `systemctl start <svc>` |
+| *arr stack + cleanuparr + maintainerr configs | `servarr/` (snapshot by `backup_servarr`, 2 AM) | per service: `systemctl stop <svc>`, `rsync -a servarr/<svc>/ <dataDir>/`, `chown -R <user>:<group> <dataDir>`, `systemctl start <svc>` |
 | ntfy `auth.db`, filebrowser, etherpad-lite, murmur, jellyfin | `local/` (snapshot by `backup_local`, 2:05 AM) | same procedure with `local/<svc>/` |
 
 Jellyfin's snapshot covers `config/` + `data/` (incl. `jellyfin.db` with
@@ -112,7 +112,9 @@ evaluated config, e.g. `nix eval .#nixosConfigurations.maison.config.services.so
   happens repeatedly.
 - If no `servarr` backup exists: first-run setup in the Prowlarr and
   Seerr UIs (admin account, API keys), then point Radarr/Sonarr/Lidarr at
-  Prowlarr and the download clients at SABnzbd/Transmission.
+  Prowlarr and the download clients at SABnzbd/Transmission. Same for
+  Maintainerr (admin account, Jellyfin + Radarr/Sonarr keys, then the
+  cleanup rules) - its UI lives on port 6246 (tailscale0 only).
 
 ## Known gaps — local state that is NOT backed up
 
