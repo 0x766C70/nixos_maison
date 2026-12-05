@@ -31,6 +31,7 @@ in
       ./services/servarr.nix
       ./services/cleanuparr.nix
       ./services/recyclarr.nix
+      ./services/maintainerr.nix
       ./services/mqtt.nix
       ./services/radicale.nix
       ./services/immich.nix
@@ -216,6 +217,17 @@ in
     description = "Recyclarr *arr config sync";
   };
 
+  users.groups.maintainerr = { };
+
+  users.users.maintainerr = {
+    # Hand-rolled unit in services/maintainerr.nix. Deletes media through
+    # the *arr HTTP APIs only (files go to Radarr's recycle bin), so no
+    # /mnt/media access and no servarr group needed.
+    isSystemUser = true;
+    group = "maintainerr";
+    description = "Maintainerr media library maintenance";
+  };
+
   # Fixed uid/gid for services whose identity must survive a reinstall:
   # the NAS (192.168.1.10) checks uid/gid numbers in sec=sys NFSv3, and
   # per-uid ACLs on the media tree reference them (see
@@ -240,6 +252,8 @@ in
   # wpa_supplicant) - 991 is free for both uid and gid.
   users.users.recyclarr.uid = 991;
   users.groups.recyclarr.gid = 991;
+  users.users.maintainerr.uid = 1001;
+  users.groups.maintainerr.gid = 1001;
   # Local state only (calendars/contacts in /var/lib/radicale), pinned so
   # restored backups keep coherent ownership.
   users.users.radicale.uid = 981;
