@@ -6,7 +6,7 @@ Declarative NixOS + Home Manager configuration for the `maison` home server.
 
 This repository defines a flake-based NixOS host with modular configuration for:
 
-- Media automation and streaming: Jellyfin, Transmission, SABnzbd, Prowlarr, Radarr, Sonarr, Lidarr, Seerr, cross-seed, and Cleanuparr
+- Media automation and streaming: Jellyfin, Transmission, SABnzbd, Prowlarr, Radarr, Sonarr, Lidarr, Seerr, cross-seed, Cleanuparr, Recyclarr, and Maintainerr — see the schema below
 - Photo management with Immich
 - Home automation with Home Assistant (LAN and Tailscale)
 - RSS reading with Miniflux (`rss.766c70.com`)
@@ -26,6 +26,45 @@ This repository defines a flake-based NixOS host with modular configuration for:
 - Caddy reverse proxying for public web entry points
 - Firewall hardening, fail2ban, LUKS mount automation, and agenix-managed secrets
 - Epson scan integration via a declarative `scan` wrapper script
+
+## The *arr media stack at a glance
+
+```text
+user ──request──► Seerr (:5055)
+                     │ approved requests
+                     ▼
+        Radarr (:7878) movies ──┐
+        Sonarr (:8989) series ──┼──search──► indexers ◄──synced by── Prowlarr (:9696)
+        Lidarr (:8686) music  ──┘                      ▲
+                                                       └── TRaSH quality profiles + unwanted
+                                                           custom formats ── Recyclarr (config in this repo)
+                     │ grab
+        ┌────────────┴─────────────┐
+        ▼                          ▼
+  SABnzbd (:8085) usenet    Transmission (:9091) torrents, VPN-only kill-switch
+        └──────────► /mnt/media/downloads (NAS) ◄──────────┘
+                          │ import + organize
+                          ▼
+        /mnt/media/library/{movies,tv,music} (NAS)
+                          │
+                          ▼
+              Jellyfin (:8096) ──► watch on TV / phone / browser
+                          │
+                          │ watched state + tags
+                          ▼
+        Maintainerr (:6246) — cleanup rules: watched & downloaded > 92d,
+        or never watched & downloaded > 183d (tag `keep-forever` = protected)
+        → 7-day Jellyfin collection → delete via Radarr/Sonarr (files land
+        in the recycle bin) → ntfy alert when the countdown starts
+
+Sidecars:  cross-seed (auto-seeding) · Cleanuparr (:11011, download-queue rules)
+Backups:   backup_servarr (daily 2 AM) snapshots every config dir → /var/backups/servarr
+           → carried to the LUKS disk and to azul by backup_data / remote_backup_data
+```
+
+All ports above are Tailscale-only (see "Network exposure" below). Media and
+downloads live on the NAS under `/mnt/media` (NFS); only configs are local,
+and they are what `backup_servarr` snapshots.
 
 ## Repository layout
 
@@ -82,7 +121,7 @@ No port is opened globally except SSH (`1337`, keys only, fail2ban). Everything 
 - Public interfaces: SSH (`1337`) only
 - Local LAN (`eno1`) only: Samba (`445`), Home Assistant (`8123`), Jellyfin (`8096`) for tablets and consoles, Seerr (`5055`), Syncthing direct sync (`22000`), wsdd discovery (`5357`)
 - OpenVPN only: Caddy (`80`, `443`), Mosquitto (`1883`), Transmission peer traffic (`51413`), Murmur (`64738`)
-- Tailscale only: Immich (`2283`), ntfy (`2586`), Seerr (`5055`), Radicale (`5232`, also reverse proxied as `dav.766c70.com`), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`), Cleanuparr (`11011`), Syncthing direct sync (`22000`)
+- Tailscale only: Immich (`2283`), ntfy (`2586`), Seerr (`5055`), Radicale (`5232`, also reverse proxied as `dav.766c70.com`), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`), Cleanuparr (`11011`), Maintainerr (`6246`), Syncthing direct sync (`22000`)
 - Localhost only: Etherpad Lite (`127.0.0.1:3000`), File Browser (`127.0.0.1:8097`), Miniflux (`127.0.0.1:8080`), Prometheus and its node exporter — all reached through Caddy or an ssh tunnel
 
 That split is deliberate. Exposing everything to the open internet would be a bit too Death Star exhaust port for my taste.
@@ -168,7 +207,7 @@ Caddy is also the security-policy owner of every vhost, a lesson from the pentes
 ### Backups
 
 - `backup_data`: daily local backup to the LUKS-encrypted `/home/vlp/backup` — `/mnt/pictures/`, `/mnt/data/`, Radicale collections, Home Assistant state, the *arr configs (`/var/backups/servarr`), plus `pg_dump`s of the Miniflux and Immich databases
-- `backup_servarr`: daily at 2 AM (not 23:30 — the media stack is still busy then), crash-consistent snapshot of the *arr stack's data dirs into `/var/backups/servarr` — `sqlite3 .backup` on the live sqlite DBs plus rsync of the remaining config files, for radarr, sonarr, lidarr, prowlarr, seerr, sabnzbd, cross-seed and cleanuparr
+- `backup_servarr`: daily at 2 AM (not 23:30 — the media stack is still busy then), crash-consistent snapshot of the *arr stack's data dirs into `/var/backups/servarr` — `sqlite3 .backup` on the live sqlite DBs plus rsync of the remaining config files, for radarr, sonarr, lidarr, prowlarr, seerr, sabnzbd, cross-seed, cleanuparr, recyclarr and maintainerr
 - `backup_local`: daily at 2:05 AM, same snapshot mechanism into `/var/backups/local` for the other stateful services — ntfy (`auth.db`; the message `cache.db` is excluded as rebuildable), filebrowser, etherpad-lite and murmur
 - both snapshot dirs are carried to the LUKS disk by `backup_data` and to azul by `remote_backup_data`. Restore per service on a fresh host: `systemctl stop <svc>`, rsync its folder back to its data dir, fix ownership, `systemctl start <svc>`
 - Vaultwarden (the password vault) has its own crash-consistency layer: `backup-vaultwarden` snapshots the sqlite database with `sqlite3 .backup` every day at 23:00 plus attachments/sends/keys into `/var/backups/vaultwarden`, which `backup_data` then carries to the LUKS disk — restore procedure documented in `services/vaultwarden.nix`
