@@ -26,8 +26,9 @@ let
   # Other stateful services, backed up by their OWN unit (backup_local,
   # /var/backups/local): backup_servarr stays scoped to the *arr media
   # stack. Same sources of truth: StateDirectory for
-  # ntfy-sh/filebrowser/etherpad-lite, the module's stateDir for murmur
-  # (its db is <stateDir>/murmur.sqlite).
+  # ntfy-sh/filebrowser/etherpad-lite, the module's dataDir/stateDir for
+  # jellyfin/murmur (jellyfin.db lives in <dataDir>/data/, murmur.sqlite
+  # directly in <stateDir>).
   miscState = {
     # auth.db holds the ntfy access tokens; cache.db is only a message
     # cache, rebuilt on demand - excluded from the db scan below.
@@ -35,6 +36,20 @@ let
     filebrowser = "/var/lib/${config.systemd.services.filebrowser.serviceConfig.StateDirectory}";
     etherpad-lite = "/var/lib/${config.systemd.services.etherpad-lite.serviceConfig.StateDirectory}";
     murmur = config.services.murmur.stateDir;
+    # jellyfin: config + data/jellyfin.db (users, watch state and the API
+    # keys - including the dedicated "radarr" key used by the Radarr
+    # MediaBrowser connector, which triggers a Jellyfin library update
+    # on every movie import). The media itself stays on the NAS.
+    jellyfin = config.services.jellyfin.dataDir;
+  };
+
+  # Per-service rsync excludes, on top of the global ones in
+  # mkSnapshotBlocks. jellyfin: transcodes/ and cache/ are derived from
+  # the media on the NAS and can be huge - a library re-scan rebuilds
+  # them. Everything else (config, metadata, the sqlite dbs handled by
+  # the .backup path below) is kept.
+  extraExcludes = {
+    jellyfin = [ "transcodes/" "cache/" ];
   };
 
   # One snapshot block per service of the given state set, shared by
@@ -54,6 +69,7 @@ let
         ${pkgs.rsync}/bin/rsync -a --delete \
           --exclude 'logs/' --exclude '*.log' --exclude 'Downloads/' \
           --exclude '*.db' --exclude '*.db-wal' --exclude '*.db-shm' \
+          ${lib.concatMapStringsSep " " (e: "--exclude '${e}'") (extraExcludes.${name} or [ ])} \
           "${dir}/" "$DEST/${name}/"
         # cache.db excluded: ntfy's message cache is rebuildable and can
         # be large; only auth.db (tokens) matters for a restore.
@@ -498,7 +514,7 @@ in
   };
 
   systemd.services."backup_local" = {
-    description = "Crash-consistent snapshot of misc local state (ntfy, filebrowser, etherpad, murmur) to /var/backups/local";
+    description = "Crash-consistent snapshot of misc local state (ntfy, filebrowser, etherpad, murmur, jellyfin) to /var/backups/local";
     script = mkSnapshotScript "/var/backups/local" miscState;
     serviceConfig = {
       Type = "oneshot";
