@@ -21,6 +21,10 @@ let
     # itself is declarative in services/recyclarr.nix, only the state
     # needs backing up.
     recyclarr = "/var/lib/${config.systemd.services.recyclarr-sync.serviceConfig.StateDirectory}/state";
+    # maintainerr rules/collection state + app config: the Jellyfin and
+    # *arr API keys are entered in its web UI and stored in this dir's
+    # sqlite DB (same first-run-in-UI pattern as cleanuparr).
+    maintainerr = "/var/lib/${config.systemd.services.maintainerr.serviceConfig.StateDirectory}";
   };
 
   # Other stateful services, backed up by their OWN unit (backup_local,
