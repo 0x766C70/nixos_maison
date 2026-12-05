@@ -53,10 +53,19 @@ let
             assign_scores_to:
               - name: "[French MULTi.VF] HD Bluray + WEB"
                 score: -10000
+        # recyclarr v8 media_management only supports propers_and_repacks
+        # (recycle_bin etc. were removed from the config schema in v8 and
+        # are set directly on the *arr via their API). do_not_prefer keeps
+        # propers/repacks from being auto-grabbed; repacks are already
+        # handled through the unwanted-French CF group.
+        media_management:
+          propers_and_repacks: do_not_prefer
     sonarr:
       maison_sonarr:
         base_url: http://localhost:8989
         api_key: !env_var SONARR_API_KEY
+        media_management:
+          propers_and_repacks: do_not_prefer
   '';
 in
 {
