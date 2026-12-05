@@ -34,4 +34,7 @@ in
   # Recyclarr EnvironmentFile with the *arr API keys, read by the
   # recyclarr-sync service user only.
   "recyclarr-env.age".publicKeys = [ user1 ];
+  # Maintainerr UI/API key (the app is single-user, API-key auth): let
+  # the interactive user read it at /run/agenix/maintainerr-apikey.
+  "maintainerr-apikey.age".publicKeys = [ user1 ];
 }
