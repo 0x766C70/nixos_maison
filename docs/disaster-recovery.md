@@ -78,7 +78,15 @@ Sources: `/home/vlp/backup` (LUKS disk) or, if that disk is gone,
 | State | Backup location | Restore |
 | --- | --- | --- |
 | *arr stack + cleanuparr configs | `servarr/` (snapshot by `backup_servarr`, 2 AM) | per service: `systemctl stop <svc>`, `rsync -a servarr/<svc>/ <dataDir>/`, `chown -R <user>:<group> <dataDir>`, `systemctl start <svc>` |
-| ntfy `auth.db`, filebrowser, etherpad-lite, murmur | `local/` (snapshot by `backup_local`, 2:05 AM) | same procedure with `local/<svc>/` |
+| ntfy `auth.db`, filebrowser, etherpad-lite, murmur, jellyfin | `local/` (snapshot by `backup_local`, 2:05 AM) | same procedure with `local/<svc>/` |
+
+Jellyfin's snapshot covers `config/` + `data/` (incl. `jellyfin.db` with
+users, watch state and API keys — among them the dedicated `radarr` key
+that the Radarr MediaBrowser connector uses to trigger a library update on
+every movie import) but not `transcodes/`/`cache/` (rebuilt by a library
+scan; the media lives on the NAS). The Radarr connector itself lives in
+Radarr's DB under `servarr/radarr`, so the scan-on-import survives a
+restore as long as both snapshots are restored.
 | Home Assistant | `hass/` | `rsync -a hass/ /var/lib/hass/` then `chown -R vlp:users /var/lib/hass` |
 | Radicale | `radicale/` | `rsync -a radicale/ /var/lib/radicale/` then `chown -R vlp:radicale /var/lib/radicale` |
 | Miniflux DB | `miniflux/miniflux.sql.gz` | `runuser -u postgres -- psql miniflux < miniflux.sql.gz` |
