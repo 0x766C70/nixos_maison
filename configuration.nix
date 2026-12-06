@@ -274,6 +274,10 @@ in
   services.openssh = {
     enable = true;
     ports = [ 1337 ];
+    # The locked 26.05 pin ships openssh 10.3p1; pull sshd from
+    # nixpkgs-unstable (10.6p2) instead - same narrow-input pattern as
+    # vaultwarden/maintainerr (see flake.nix), never the whole system.
+    package = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.openssh;
     settings = {
       PasswordAuthentication = false;
       AllowUsers = [ "vlp" ];
