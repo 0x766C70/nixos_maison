@@ -4,8 +4,8 @@
 #   /mnt/cctv/clips/      every 5 min
 #   /mnt/cctv/recordings/ every 30 min
 # The dedicated frigate-backup@azul key is restricted (command=) to
-# "rsync --server --sender ... /mnt/cctv/*": even if azul were compromised,
-# this key can only push files under /mnt/cctv, nothing else.
+# push-only rsync under /mnt/cctv (see wrapper below): even if azul were
+# compromised, this key can only push files under /mnt/cctv, nothing else.
 # Retention on maison, independent of frigate's local 3-day retention on
 # azul: clips (events) 30d, recordings (continuous segments) 7d - events
 # must survive a total loss of azul.
@@ -13,18 +13,23 @@
 let
   root = "/mnt/cctv";
   pubKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB4HpPu/Geae/PmiHnyA7xzc0K3dBNDjGt/OpM68WMxS frigate-backup@azul";
-  # Allow only "rsync --server --sender ... <dest>" with dest under root.
-  # The destination is the last word of SSH_ORIGINAL_COMMAND.
+  # Push-only rsync (annexe A of nixos_azul config-maison-frigate.md):
+  # in a push (rsync src/ vlp@maison:/mnt/cctv/...), rsync 3.x sends the
+  # server "rsync --server <opts> . <dest>" WITHOUT --sender. --sender only
+  # appears in a pull (exfiltration) and is refused. Dest = last word of
+  # SSH_ORIGINAL_COMMAND, must be under root.
   wrapper = pkgs.writeShellScriptBin "frigate-backup-wrapper" ''
     case "$SSH_ORIGINAL_COMMAND" in
       "rsync --server --sender "*)
+        echo "frigate-backup-wrapper: pull (--sender) not allowed" >&2; exit 1 ;;
+      "rsync --server "*)
         dest="''${SSH_ORIGINAL_COMMAND##* }"
         case "$dest" in
           ${root}/*) exec $SSH_ORIGINAL_COMMAND ;;
           *) echo "frigate-backup-wrapper: refused destination '$dest'" >&2; exit 1 ;;
         esac
         ;;
-      *) echo "frigate-backup-wrapper: only 'rsync --server --sender' to ${root} is allowed" >&2; exit 1 ;;
+      *) echo "frigate-backup-wrapper: only rsync push to ${root} is allowed" >&2; exit 1 ;;
     esac
   '';
 in
