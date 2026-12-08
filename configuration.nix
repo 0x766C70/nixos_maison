@@ -20,6 +20,7 @@ in
       ./system/prom.nix
       ./system/timers.nix
       ./system/nfs-mounts.nix
+      ./system/frigate-backup-receive.nix
       ./system/luks-sdb1.nix
       ./system/fail2ban.nix
       ./system/samba.nix
