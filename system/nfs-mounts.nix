@@ -29,6 +29,8 @@ in
     "d /mnt/data 0775 vlp syncthing - -"
     "d /mnt/pictures 0775 vlp immich - -"
     "d /mnt/share 0775 vlp users - -"
+    # /mnt/cctv has no tmpfiles rule here: its mountpoint dir ownership is
+    # owned by system/frigate-backup-receive.nix (0750 vlp vlp + subdirs).
   ];
 
   fileSystems."/mnt/media" = {
@@ -43,6 +45,11 @@ in
   };
   fileSystems."/mnt/pictures" = {
     device = "192.168.1.10:/data/pictures";
+    fsType = "nfs";
+    options = nfsOptions;
+  };
+  fileSystems."/mnt/cctv" = {
+    device = "192.168.1.10:/data/cctv";
     fsType = "nfs";
     options = nfsOptions;
   };
