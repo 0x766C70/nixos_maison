@@ -74,6 +74,7 @@ let
     9091 # transmission
     9696 # prowlarr
     11011 # cleanuparr
+    1883 # mosquitto — pour frigate sur azul (user frigate, ACL frigate/#)
     22000 # syncthing - sync directe Tailscale
   ];
   tailscaleUDPPorts = [
