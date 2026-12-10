@@ -117,6 +117,12 @@ evaluated config, e.g. `nix eval .#nixosConfigurations.maison.config.services.so
   cleanup rules) - its UI lives on port 6246 (tailscale0 only). The UI
   login is the app's API key, stored in `secrets/maintainerr-apikey.age`
   (readable at runtime by vlp at `/run/agenix/maintainerr-apikey`).
+- Redacted for the public repo: `system/fail2ban.nix` ships WITHOUT the
+  host's own public IPv6 /64 in `ignoreIP` (see the placeholder comment
+  there) — re-add it after a from-scratch install, or fail2ban may ban
+  the host's own hairpin traffic coming through the FDN tunnel.
+  `docs/chat-context.md` likewise keeps `<PUBLIC_IPV4>` /
+  `<PUBLIC_IPV6_PREFIX>` placeholders for the server's public addresses.
 
 ## Known gaps — local state that is NOT backed up
 
