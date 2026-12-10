@@ -51,7 +51,8 @@ in
       "::1"
       "192.168.1.0/24"
       "100.64.0.0/10"
-      "<PUBLIC_IPV6_PREFIX>"
+      # own public IPv6 /64 of the FDN tunnel goes here - redacted in the
+      # public repo (<PUBLIC_IPV6_PREFIX>); re-add it on the real host.
     ];
 
     jails = {

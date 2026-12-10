@@ -206,7 +206,7 @@ in
   systemd.services."backup-failure-notification@" = {
     description = "Send email notification on backup failure for %i";
     script = ''
-            MONITORING_EMAIL="contact@766c70.com"
+            MONITORING_EMAIL="vlp@fdn.fr"
       
             echo "Sending backup failure notification for $FAILED_SERVICE at $(date)"
       

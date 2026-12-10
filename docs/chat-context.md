@@ -36,6 +36,7 @@ commentaires de config sont en anglais.
 - LAN `eno1` : 192.168.1.42/24 via box (FAI ≠ FDN).
 - `tun0` : OpenVPN FDN — c'est L'IP publique du serveur (<PUBLIC_IPV4>,
   <PUBLIC_IPV6_PREFIX>) : tout l'exposé public passe par ce tunnel.
+  (valeurs réelles redactées dans le dépôt public)
 - Tailscale (headscale auto-hébergé, MagicDNS `vlpnet.hs.766c70.com`) pour
   l'accès privé externe.
 - DNS local : systemd-resolved en DoT vers `ns0/ns1.fdn.fr`
