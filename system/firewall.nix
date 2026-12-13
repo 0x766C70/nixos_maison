@@ -58,6 +58,8 @@ let
 
   # Ports accessible only via Tailscale (tailscale0)
   tailscaleTCPPorts = [
+    80 # Caddy HTTP
+    443 # Caddy HTTPS
     445 # samba
     2283 # immich
     2586 # ntfy
@@ -67,6 +69,7 @@ let
     7878 # radarr
     8085 # SABnzbd
     8096 # jellyfin
+    8097 # fileshare
     8222 # vaultwarden (http, clients still use the https domain)
     8384 # syncthing (GUI)
     8686 # lidarr
