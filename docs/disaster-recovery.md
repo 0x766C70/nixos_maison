@@ -109,7 +109,10 @@ evaluated config, e.g. `nix eval .#nixosConfigurations.maison.config.services.so
 - Caddy regenerates its ACME account and certificates on first request
   (`/var/lib/caddy` is not backed up) — expect a few minutes of
   certificate issuance, and watch Let's Encrypt rate limits if this
-  happens repeatedly.
+  happens repeatedly. Certs are issued via DNS-01 at Infomaniak
+  (`acme_dns` in `system/caddy.nix`), which needs the `dns_infomaniak`
+  agenix secret — it is decrypted from the root key like every secret,
+  so it is present after step 4 of phase 1.
 - If no `servarr` backup exists: first-run setup in the Prowlarr and
   Seerr UIs (admin account, API keys), then point Radarr/Sonarr/Lidarr at
   Prowlarr and the download clients at SABnzbd/Transmission. Same for

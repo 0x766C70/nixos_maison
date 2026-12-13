@@ -79,6 +79,16 @@
     group = "caddy";
     mode = "0400";
   };
+  age.secrets.dns_infomaniak = {
+    file = ./dns_infomaniak.age;
+    # Infomaniak API token for the ACME DNS-01 challenge (scopes
+    # domain:read, dns:read, dns:write). Read by the caddy unit via
+    # EnvironmentFile (system/caddy.nix). Content format:
+    #   INFOMANIAK_API_TOKEN=<token>
+    owner = "caddy";
+    group = "caddy";
+    mode = "0400";
+  };
   age.secrets.murmur = {
     file = ./murmur.age;
     owner = "murmur";

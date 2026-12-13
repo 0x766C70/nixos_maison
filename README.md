@@ -201,6 +201,8 @@ Caddy currently handles:
 - `pass.766c70.com` → Vaultwarden password vault (`127.0.0.1:8222`, the app authenticates its users)
 - `edp.766c70.com` → EcoleDirecte proxy for the kids' homework app (basic-auth protected)
 
+Certificates are issued via ACME **DNS-01** against Infomaniak (the `766c70.com` zone is hosted there), using an API token from the agenix secret `dns_infomaniak` — this keeps renewal working for names whose DNS no longer points at this host (e.g. `share`/`start`, fronted by proxy-766c70 over the tailnet).
+
 Caddy is also the security-policy owner of every vhost, a lesson from the pentest rounds: security headers use the replace modifier (`>`), so an upstream that already sets `X-Frame-Options` cannot stack a contradictory value on top of ours; every vhost answers `/robots.txt` (fixed disallow-all) and `/.well-known/security.txt` (RFC 9116, contact = the monitoring mailbox served into the pentest loop) itself, before any auth or proxying; and HTTP/3 is not advertised since the firewall deliberately keeps UDP 443 closed — no phantom QUIC surface for scanners or clients to waste time on.
 
 ## Operational notes

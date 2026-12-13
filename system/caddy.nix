@@ -1,4 +1,4 @@
-{ config, edp, ... }:
+{ config, edp, pkgs, ... }:
 let
   local_ip = "127.0.0.1";
   azul_ip = "192.168.2.17";
@@ -100,6 +100,18 @@ in
     # ACME account contact: certificate problem and expiry notices.
     email = "contact@766c70.com";
 
+    # DNS-01 via Infomaniak (the 766c70.com zone is hosted there:
+    # ns11/ns12.infomaniak.ch). share/start now resolve to proxy-766c70,
+    # which forwards 443 to this host over the tailnet with Host/SNI
+    # preserved - so HTTP-01 can no longer reach maison for those names
+    # and their certs would expire. With a global acme_dns every cert
+    # (share, start, and all other vhosts, wildcard included if ever
+    # requested) is issued/renewed through DNS-01, no inbound 80 needed.
+    package = pkgs.caddy.withPlugins {
+      plugins = [ "github.com/caddy-dns/infomaniak@v1.0.2" ];
+      hash = "sha256-7Y0jwJF8/hQo9xHUgZxmyK4x01HKU0qeWPGndEDm7o0=";
+    };
+
     # Caddy answers every HTTPS response with "alt-svc: h3=\":443\"",
     # telling clients and scanners to try HTTP/3 over QUIC/UDP 443 -
     # a port the firewall deliberately does not open (doctrine: no
@@ -110,6 +122,7 @@ in
     # listener. If HTTP/3 is ever wanted: open UDP 443 in the
     # firewall AND delete this block.
     globalConfig = ''
+      acme_dns infomaniak {env.INFOMANIAK_API_TOKEN}
       servers {
         protocols h1 h2
       }
@@ -180,4 +193,10 @@ in
       }
     '' + securityHeaders "SAMEORIGIN";
   };
+
+  # The Infomaniak API token (scopes domain:read, dns:read, dns:write) for
+  # the DNS-01 challenge comes from the agenix secret, stored as
+  # KEY=VALUE so systemd exports it to the caddy process; the Caddyfile
+  # resolves {env.INFOMANIAK_API_TOKEN}. Never commit the token itself.
+  systemd.services.caddy.serviceConfig.EnvironmentFile = config.age.secrets.dns_infomaniak.path;
 }

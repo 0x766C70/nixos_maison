@@ -17,6 +17,7 @@ in
   "miniflux_admin.age".publicKeys = [ user1 ];
   "syncthing.age".publicKeys = [ user1 ];
   "webguest.age".publicKeys = [ user1 ];
+  "dns_infomaniak.age".publicKeys = [ user1 ];
   "murmur.age".publicKeys = [ user1 ];
   # OpenVPN FDN configuration (fdn.conf): contains the account
   # credentials, hence root-only like the other root-read secrets.
