@@ -49,13 +49,17 @@
       };
       http = {
         use_x_forwarded_for = true;
-        # Only the local Caddy reverse proxy actually forwards requests;
-        # trusting whole network ranges here only widened the
-        # X-Forwarded-For spoofing surface (any LAN client could claim
-        # another origin in logs and ban logic).
+        # Local Caddy (loopback) plus the tailnet range: proxy-766c70
+        # (100.64.0.5) now forwards maison.766c70.com straight to HA over
+        # the tailnet and sets X-Forwarded-For - without 100.64.0.0/10 in
+        # trusted_proxies, HA answers 400 (untrusted proxy) and logs the
+        # proxy IP instead of real client IPs. The tailnet only carries
+        # our own devices, so the X-Forwarded-For spoofing surface stays
+        # small; LAN ranges stay untrusted on purpose.
         trusted_proxies = [
           "127.0.0.1"
           "::1"
+          "100.64.0.0/10"
         ];
       };
     };
