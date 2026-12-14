@@ -60,7 +60,6 @@ let
   tailscaleTCPPorts = [
     80 # Caddy HTTP (forwarded by proxy-766c70)
     443 # Caddy HTTPS (forwarded by proxy-766c70)
-    8123 # home-assistant — proxy-766c70 forwards maison.766c70.com to 100.64.0.14:8123
     445 # samba
     2283 # immich
     2586 # ntfy
