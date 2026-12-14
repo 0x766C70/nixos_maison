@@ -49,7 +49,7 @@ commentaires de config sont en anglais.
   de la politique de sécurité des vhosts : en-têtes en mode *remplacement*
   (`>`), `robots.txt` et `security.txt` servis par Caddy lui-même, pas
   d'annonce HTTP/3 (UDP 443 fermé). Vhosts : start, maison (Home
-  Assistant), azul (HA distant), ntfy, rss (Miniflux), pictures (Immich),
+  Assistant), ntfy, rss (Miniflux), pictures (Immich),
   dav (Radicale), pad (Etherpad), share (Filebrowser), edp (proxy
   EcoleDirecte avec réécriture des Set-Cookie — bug récurrent, regex sans
   backslash !).

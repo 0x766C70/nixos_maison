@@ -1,7 +1,9 @@
 { config, edp, pkgs, ... }:
 let
   local_ip = "127.0.0.1";
-  azul_ip = "192.168.2.17";
+  # azul.766c70.com is no longer served from here: proxy-766c70 forwards
+  # it straight to azul over the tailnet, maison's caddy is not in the
+  # path anymore.
 
   # One JSON access line per request on stdout: fail2ban's caddy jails
   # match these lines in the journal (see system/fail2ban.nix).
@@ -133,7 +135,6 @@ in
       file_server
     '' + securityHeaders "SAMEORIGIN";
 
-    virtualHosts."azul.766c70.com".extraConfig = proxyVhost "DENY" "http://${azul_ip}:8123";
     virtualHosts."maison.766c70.com".extraConfig = proxyVhost "DENY" "http://${local_ip}:8123";
     virtualHosts."ntfy.766c70.com".extraConfig = proxyVhost "DENY" "http://${local_ip}:2586";
     virtualHosts."rss.766c70.com".extraConfig = proxyVhost "DENY" "http://${local_ip}:8080";

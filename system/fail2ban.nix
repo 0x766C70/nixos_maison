@@ -73,7 +73,6 @@ in
 
       # vhosts whose upstream application authenticates by itself
       # (Home Assistant, Immich, Radicale)
-      caddy-azul = caddyJail "azul.766c70.com";
       caddy-maison = caddyJail "maison.766c70.com";
       caddy-pictures = caddyJail "pictures.766c70.com";
       caddy-dav = caddyJail "dav.766c70.com";

@@ -191,7 +191,6 @@ Caddy currently handles:
 
 - `start.766c70.com` → static start page
 - `maison.766c70.com` → Home Assistant on this host
-- `azul.766c70.com` → Home Assistant on the secondary host
 - `ntfy.766c70.com` → ntfy push notification service (auth-gated, `127.0.0.1:2586`)
 - `rss.766c70.com` → Miniflux (`127.0.0.1:8080`)
 - `pictures.766c70.com` → Immich (`2283`, also reachable directly over Tailscale)
