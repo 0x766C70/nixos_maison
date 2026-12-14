@@ -45,7 +45,9 @@ commentaires de config sont en anglais.
 - **Doctrine pare-feu** : RIEN n'est ouvert globalement sauf SSH (1337).
   Tout le reste est ouvert par interface (eno1 / tailscale0 / tun0) ou bind
   explicite 127.0.0.1. Ne me propose jamais un `openFirewall` global.
-- Caddy est l'entrée publique unique (80/443 sur tun0) et le propriétaire
+- L'entrée publique unique est proxy-766c70 (tous les vhosts 766c70.com
+  passent par lui, en forward tailnet vers maison : 80/443/8123 sur
+  tailscale0) ; le caddy de maison est le propriétaire
   de la politique de sécurité des vhosts : en-têtes en mode *remplacement*
   (`>`), `robots.txt` et `security.txt` servis par Caddy lui-même, pas
   d'annonce HTTP/3 (UDP 443 fermé). Vhosts : start, maison (Home

@@ -120,8 +120,8 @@ No port is opened globally except SSH (`1337`, keys only, fail2ban). Everything 
 
 - Public interfaces: SSH (`1337`) only
 - Local LAN (`eno1`) only: Samba (`445`), Home Assistant (`8123`), Jellyfin (`8096`) for tablets and consoles, Seerr (`5055`), Syncthing direct sync (`22000`), wsdd discovery (`5357`)
-- OpenVPN only: Caddy (`80`, `443`), Transmission peer traffic (`51413`), Murmur (`64738`)
-- Tailscale only: Immich (`2283`), ntfy (`2586`), Seerr (`5055`), Radicale (`5232`, also reverse proxied as `dav.766c70.com`), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`), Cleanuparr (`11011`), Maintainerr (`6246`), Mosquitto (`1883`, for frigate on azul — user `frigate`, ACL `frigate/#`), Syncthing direct sync (`22000`)
+- OpenVPN only: Transmission peer traffic (`51413`), Murmur (`64738`) — web entry is now proxy-766c70 (all vhosts forward over the tailnet, so maison keeps `80`/`443` on `tailscale0` only, not on `tun0`)
+- Tailscale only: Caddy (`80`, `443` — public vhosts arrive via proxy-766c70), Home Assistant (`8123` — maison.766c70.com forwarded by the proxy), Immich (`2283`), ntfy (`2586`), Seerr (`5055`), Radicale (`5232`, also reverse proxied as `dav.766c70.com`), Radarr (`7878`), SABnzbd (`8085`), Jellyfin (`8096`), Syncthing (`8384`), Lidarr (`8686`), Sonarr (`8989`), Transmission UI (`9091`), Prowlarr (`9696`), Cleanuparr (`11011`), Maintainerr (`6246`), Mosquitto (`1883`, for frigate on azul — user `frigate`, ACL `frigate/#`), Syncthing direct sync (`22000`)
 - OpenVPN and Tailscale: Mosquitto (`1883`)
 - Localhost only: Etherpad Lite (`127.0.0.1:3000`), File Browser (`127.0.0.1:8097`), Miniflux (`127.0.0.1:8080`), Prometheus and its node exporter — all reached through Caddy or an ssh tunnel
 

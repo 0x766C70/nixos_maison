@@ -28,10 +28,11 @@ let
     1337 # SSH - public par design (cles uniquement, fail2ban actif)
   ];
 
-  # Ports accessible only via OpenVPN tunnel (tun0)
+  # Ports accessible only via OpenVPN tunnel (tun0). No 80/443 anymore:
+  # every web vhost is served through proxy-766c70, which forwards over
+  # the tailnet (see tailscaleTCPPorts) - no DNS name points at the public
+  # IP anymore, and ACME is DNS-01, so HTTP-01 needs no inbound 80.
   vpnTCPPorts = [
-    80 # Caddy HTTP
-    443 # Caddy HTTPS
     1883 # Mosquitto (pour HA azul)
     51413 # Transmission (pairs)
     64738 # Murmur
@@ -57,8 +58,9 @@ let
 
   # Ports accessible only via Tailscale (tailscale0)
   tailscaleTCPPorts = [
-    80 # Caddy HTTP
-    443 # Caddy HTTPS
+    80 # Caddy HTTP (forwarded by proxy-766c70)
+    443 # Caddy HTTPS (forwarded by proxy-766c70)
+    8123 # home-assistant — proxy-766c70 forwards maison.766c70.com to 100.64.0.14:8123
     445 # samba
     2283 # immich
     2586 # ntfy
