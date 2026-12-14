@@ -46,7 +46,6 @@ let
     445 # samba
     8096 # jellyfin pour acces mipad et Switch
     5055 # seerr pour le mipad
-    8123 # home-assistant (internal_url LAN)
     5357 # wsdd - decouverte Windows des partages samba
     22000 # syncthing - sync directe LAN
   ];
@@ -70,6 +69,7 @@ let
     8085 # SABnzbd
     8096 # jellyfin
     8097 # fileshare
+    8123 # home-assistant (internal_url LAN)
     8222 # vaultwarden (http, clients still use the https domain)
     8384 # syncthing (GUI)
     8686 # lidarr
