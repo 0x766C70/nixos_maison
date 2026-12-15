@@ -35,11 +35,9 @@ let
   vpnTCPPorts = [
     1883 # Mosquitto (pour HA azul)
     51413 # Transmission (pairs)
-    64738 # Murmur
   ];
   vpnUDPPorts = [
     51413 # Transmission (uTP/pairs)
-    64738 # Murmur
   ];
 
   # Ports accessible only via Local (eno1)
