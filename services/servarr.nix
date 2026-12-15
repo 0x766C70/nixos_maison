@@ -28,6 +28,12 @@ in
     openFirewall = false;
   };
 
+  # c411.org sits behind Cloudflare, which kills .NET's HTTP/2 connections
+  # with COMPRESSION_ERROR (0x9) - seen as "Unable to connect to indexer /
+  # The request was aborted" in the Prowlarr journal. curl talks to the
+  # same host fine over h1 AND h2, so it is the SocketsHttpHandler HPACK,
+  # not DNS/SSL. Disable HTTP/2 for the Prowlarr process (AppContext
+  # switch via env var): outbound indexer requests fall back to HTTP/1.1.
   services.radarr = {
     enable = true;
     group = "servarr";
@@ -135,9 +141,20 @@ in
     };
   };
 
-  systemd.services = lib.genAttrs mediaServices (name: {
+  systemd.services = (lib.genAttrs mediaServices (name: {
     serviceConfig.BindPaths = lib.mkAfter [ "/mnt/media" ];
-  });
+  })) // {
+    # c411.org sits behind Cloudflare, which kills .NET's HTTP/2
+    # connections with COMPRESSION_ERROR (0x9) - seen in the journal as
+    # "Unable to connect to indexer / The request was aborted". curl
+    # talks to the same host fine over h1 AND h2, so it is the
+    # SocketsHttpHandler HPACK, not DNS/SSL. Disable HTTP/2 for prowlarr
+    # only (AppContext switch via env var): outbound indexer requests
+    # fall back to HTTP/1.1.
+    prowlarr.serviceConfig.Environment = [
+      "DOTNET_SYSTEM_NET_HTTP_SOCKETSHTTPHANDLER_HTTP2SUPPORTENABLED=0"
+    ];
+  };
 
   environment.systemPackages = with pkgs; [
     jellyfin-web
