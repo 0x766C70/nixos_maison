@@ -62,6 +62,7 @@ let
     443 # Caddy HTTPS (forwarded by proxy-766c70)
     445 # samba
     2283 # immich
+    1883 # Mosquitto
     2586 # ntfy
     5055 # seerr
     5232 # radicale
@@ -80,9 +81,11 @@ let
     11011 # cleanuparr
     1883 # mosquitto — pour frigate sur azul (user frigate, ACL frigate/#)
     22000 # syncthing - sync directe Tailscale
+    64738 # Murmur
   ];
   tailscaleUDPPorts = [
     22000 # syncthing - sync directe Tailscale (quic/uTP)
+    64738 # Murmur
   ];
 
 in
