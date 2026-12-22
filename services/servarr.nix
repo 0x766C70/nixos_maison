@@ -111,7 +111,11 @@ in
     enable = true;
     group = "servarr";
     openFirewall = false;
-    package = pkgs.transmission_4;
+    # Pull transmission 4.1.4 from nixpkgs-unstable (26.05 pin ships
+    # 4.1.1), same override pattern as the other servarr packages. Patch
+    # release, no migration; state is backed up by backup_servarr. Drop
+    # the override when 26.05 catches up.
+    package = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.transmission_4;
     webHome = pkgs.flood-for-transmission;
     settings = {
       incomplete-dir = "/mnt/media/downloads/.incomplete/";
