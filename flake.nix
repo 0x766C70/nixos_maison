@@ -128,6 +128,15 @@
                   # stdenv.hostPlatform.system is the supported spelling.
                   mistral-vibe = mistral-vibe.packages.${prev.stdenv.hostPlatform.system}.default;
                 })
+                (_: prev: {
+                  # The 26.05 prometheus node-exporter module has no
+                  # `package` option (ExecStart hardcodes
+                  # pkgs.prometheus-node-exporter), so swap just this one
+                  # package for the nixpkgs-unstable build (1.11.1 ->
+                  # 1.12.1, patch release). Nothing else is taken from
+                  # that input here.
+                  prometheus-node-exporter = inputs.nixpkgs-unstable.legacyPackages.${prev.stdenv.hostPlatform.system}.prometheus-node-exporter;
+                })
               ];
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;

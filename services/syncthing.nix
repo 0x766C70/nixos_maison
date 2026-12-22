@@ -1,11 +1,15 @@
 { config
 , pkgs
+, inputs
 , tailscaleIP
 , ...
 }:
 {
   services.syncthing = {
     enable = true;
+    # 2.1.7 from nixpkgs-unstable (26.05 pin ships 2.0.15); minor release.
+    # Drop the override when 26.05 catches up.
+    package = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.syncthing;
     # openDefaultPorts=true opens 22000 and the local-discovery ports on
     # ALL interfaces (Incus bridge and FDN VPN public IP included). The
     # ports are scoped to eno1 and tailscale0 in system/firewall.nix;

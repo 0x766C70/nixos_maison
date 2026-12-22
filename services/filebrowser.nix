@@ -1,9 +1,14 @@
 { lib
+, inputs
 , ...
 }:
 {
   services.filebrowser = {
     enable = true;
+    # 2.63.23 from nixpkgs-unstable (26.05 pin ships 2.63.3); patch
+    # releases. database.db under /var/lib/filebrowser is backed up by
+    # backup_local. Drop the override when 26.05 catches up.
+    package = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.filebrowser;
     settings = {
       address = "127.0.0.1";
       port = 8097;
