@@ -1,6 +1,7 @@
 { config
 , pkgs
 , lib
+, inputs
 , ...
 }:
 
@@ -26,6 +27,14 @@ in
   services.prowlarr = {
     enable = true;
     openFirewall = false;
+    # The 26.05 pin ships prowlarr 2.3.5, whose bundled .NET runtime gets
+    # its HTTP/2 connections killed by Cloudflare (c411.org) with
+    # COMPRESSION_ERROR - indexer tests fail with "Unable to connect".
+    # Pull prowlarr 3.x from nixpkgs-unstable (newer .NET) like
+    # vaultwarden/maintainerr/immich do; drop this override when 26.05
+    # catches up. DB migrations run at service start; config is backed
+    # up by backup_servarr.
+    package = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.prowlarr;
   };
 
   services.radarr = {
