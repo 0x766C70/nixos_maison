@@ -191,6 +191,17 @@ in
     package = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.jellyfin;
   };
 
+  # Jellyfin 12 keeps a "Playlists" virtual folder pointing at
+  # <dataDir>/data/playlists, and Folder.cs logs "Library folder ... is
+  # inaccessible or empty, skipping" on every scan when the directory has
+  # no entries (IsAccessible = GetFileSystemEntryPaths(path).Any()).
+  # Materialize the directory with a placeholder file; .keep matches no
+  # media/playlist resolver so it is never indexed as an item.
+  systemd.tmpfiles.rules = [
+    "d /var/lib/jellyfin/data/playlists 0750 jellyfin jellyfin -"
+    "f /var/lib/jellyfin/data/playlists/.keep 0640 jellyfin jellyfin - -"
+  ];
+
   services.cross-seed = {
     enable = true;
     group = "servarr";
