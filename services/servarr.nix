@@ -35,24 +35,34 @@ in
     # catches up. DB migrations run at service start; config is backed
     # up by backup_servarr.
     package = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.prowlarr;
+    # Silence the "Allowed Host is not configured" warning. The port is
+    # only reachable on tailscale0 and through the caddy reverse proxy,
+    # so any Host header is fine here. Maps to PROWLARR__SERVER__ALLOWEDHOSTS.
+    settings.server.allowedHosts = "*";
   };
 
   services.radarr = {
     enable = true;
     group = "servarr";
     openFirewall = false;
+    # Same as prowlarr: RADARR__SERVER__ALLOWEDHOSTS=*
+    settings.server.allowedHosts = "*";
   };
 
   services.sonarr = {
     enable = true;
     group = "servarr";
     openFirewall = false;
+    # Same as prowlarr: SONARR__SERVER__ALLOWEDHOSTS=*
+    settings.server.allowedHosts = "*";
   };
 
   services.lidarr = {
     enable = true;
     group = "servarr";
     openFirewall = false;
+    # Same as prowlarr: LIDARR__SERVER__ALLOWEDHOSTS=*
+    settings.server.allowedHosts = "*";
   };
 
   services.sabnzbd = {
