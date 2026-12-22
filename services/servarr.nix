@@ -116,7 +116,14 @@ in
     # release, no migration; state is backed up by backup_servarr. Drop
     # the override when 26.05 catches up.
     package = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.transmission_4;
-    webHome = pkgs.flood-for-transmission;
+    # flood ships config.json.defaults but no config.json, so the daemon
+    # logs "Couldn't read '<webHome>/config.json'" on every start. Wrap the
+    # package and materialize config.json from the shipped defaults.
+    webHome = pkgs.runCommand "flood-for-transmission-webhome" { } ''
+      cp -r ${pkgs.flood-for-transmission} $out
+      chmod -R u+w $out
+      install -m 0644 $out/config.json.defaults $out/config.json
+    '';
     settings = {
       incomplete-dir = "/mnt/media/downloads/.incomplete/";
       download-dir = "/mnt/media/downloads/torrents";
