@@ -179,6 +179,16 @@ in
   services.jellyfin = {
     enable = true;
     openFirewall = false;
+    # Pull jellyfin 12.x from nixpkgs-unstable (26.05 pin ships
+    # 10.11.10), same override pattern as the other servarr packages.
+    # The unstable module uses the same --datadir/--configdir/--cachedir/
+    # --logdir CLI flags, so the 26.05 module stays compatible.
+    # MAJOR upgrade: 12.0 rewrites the DB schema on first boot (backup
+    # covers dataDir via backup_local), forces a full library scan,
+    # drops legacy /emby/ + /mediabrowser/ client paths, and third-party
+    # plugins must be re-added once rebuilt for 12. Drop the override
+    # when 26.05 catches up.
+    package = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.jellyfin;
   };
 
   services.cross-seed = {
