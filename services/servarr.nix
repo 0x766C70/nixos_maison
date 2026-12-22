@@ -215,7 +215,14 @@ in
 
   systemd.services = lib.genAttrs mediaServices (name: {
     serviceConfig.BindPaths = lib.mkAfter [ "/mnt/media" ];
-  });
+  }) // {
+    # The jellyfin system user has home /var/empty, so the unit gets no
+    # usable HOME and ASP.NET DataProtection falls back to an ephemeral
+    # in-memory key store ("Keys will not be persisted"): every restart
+    # invalidates all sessions. Point HOME at the writable dataDir so keys
+    # persist under <dataDir>/.aspnet/DataProtection-Keys.
+    jellyfin.environment.HOME = config.services.jellyfin.dataDir;
+  };
 
   environment.systemPackages = with pkgs; [
     jellyfin-web
