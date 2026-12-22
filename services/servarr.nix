@@ -46,6 +46,11 @@ in
     enable = true;
     group = "servarr";
     openFirewall = false;
+    # Pull radarr 7.x from nixpkgs-unstable (26.05 pin ships 6.1.1), same
+    # override pattern as prowlarr. Major version: DB migrations run at
+    # service start; config is backed up by backup_servarr. Drop the
+    # override when 26.05 catches up.
+    package = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.radarr;
     # Same as prowlarr: RADARR__SERVER__ALLOWEDHOSTS
     settings.server.allowedHosts = "100.64.0.14,maison.vlpnet.hs.766c70.com";
   };
@@ -54,6 +59,11 @@ in
     enable = true;
     group = "servarr";
     openFirewall = false;
+    # Pull sonarr 5.x from nixpkgs-unstable (26.05 pin ships 4.0.17), same
+    # override pattern as prowlarr. Major version: DB migrations run at
+    # service start; config is backed up by backup_servarr. Drop the
+    # override when 26.05 catches up.
+    package = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.sonarr;
     # Same as prowlarr: SONARR__SERVER__ALLOWEDHOSTS
     settings.server.allowedHosts = "100.64.0.14,maison.vlpnet.hs.766c70.com";
   };
@@ -62,6 +72,10 @@ in
     enable = true;
     group = "servarr";
     openFirewall = false;
+    # Pull lidarr 3.1.6 from nixpkgs-unstable (26.05 pin ships 3.1.0), same
+    # override pattern as prowlarr. Patch release, no migration expected;
+    # config is backed up by backup_servarr.
+    package = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.lidarr;
     # Same as prowlarr: LIDARR__SERVER__ALLOWEDHOSTS
     settings.server.allowedHosts = "100.64.0.14,maison.vlpnet.hs.766c70.com";
   };
