@@ -17,6 +17,13 @@
     # Radarr 7 (see services/maintainerr.nix). Same rule: never use it
     # for anything else.
     nixpkgs-maintainerr.url = "github:NixOS/nixpkgs/bd5822a63326e1cdd226cca7836fec2627d1372e";
+    # Fourth nixpkgs pinned to one master commit, used ONLY for immich
+    # 4.0.1 (see services/immich.nix): the Android app auto-updated to
+    # 4.0.1 on 2026-12-21 and its timeline API no longer matches the
+    # 3.4.2 server (nixos-unstable still ships 3.4.2), so mobile photos
+    # don't render while the web UI (served by the server itself) works.
+    # Same rule: never use it for anything else.
+    nixpkgs-immich.url = "github:NixOS/nixpkgs/586c689e275448a0fe49299a480a32900f77a0a1";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";

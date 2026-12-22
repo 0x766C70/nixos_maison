@@ -2,14 +2,18 @@
 {
   services.immich = {
     enable = true;
-    # The Android app moved to 4.0.0, whose upload DTO the 26.05 pin
-    # (immich 2.7.5) rejects with HTTP 400 (app 3.4.2 still got 201 - see
-    # the caddy access log for pictures.766c70.com). Pull immich from
-    # nixpkgs-unstable (3.4.3) like vaultwarden/maintainerr do; drop this
-    # override when 26.05 catches up. DB migrations run at service start;
-    # pre-migration pg_dump lives in /home/vlp/backup/immich/ (daily auto
-    # dump + dedicated immich-pre-migration-v4.sql.gz).
-    package = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.immich;
+    # The Android app auto-updated to 4.0.1 (upstream v4.0.1, released
+    # 2026-12-21); its timeline API no longer matches a 3.4.2 server, so
+    # photos don't render on mobile while the web UI works. Pull immich
+    # 4.0.1 from the dedicated nixpkgs-immich input pinned in flake.nix
+    # (nixos-unstable still ships 3.4.2). The module takes the matching
+    # machine-learning package from package.passthru, and its postgres
+    # setup SQL handles the pgvector -> vectorchord switch + reindex.
+    # DB migrations run at service start; pre-migration pg_dump lives in
+    # /home/vlp/backup/immich/ (daily auto dump + dedicated
+    # immich-pre-migration-v4.sql.gz). Drop the override when 26.05 or
+    # nixos-unstable catches up.
+    package = inputs.nixpkgs-immich.legacyPackages.x86_64-linux.immich;
     port = 2283;
     # Listens on all interfaces so both Caddy (localhost) and Tailscale
     # clients can reach it; the firewall restricts 2283 to the tailscale0

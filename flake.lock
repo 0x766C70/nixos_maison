@@ -172,6 +172,22 @@
         "type": "github"
       }
     },
+    "nixpkgs-immich": {
+      "locked": {
+        "lastModified": 1797970202,
+        "narHash": "sha256-yQ3qX2lwp1W/loHAyhX4i7AXqEfzK2Kq26CUGes7aUg=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "586c689e275448a0fe49299a480a32900f77a0a1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "586c689e275448a0fe49299a480a32900f77a0a1",
+        "type": "github"
+      }
+    },
     "nixpkgs-maintainerr": {
       "locked": {
         "lastModified": 1797933096,
@@ -278,6 +294,7 @@
         "home-manager": "home-manager_2",
         "mistral-vibe": "mistral-vibe",
         "nixpkgs": "nixpkgs_2",
+        "nixpkgs-immich": "nixpkgs-immich",
         "nixpkgs-maintainerr": "nixpkgs-maintainerr",
         "nixpkgs-unstable": "nixpkgs-unstable"
       }
