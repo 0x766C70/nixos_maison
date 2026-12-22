@@ -46,6 +46,16 @@
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
+      # Same nixpkgs-unstable rev, but imported with allowUnfree: sabnzbd
+      # wraps unrar (unfreeRedistributable), which the input's default
+      # legacyPackages refuses to evaluate. Mirrors the blanket
+      # allowUnfree of the main nixpkgs config (configuration.nix).
+      # Only sabnzbd is taken from this instance - everything else keeps
+      # using inputs.nixpkgs-unstable.legacyPackages directly.
+      pkgsUnstable = import inputs.nixpkgs-unstable.outPath {
+        inherit system;
+        config.allowUnfree = true;
+      };
 
       # Ecole Directe Plus web client, built with Vite from the pinned
       # upstream source. API calls to api.ecoledirecte.com are rewritten to
@@ -102,7 +112,7 @@
         maison = nixpkgs.lib.nixosSystem {
           inherit system;
           specialArgs = {
-            inherit inputs edp botbotNewsPkg cleanuparr;
+            inherit inputs edp botbotNewsPkg cleanuparr pkgsUnstable;
           };
           modules = [
             ./configuration.nix

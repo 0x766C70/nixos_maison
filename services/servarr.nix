@@ -2,6 +2,7 @@
 , pkgs
 , lib
 , inputs
+, pkgsUnstable
 , ...
 }:
 
@@ -105,6 +106,12 @@ in
       };
     };
     openFirewall = false;
+    # Pull sabnzbd 5.1.3 from nixpkgs-unstable (26.05 pin ships 5.0.3).
+    # Via pkgsUnstable (see flake.nix): sabnzbd wraps unrar, which is
+    # unfree, so the input's default legacyPackages refuses it. Patch/
+    # minor release; the ini under /var/lib/sabnzbd is backed up by
+    # backup_servarr. Drop the override when 26.05 catches up.
+    package = pkgsUnstable.sabnzbd;
   };
 
   services.transmission = {
@@ -162,6 +169,11 @@ in
   services.seerr = {
     enable = true;
     openFirewall = false;
+    # Pull jellyseerr 3.5.2 from nixpkgs-unstable (26.05 pin ships
+    # 3.2.0), same override pattern as the other servarr packages.
+    # Config under /var/lib/seerr is backed up by backup_servarr. Drop
+    # the override when 26.05 catches up.
+    package = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.seerr;
   };
 
   services.jellyfin = {
