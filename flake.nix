@@ -4,13 +4,19 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     # Second nixpkgs, only used to pull packages newer than the 26.05
-    # stable pin. Currently only vaultwarden and maintainerr (see
-    # services/vaultwarden.nix and services/maintainerr.nix):
-    # Bitwarden mobile/desktop clients 2026.x need server responses that
-    # vaultwarden only learned in 1.37.0 (dani-garcia/vaultwarden#7361),
-    # and 26.05 ships 1.36.0. Keep this input as narrow as possible:
-    # never switch the whole system to it.
+    # stable pin (vaultwarden, the *arr stack, immich, transmission,
+    # recyclarr - see services/*.nix): Bitwarden mobile/desktop clients
+    # 2026.x need server responses that vaultwarden only learned in
+    # 1.37.0 (dani-garcia/vaultwarden#7361), and 26.05 ships 1.36.0.
+    # Keep this input as narrow as possible: never switch the whole
+    # system to it.
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
+    # Third nixpkgs pinned to one master commit, used ONLY for
+    # maintainerr 3.34.0: nixos-unstable still ships 3.32.0, and 3.34.0
+    # restores the Radarr "unmonitor and delete" action needed with
+    # Radarr 7 (see services/maintainerr.nix). Same rule: never use it
+    # for anything else.
+    nixpkgs-maintainerr.url = "github:NixOS/nixpkgs/bd5822a63326e1cdd226cca7836fec2627d1372e";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -6,10 +6,12 @@
 
 let
   # Maintainerr has no package in the pinned 26.05 nixpkgs (and no NixOS
-  # module in any nixpkgs): pull the binary from nixpkgs-unstable, like
-  # vaultwarden does (see services/vaultwarden.nix). Keep that input
-  # narrow - never switch the whole system to it.
-  maintainerr = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.maintainerr;
+  # module in any nixpkgs): pull the binary from the dedicated
+  # nixpkgs-maintainerr input pinned in flake.nix (3.34.0 - restores the
+  # Radarr "unmonitor and delete" action needed with Radarr 7; nixos-
+  # unstable still ships 3.32.0). Keep that input narrow - never switch
+  # the whole system to it.
+  maintainerr = inputs.nixpkgs-maintainerr.legacyPackages.x86_64-linux.maintainerr;
 in
 {
   # Maintainerr is the "watched media cleanup" tool for the *arr stack:
