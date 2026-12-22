@@ -35,34 +35,35 @@ in
     # catches up. DB migrations run at service start; config is backed
     # up by backup_servarr.
     package = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.prowlarr;
-    # Silence the "Allowed Host is not configured" warning. The port is
-    # only reachable on tailscale0 and through the caddy reverse proxy,
-    # so any Host header is fine here. Maps to PROWLARR__SERVER__ALLOWEDHOSTS.
-    settings.server.allowedHosts = "*";
+    # Hosts the UI is reached with: tailnet IP and MagicDNS FQDN (loopback
+    # and the machine name are always allowed by the app itself). A concrete
+    # list is required: the AllowedHostsCheck health check treats "*" the
+    # same as empty and still warns. Maps to PROWLARR__SERVER__ALLOWEDHOSTS.
+    settings.server.allowedHosts = "100.64.0.14,maison.vlpnet.hs.766c70.com";
   };
 
   services.radarr = {
     enable = true;
     group = "servarr";
     openFirewall = false;
-    # Same as prowlarr: RADARR__SERVER__ALLOWEDHOSTS=*
-    settings.server.allowedHosts = "*";
+    # Same as prowlarr: RADARR__SERVER__ALLOWEDHOSTS
+    settings.server.allowedHosts = "100.64.0.14,maison.vlpnet.hs.766c70.com";
   };
 
   services.sonarr = {
     enable = true;
     group = "servarr";
     openFirewall = false;
-    # Same as prowlarr: SONARR__SERVER__ALLOWEDHOSTS=*
-    settings.server.allowedHosts = "*";
+    # Same as prowlarr: SONARR__SERVER__ALLOWEDHOSTS
+    settings.server.allowedHosts = "100.64.0.14,maison.vlpnet.hs.766c70.com";
   };
 
   services.lidarr = {
     enable = true;
     group = "servarr";
     openFirewall = false;
-    # Same as prowlarr: LIDARR__SERVER__ALLOWEDHOSTS=*
-    settings.server.allowedHosts = "*";
+    # Same as prowlarr: LIDARR__SERVER__ALLOWEDHOSTS
+    settings.server.allowedHosts = "100.64.0.14,maison.vlpnet.hs.766c70.com";
   };
 
   services.sabnzbd = {
