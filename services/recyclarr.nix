@@ -1,6 +1,7 @@
 { config
 , pkgs
 , lib
+, inputs
 , ...
 }:
 
@@ -109,7 +110,10 @@ in
       # Runs as the service user; the StateDirectory is already created
       # and owned by it at this point.
       ExecStartPre = "${pkgs.coreutils}/bin/install -D -m 0640 ${recyclarrYml}/recyclarr.yml ${configDir}/recyclarr.yml";
-      ExecStart = "${pkgs.recyclarr}/bin/recyclarr sync --log info";
+      # Pull recyclarr from nixpkgs-unstable (26.05 pin ships 8.6.0): 8.8.x
+      # fixes sync against Radarr 7 and Sonarr v5, which the pin's 8.6.0
+      # cannot talk to. Drop this when 26.05 catches up.
+      ExecStart = "${inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.recyclarr}/bin/recyclarr sync --log info";
       StateDirectory = "recyclarr";
       StateDirectoryMode = "0750";
       UMask = "0027";

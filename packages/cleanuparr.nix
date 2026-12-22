@@ -22,11 +22,11 @@
 # French release/file names), libssl.so.3 and zlib.
 stdenv.mkDerivation rec {
   pname = "cleanuparr";
-  version = "2.11.3";
+  version = "2.11.4";
 
   src = fetchzip {
     url = "https://github.com/Cleanuparr/Cleanuparr/releases/download/v${version}/Cleanuparr-${version}-linux-amd64.zip";
-    hash = "sha256-B4+Ni443Wg3U8AoCDEX7fqSHbofsD+oRe0pHbkwj/SE=";
+    hash = "sha256-fV/I5M8uappVauKfYwgN9FbFwmNG64k+rvHMwFF7i2g=";
   };
 
   nativeBuildInputs = [
