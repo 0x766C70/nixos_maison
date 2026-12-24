@@ -133,6 +133,17 @@
           };
           modules = [
             ./configuration.nix
+            {
+              # Use the nixpkgs-ha module for home-assistant instead of
+              # the 26.05 one: the pin module still injects a default
+              # `http:` block (server_host/server_port) into
+              # configuration.yaml, which HA 2026.12 reports as
+              # deprecated ("ignored after migration", removal in
+              # 2027.2). The master module dropped the http option
+              # entirely - http is UI-managed since 2026.12.
+              disabledModules = [ "services/home-automation/home-assistant.nix" ];
+              imports = [ "${inputs.nixpkgs-ha}/nixos/modules/services/home-automation/home-assistant.nix" ];
+            }
             agenix.nixosModules.default
             {
               environment.systemPackages = [ agenix.packages.${system}.default ];
