@@ -24,6 +24,11 @@
     # don't render while the web UI (served by the server itself) works.
     # Same rule: never use it for anything else.
     nixpkgs-immich.url = "github:NixOS/nixpkgs/586c689e275448a0fe49299a480a32900f77a0a1";
+    # Fifth nixpkgs pinned to one master commit, used ONLY for
+    # etherpad-lite 3.3.25 (see services/etherpad-lite.nix): 26.05 and
+    # nixos-unstable ship 2.7.2 / 3.3.20. Same rule: never use it for
+    # anything else.
+    nixpkgs-etherpad.url = "github:NixOS/nixpkgs/586c689e275448a0fe49299a480a32900f77a0a1";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";

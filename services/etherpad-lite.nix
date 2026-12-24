@@ -1,5 +1,6 @@
 { pkgs
 , lib
+, inputs
 , ...
 }:
 let
@@ -57,7 +58,13 @@ in
     '';
     script = ''
       cd "/var/lib/etherpad-lite"
-      exec ${pkgs.etherpad-lite}/bin/etherpad-lite --settings "/var/lib/etherpad-lite/nixos-settings.json"
+      # 3.3.25 from the dedicated nixpkgs-etherpad input pinned in
+      # flake.nix (26.05 ships 2.7.2, nixos-unstable 3.3.20). Major
+      # release: settings.json keys used here (ip/port/trustProxy/
+      # dbType/sessionKey) are unchanged per upstream v3.0 notes, and
+      # the sqlite DB under /var/lib/etherpad-lite is backed up by
+      # backup_local. Drop the override when an input catches up.
+      exec ${inputs.nixpkgs-etherpad.legacyPackages.x86_64-linux.etherpad-lite}/bin/etherpad-lite --settings "/var/lib/etherpad-lite/nixos-settings.json"
     '';
 
     serviceConfig = {
