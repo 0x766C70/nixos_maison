@@ -106,12 +106,6 @@ in
       };
     };
     openFirewall = false;
-    # UMask 0007 (instead of the default 0022) so the directories/files
-    # SABnzbd creates under /mnt/media/downloads (incl. .orphaned/sabnzbd_*)
-    # stay group-writable for the servarr group: cleanuparr (also in
-    # servarr) must be able to remove orphaned files there, and 755 dirs
-    # made its orphan cleanup fail with UnauthorizedAccessException.
-    systemd.services.sabnzbd.serviceConfig.UMask = lib.mkForce "0007";
     # Pull sabnzbd 5.1.3 from nixpkgs-unstable (26.05 pin ships 5.0.3).
     # Via pkgsUnstable (see flake.nix): sabnzbd wraps unrar, which is
     # unfree, so the input's default legacyPackages refuses it. Patch/
@@ -228,6 +222,12 @@ in
     # invalidates all sessions. Point HOME at the writable dataDir so keys
     # persist under <dataDir>/.aspnet/DataProtection-Keys.
     jellyfin.environment.HOME = config.services.jellyfin.dataDir;
+    # UMask 0007 (instead of the default 0022) so the directories SABnzbd
+    # creates under /mnt/media/downloads (incl. .orphaned/sabnzbd_*) stay
+    # group-writable for servarr: cleanuparr (same group) must be able to
+    # delete orphaned files there - 755 dirs made it fail with
+    # UnauthorizedAccessException.
+    sabnzbd.serviceConfig.UMask = lib.mkForce "0007";
   };
 
   environment.systemPackages = with pkgs; [
