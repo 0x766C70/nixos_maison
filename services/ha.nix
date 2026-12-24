@@ -33,6 +33,12 @@
       "radarr"
       "lidarr"
       "nintendo_parental_controls"
+      # Loaded via config entries / discovery but absent from the master
+      # module's defaultIntegrations: without them their requirements
+      # (ibeacon_ble, aioacaia) are not in the package and the integrations
+      # fail to load with ModuleNotFoundError at boot.
+      "ibeacon"
+      "acaia"
     ];
     customComponents = with inputs.nixpkgs-ha.legacyPackages.x86_64-linux.home-assistant-custom-components; [
       frigate
