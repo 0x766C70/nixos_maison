@@ -1,11 +1,19 @@
 { config
 , pkgs
+, inputs
 , ...
 }:
 {
   services.home-assistant = {
     enable = true;
-    package = (pkgs.home-assistant.override { extraPackages = ps: [ ps.psycopg2 ]; });
+    # 2026.12.3 from the dedicated nixpkgs-ha input pinned in flake.nix
+    # (26.05 ships 2026.5.4, nixos-unstable 2026.11.2). The frigate
+    # custom component must come from the same input so its version
+    # matches the HA core version (5.16.0). All extraComponents below
+    # were verified to still exist in 2026.12.3. HA state under
+    # /var/lib/home-assistant migrates itself at startup. Drop the
+    # override when an input catches up.
+    package = (inputs.nixpkgs-ha.legacyPackages.x86_64-linux.home-assistant.override { extraPackages = ps: [ ps.psycopg2 ]; });
     extraComponents = [
       # Components required to complete the onboarding
       "analytics"
@@ -26,7 +34,7 @@
       "lidarr"
       "nintendo_parental_controls"
     ];
-    customComponents = with pkgs.home-assistant-custom-components; [
+    customComponents = with inputs.nixpkgs-ha.legacyPackages.x86_64-linux.home-assistant-custom-components; [
       frigate
     ];
     config = {
