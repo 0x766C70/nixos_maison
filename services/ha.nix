@@ -55,21 +55,16 @@
         unit_system = "metric";
         time_zone = "Europe/Paris";
       };
-      http = {
-        use_x_forwarded_for = true;
-        # Local Caddy (loopback) plus the tailnet range: proxy-766c70
-        # (100.64.0.5) now forwards maison.766c70.com straight to HA over
-        # the tailnet and sets X-Forwarded-For - without 100.64.0.0/10 in
-        # trusted_proxies, HA answers 400 (untrusted proxy) and logs the
-        # proxy IP instead of real client IPs. The tailnet only carries
-        # our own devices, so the X-Forwarded-For spoofing surface stays
-        # small; LAN ranges stay untrusted on purpose.
-        trusted_proxies = [
-          "127.0.0.1"
-          "::1"
-          "100.64.0.0/10"
-        ];
-      };
+      # NOTE: no `http:` block here on purpose. Since 2026.12 the http
+      # integration is UI-managed (Settings > System > Network, stored in
+      # .storage) and the YAML form is deprecated (removed in 2027.2).
+      # The values were imported to .storage at the 2026.12.3 upgrade:
+      # use_x_forwarded_for=true, trusted_proxies = 127.0.0.1, ::1 and
+      # 100.64.0.0/10 (tailnet: proxy-766c70 forwards maison.766c70.com
+      # over the tailnet and sets X-Forwarded-For; without the tailnet
+      # range in trusted_proxies HA answers 400 and logs the proxy IP).
+      # On a from-scratch install, re-enter them in the UI once - see
+      # docs/disaster-recovery.md phase 4.
     };
   };
 }

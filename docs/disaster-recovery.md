@@ -120,6 +120,14 @@ evaluated config, e.g. `nix eval .#nixosConfigurations.maison.config.services.so
   cleanup rules) - its UI lives on port 6246 (tailscale0 only). The UI
   login is the app's API key, stored in `secrets/maintainerr-apikey.age`
   (readable at runtime by vlp at `/run/agenix/maintainerr-apikey`).
+- Home Assistant network settings are UI-managed since 2026.12 (the `http:`
+  YAML block is deprecated and stops working in 2027.2, and is no longer in
+  `services/ha.nix`). On a fresh install, set once under Settings > System >
+  Network: `use_x_forwarded_for` ON and trusted proxies `127.0.0.1`, `::1`,
+  `100.64.0.0/10` (tailnet range - proxy-766c70 forwards maison.766c70.com
+  over the tailnet; without it HA returns 400 to proxied requests). The
+  values normally live in `.storage`, which is part of the HA config dir
+  restored from backup; only a no-backup rebuild needs the manual step.
 - Redacted for the public repo: `system/fail2ban.nix` ships WITHOUT the
   host's own public IPv6 /64 in `ignoreIP` (see the placeholder comment
   there) — re-add it after a from-scratch install, or fail2ban may ban
