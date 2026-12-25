@@ -19,6 +19,7 @@ in
       ./system/caddy.nix
       ./system/prom.nix
       ./system/timers.nix
+      ./system/log-report.nix
       ./system/nfs-mounts.nix
       ./system/frigate-backup-receive.nix
       ./system/luks-sdb1.nix
