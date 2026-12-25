@@ -12,7 +12,6 @@ usage() {
 
 MODE="standard"
 
-# Parse optional flag
 case "${1:-}" in
   -hd)
     MODE="hd"
@@ -43,7 +42,6 @@ DATE=$(date +"%Y%m%d_%H%M%S")
 OUTPUT_DIR="${OUTPUT_DIR:-/mnt/data/documents_mifa/tmp}"
 JPG_OUTPUT_FILE="${OUTPUT_DIR}/${SCAN_NAME}_${DATE}.jpg"
 
-# Mode-specific settings
 if [ "$MODE" = "fast" ]; then
   RESOLUTION=150
   JPEG_QUALITY="${JPEG_QUALITY:-60}"
@@ -75,7 +73,6 @@ trap cleanup EXIT INT TERM
 scanimage --format=png --resolution="$RESOLUTION" --mode Color > "$TMP_PNG"
 "$IMAGE_CONVERTER" "$TMP_PNG" -strip -quality "$JPEG_QUALITY" "$TMP_JPG"
 
-# Keep the PNG only in HD mode
 if [ "$MODE" = "hd" ]; then
   PNG_OUTPUT_FILE="${OUTPUT_DIR}/${SCAN_NAME}_${DATE}.png"
   mv "$TMP_PNG" "$PNG_OUTPUT_FILE"

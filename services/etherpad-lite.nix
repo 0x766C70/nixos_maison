@@ -58,12 +58,6 @@ in
     '';
     script = ''
       cd "/var/lib/etherpad-lite"
-      # 3.3.25 from the dedicated nixpkgs-etherpad input pinned in
-      # flake.nix (26.05 ships 2.7.2, nixos-unstable 3.3.20). Major
-      # release: settings.json keys used here (ip/port/trustProxy/
-      # dbType/sessionKey) are unchanged per upstream v3.0 notes, and
-      # the sqlite DB under /var/lib/etherpad-lite is backed up by
-      # backup_local. Drop the override when an input catches up.
       exec ${inputs.nixpkgs-etherpad.legacyPackages.x86_64-linux.etherpad-lite}/bin/etherpad-lite --settings "/var/lib/etherpad-lite/nixos-settings.json"
     '';
 
@@ -77,11 +71,6 @@ in
       Restart = "on-failure";
       RestartSec = "5s";
 
-      # Sandbox, modelled on the cryptpad NixOS module (an equivalent
-      # Node.js collaborative editor). Protector set intentionally omits
-      # MemoryDenyWriteExecute and SystemCallFilter: Node's JIT and
-      # syscall profile need careful tuning for those (cryptpad needs
-      # extra @pkey etc.), not worth the breakage risk untested.
       CapabilityBoundingSet = "";
       LockPersonality = true;
       NoNewPrivileges = true;

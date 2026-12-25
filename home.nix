@@ -5,7 +5,6 @@
   home.homeDirectory = "/home/vlp";
 
   home.packages = with pkgs; [
-    # home package list
     mistral-vibe
   ];
 
@@ -16,11 +15,6 @@
     '';
   };
 
-  # Mistral-vibe agent profile for the automated pentest-report
-  # workflow (see system/pentest.nix: pentest-analyze.service). The
-  # file lives in the repo so the workflow stays reproducible with
-  # the rest of the host - edit vibe/agents/pentest-pr.toml, never
-  # ~/.vibe/agents (force makes a switch overwrite local edits).
   home.file.pentestPrAgent = {
     target = ".vibe/agents/pentest-pr.toml";
     source = ./vibe/agents/pentest-pr.toml;

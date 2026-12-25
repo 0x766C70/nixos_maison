@@ -7,13 +7,7 @@
 {
   services.syncthing = {
     enable = true;
-    # 2.1.7 from nixpkgs-unstable (26.05 pin ships 2.0.15); minor release.
-    # Drop the override when 26.05 catches up.
     package = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.syncthing;
-    # openDefaultPorts=true opens 22000 and the local-discovery ports on
-    # ALL interfaces (Incus bridge and FDN VPN public IP included). The
-    # ports are scoped to eno1 and tailscale0 in system/firewall.nix;
-    # remote sync falls back to relays if direct connection is blocked.
     openDefaultPorts = false;
     guiAddress = "${tailscaleIP}:8384";
     dataDir = "/mnt/data";
@@ -39,18 +33,10 @@
     };
   };
 
-  # Syncthing keeps everything on the NAS: the synced folders, and also the
-  # config and index database (dataDir/.config/syncthing, see the module's
-  # configDir default). Bind the NFS mount into both units so they wait for
-  # the export at start and cannot silently fall back to writing to the
-  # local mountpoint directory while the NAS is down.
   systemd.services = {
     syncthing = {
       serviceConfig = {
         BindPaths = [ "/mnt/data" ];
-        # Defense in depth on top of the module's hardening (PrivateUsers,
-        # MemoryDenyWriteExecute, PrivateDevices, ...): the only writable
-        # path left is the mount.
         ProtectSystem = "strict";
         ReadWritePaths = [ "/mnt/data" ];
         ProtectHome = true;
