@@ -111,7 +111,7 @@ in
     # requested) is issued/renewed through DNS-01, no inbound 80 needed.
     package = pkgs.caddy.withPlugins {
       plugins = [ "github.com/caddy-dns/infomaniak@v1.0.2" ];
-      hash = "sha256-7Y0jwJF8/hQo9xHUgZxmyK4x01HKU0qeWPGndEDm7o0=";
+      hash = "sha256-BUnH4lM1qMHaBxs6k9eWu6mCvCcqXqndlbNlt7ubmaY=";
     };
 
     # Caddy answers every HTTPS response with "alt-svc: h3=\":443\"",
