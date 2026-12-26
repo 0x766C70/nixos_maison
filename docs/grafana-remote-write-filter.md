@@ -32,9 +32,19 @@ voient plus rien).
 
 1. Copier le bloc `write_relabel_configs` ci-dessus dans le `remoteWrite` de leur
    `system/prom.nix` (ou équivalent) — adapter si leur remote write a plusieurs entrées.
-2. **Nommer le job de scrape par host** (ex. `maison_node` → `azul_node`,
-   `proxy_node`) ou poser `global.external_labels.host = "<host>"` pour que les
-   dashboards Grafana puissent filtrer par machine.
+2. **Schéma de labels multi-host (retenu, cf. azul `f2edc09`)** : job de scrape
+   identique sur tous les hosts + label `host` distinct —
+   ```nix
+   globalConfig = {
+     scrape_interval = "10s";
+     external_labels = { host = config.networking.hostName; };
+   };
+   # et dans le scrape config :
+   job_name = "node_exporter";
+   ```
+   Les séries partent vers Grafana avec `job="node_exporter", host="<host>"` —
+   les dashboards filtrent sur `host="azul"` / `host="maison"` / `host="proxy-766c70"`.
+   (`external_labels` ne s'applique qu'au remote write, pas à la TSDB locale.)
 3. **Secret agenix `prom`** : chaque repo a besoin de son `secrets/prom.age`
    contenant le mot de passe Grafana Cloud (basic auth, user `737153`, endpoint
    `https://prometheus-prod-01-eu-west-0.grafana.net/api/prom/push`). Même stack
