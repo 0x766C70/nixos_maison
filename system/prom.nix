@@ -14,11 +14,16 @@
   services.prometheus = {
     enable = true;
     listenAddress = "127.0.0.1";
-    globalConfig.scrape_interval = "10s";
+    globalConfig = {
+      scrape_interval = "10s";
+      external_labels = {
+        host = config.networking.hostName; # "maison"
+      };
+    };
     checkConfig = "syntax-only";
     scrapeConfigs = [
       {
-        job_name = "maison_node";
+        job_name = "node_exporter";
         static_configs = [{
           targets = [ "localhost:${toString config.services.prometheus.exporters.node.port}" ];
         }];
