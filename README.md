@@ -64,7 +64,7 @@ Backups: backup_servarr 02:00 → /var/backups/servarr, backup_local 02:05 → /
 | Syncthing | 8384 / 22000 | maison, pixel, laptop; data in /mnt/data |
 | botbot-news | timer | LLM digests of Miniflux categories → ntfy |
 | log-report | timer Mon 08:00 | analyzed weekly log report by mail |
-| Prometheus + node-exporter | 9090 / 9000 | remote write to Grafana Cloud |
+| Prometheus + node-exporter | 9090 / 9000 | remote write to Grafana Cloud (keep-list filter at the remote write, see `system/prom.nix`) |
 | Samba | 445 | Music (guest ro) + Share shares |
 | OpenVPN / Tailscale / Incus | — | tun0 for transmission peers, tailscale0 for everything else |
 

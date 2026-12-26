@@ -31,6 +31,16 @@
           username = "737153";
           password_file = config.age.secrets.prom.path;
         };
+        # ---- Grafana ingestion filter ----
+        # Keep only dashboard-relevant node series at the remote write;
+        # local prometheus still ingests everything for ad-hoc queries.
+        write_relabel_configs = [
+          {
+            source_labels = [ "__name__" ];
+            regex = "node_(cpu_seconds_total|load1|load5|load15|procs_running|procs_blocked|memory_Mem(Total|Available|Free|Buffers|Cached)_bytes|memory_Swap(Total|Free)_bytes|filesystem_(avail|size|free)_bytes|disk_(read|written)_bytes_total|disk_(reads|writes)_completed_total|disk_io_time_seconds_total|disk_io_now|network_(receive|transmit)_(bytes|packets|errs|drop)_total|systemd_unit_state|uname_info|boot_time_seconds|time_seconds|netstat_|sockstat_)";
+            action = "keep";
+          }
+        ];
       }
     ];
   };
